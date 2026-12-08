@@ -2,15 +2,23 @@
 
 Working notes for the next conversation. Read this first, then `AGENTS.md` and `docs/`.
 
-Last updated: 2026-11-26, on `main` after PR #62. The suite is green (fmt,
+Last updated: 2026-12-08, on `main` after PR #63. The suite is green (fmt,
 clippy and tests). The model-call tests in `tests/real.rs` need provider credit;
 Codex's real tests also need the CLI installed. The scripted agents cover the
 lifecycle without a model call.
+
+Direction (2026-12-08): Circulo stays on **Rust + GPUI**. PR #64
+(`cursor/tauri-migration-base`) proposed rebuilding on 1Code + Tauri; it was
+closed without merging and its branch is preserved for reference. Do not reopen
+the Tauri line without a written product decision.
 
 ## 0. Handoff in one minute
 
 - **State:** `main` is clean after the attachments slice (`fb3fd5e`); fmt,
   clippy and tests are green. No feature branch is open.
+- **Direction:** Rust + GPUI, decided 2026-12-08. PR #64 (1Code + Tauri) was
+  closed unmerged; the branch stays for reference. `AGENTS.md` is the source of
+  truth: native app, one-way crates, no Waku code.
 - **Next task:** v1.0 hardening — status banners, keyboard shortcuts, light
   theme capture, packaging and the E2E checklist. **Remote/mobile is
   post-v1.0 and deliberately not wired**: `docs/remote.md` records the seams
@@ -25,9 +33,10 @@ lifecycle without a model call.
 - **Rules:** branch → PR → green CI → merge commit → delete branch. Never push
   to `main`. See §10.
 - **First message for the next conversation:** "Lee `memory.md` (desde §0),
-  `AGENTS.md` y `docs/`. Estamos en `main` limpio en `fb3fd5e`; la próxima tarea
-  es hardening v1.0 (§3/§4). Remote/mobile es post-v1.0: no cablear el túnel ni
-  el pairing todavía (ver `docs/remote.md`). No pushees a `main`: branch → PR."
+  `AGENTS.md` y `docs/`. Estamos en `main` limpio en `8e4aeb8`; la próxima tarea
+  es hardening v1.0 (§3/§4). El PR #64 (Tauri/1Code) quedó cerrado: seguimos en
+  Rust + GPUI. Remote/mobile es post-v1.0: no cablear el túnel ni el pairing
+  todavía (ver `docs/remote.md`). No pushees a `main`: branch → PR."
 
 ## 1. What works today
 
@@ -376,6 +385,15 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 
 ## 7. Decisions log
 
+- **The stack stays Rust + GPUI; the 1Code/Tauri migration was rejected**
+  (2026-12-08): PR #64 imported 1Code into the repository root behind a Tauri v2
+  shell and moved this crate line to `legacy/circulo/`. It was closed unmerged
+  because it replaced a working core (179 tests, green CI) with a Node sidecar
+  whose Git, terminal and agent paths were still untranslated, it committed
+  `src-tauri/target/` (4066 build artefacts), and its CI could never pass
+  (`oven-sh/bun@v2` does not exist). 1Code remains a reference for UI ideas, not
+  a base. Reopening the Tauri line needs a written decision and a separate
+  analysis PR, never a rewrite of `main`.
 - **Icons are Iconoir regular line, not Kubai**: the Kubai two-tone looked dense
   at 11–16px even after scaling/lifting, and the Kubai line still read as a
   different family. Iconoir's 24-grid line (stroke normalized to 1.75,
@@ -564,5 +582,7 @@ rules), `flow.md`, `implement.md` (phases; Phase 1 is done except attachments),
 - Commit messages `type(scope): summary`; one logical change per commit.
 - Docs travel with the change.
 - The Codex (#56), tool-output (#57), usage (#59), links (#60), display math
-  (#61) and attachments (#62) branches merged; `origin/main` is `fb3fd5e` and
-  the next branch starts from it.
+  (#61) and attachments (#62) branches merged; `origin/main` is `8e4aeb8`
+  (handoff #63) and the next branch starts from it. PR #64 was closed unmerged
+  on 2026-12-08; its branch `cursor/tauri-migration-base` is kept for reference
+  and is not part of `main`.
