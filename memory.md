@@ -215,6 +215,16 @@ task.
 the daemon exits on EOF. The connection splits into reader + writer threads on
 both sides, which is what lets an answer reach the daemon while a turn blocks.
 
+**A dead daemon turns the window read-only**: the reader thread closing the
+message channel is the signal (`Shell::new`'s receive loop exits, `live` is
+false in `connection.rs`). A strip above the queue says "The daemon stopped.
+This window is read-only." with a Quit action, the send affordance dims, and
+`Shell::request` drops everything at one choke point. Mutating actions return
+early so a draft is never swallowed and a card is never popped for an answer
+that cannot land; a streaming turn closes as `Stopped` and its cards clear.
+There is no auto-reconnect: the banner is placed under the transcript because
+the titlebar's drag strip swallows clicks at the top of the window.
+
 ## 2. Run it and verify it
 
 ```sh
@@ -291,9 +301,10 @@ Sizes are rough: S = same session, M = a focused PR, L = a feature slice with
 its own plan.
 
 ### Next
-1. **v1.0 hardening** — M/L. Status banners, the keyboard-first pass, a light
-   theme capture, the long-transcript performance pass, live CLI smokes,
-   packaging (`.app`/installers) and the E2E checklist (items 7, 8 and 18).
+1. **v1.0 hardening** — M/L. The keyboard-first pass, reconnect after the
+   daemon leaves (the read-only banner landed), a light theme capture, the
+   long-transcript performance pass, live CLI smokes, packaging
+   (`.app`/installers) and the E2E checklist (items 7, 8 and 18).
 2. **Inline math layout** — L. Display math is rendered; `$…$` is a source
    chip until a text+image inline layout exists inside a paragraph.
 
@@ -303,8 +314,9 @@ its own plan.
    config option where it exists; otherwise keep it honest or hide it).
 6. **Composer** — M/L. No paste, undo/redo, selection or IME. The caret is a
    block painted as a `TextRun` background.
-7. **Status banners and shortcuts** — M. Starting/error/reconnecting states;
-   the keyboard-first pass (session navigation, panels, focus).
+7. **Status banners and shortcuts** — M. The read-only connection banner landed;
+   remaining: reconnect when the daemon comes back, and the keyboard-first pass
+   (session navigation, panels, focus).
 8. **Light theme** — S. The values are approximations; capture and verify on a
    light machine.
 
@@ -506,6 +518,9 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 
 - A local process keeps probing the daemon port with non-WebSocket requests; the
   daemon logs one line per probe. Harmless.
+- A daemon that dies turns the window read-only with a banner; there is no
+  reconnect yet, so the way out is Quit and relaunch. The banner sits under the
+  transcript because the titlebar's drag strip swallows clicks above it.
 - The composer's input has no selection, undo, IME or paste; the caret is a block
   painted as a `TextRun` background.
 - A turn can be stopped, queued or steered; a queued prompt is memory-only and
