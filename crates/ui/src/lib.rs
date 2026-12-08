@@ -10,7 +10,9 @@
 #![forbid(unsafe_code)]
 
 mod assets;
+mod banner;
 mod composer;
+mod connection;
 mod icons;
 mod input;
 mod live;

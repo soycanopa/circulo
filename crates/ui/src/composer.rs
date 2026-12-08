@@ -114,6 +114,9 @@ pub(crate) struct Field<'a> {
     pub input: &'a TextInput,
     pub focus: &'a FocusHandle,
     pub focused: bool,
+    /// The window lost its daemon: the field keeps its text but nothing can be
+    /// sent, so the send affordance reads as disabled.
+    pub read_only: bool,
     pub on_key: KeyHandler,
     pub on_send: SendHandler,
     pub on_stop: StopHandler,
@@ -215,7 +218,7 @@ pub(crate) fn composer(
     footer: Footer<'_>,
 ) -> Div {
     let running = transcript.status.running;
-    let can_send = !field.input.is_blank() && !running;
+    let can_send = !field.input.is_blank() && !running && !field.read_only;
 
     // The open menu and the effort editor both live at the top level, each
     // an anchored popup at the chip's measured point — the menu above the
