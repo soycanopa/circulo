@@ -848,7 +848,7 @@ impl Shell {
 
     /// Shows or hides the sidebar. Hiding it also drops a keyboard selection,
     /// which would otherwise be invisible.
-    fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {
         self.sidebar_open = !self.sidebar_open;
         if !self.sidebar_open {
             self.selected = None;

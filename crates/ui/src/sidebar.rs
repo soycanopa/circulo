@@ -34,7 +34,7 @@ pub(crate) fn sidebar(
         .h_full()
         .flex_shrink_0()
         .bg(theme.sidebar)
-        .child(window_controls(theme))
+        .child(window_controls(theme, cx))
         .child(actions(theme, cx))
         .child(task_list(
             theme, sessions, open, working, selected, scroll, cx,
@@ -42,7 +42,7 @@ pub(crate) fn sidebar(
         .child(settings(theme))
 }
 
-fn window_controls(theme: &Theme) -> impl IntoElement {
+fn window_controls(theme: &Theme, cx: &mut Context<Shell>) -> impl IntoElement {
     div()
         .flex()
         .items_center()
@@ -50,12 +50,16 @@ fn window_controls(theme: &Theme) -> impl IntoElement {
         .h(px(46.))
         .pl(px(TRAFFIC_LIGHTS))
         .pr(px(8.))
-        .child(tool(theme, "icons/panel-left.svg", theme.text_muted))
+        .child(
+            tool(theme, "icons/panel-left.svg", theme.text_muted)
+                .id("sidebar-toggle")
+                .on_click(cx.listener(|shell, _event, _window, cx| shell.toggle_sidebar(cx))),
+        )
         .child(tool(theme, "icons/arrow-left.svg", theme.text_faint))
         .child(tool(theme, "icons/arrow-right.svg", theme.text_faint))
 }
 
-fn tool(theme: &Theme, path: &'static str, tint: gpui::Rgba) -> impl IntoElement {
+fn tool(theme: &Theme, path: &'static str, tint: gpui::Rgba) -> Div {
     div()
         .flex()
         .items_center()
