@@ -42,7 +42,8 @@ use crate::rewind::{RewindEvent, RewindHandler, rewind_card};
 use crate::sidebar::{project_name, sidebar};
 use crate::theme::Theme;
 use crate::transcript::{
-    RewindTurnHandler, ToggleToolHandler, TranscriptControls, new_list_state, transcript,
+    RewindTurnHandler, ToggleSidebarHandler, ToggleToolHandler, TranscriptControls, new_list_state,
+    transcript,
 };
 
 /// What the app hands the window once the daemon is connected and a session
@@ -65,6 +66,15 @@ pub struct Shell {
     /// Whether the daemon behind this window is still there. Once the message
     /// channel closes the window turns read-only instead of swallowing input.
     connection: Connection,
+    /// Whether the sidebar is showing. Cmd/Ctrl+B and the header's panel icon
+    /// toggle it; the transcript takes the whole window when it is hidden.
+    sidebar_open: bool,
+    /// The session the keyboard is on, by id, if any. Cmd/Ctrl+↑/↓ moves it and
+    /// Enter opens it; typing in the composer clears it so Enter sends again.
+    selected: Option<String>,
+    /// The sidebar list's scroll position. It lives here so a keyboard
+    /// selection can scroll its row into view across frames.
+    sidebar_scroll: gpui::ScrollHandle,
     input: TextInput,
     /// Files picked for the prompt being composed. The daemon ingests them
     /// when the prompt is sent.
@@ -160,6 +170,9 @@ impl Shell {
             transcript,
             session,
             connection: Connection::default(),
+            sidebar_open: true,
+            selected: None,
+            sidebar_scroll: gpui::ScrollHandle::new(),
             input: TextInput::with_text(draft),
             attachments: Vec::new(),
             composer_focus: cx.focus_handle(),
@@ -450,6 +463,7 @@ impl Shell {
         if !self.connection.is_live() {
             return;
         }
+        self.selected = None;
         let project = self.current_project.clone();
         self.open_or_start(project, cx);
     }
@@ -457,8 +471,11 @@ impl Shell {
     /// Opens a stored session. The daemon answers with its history.
     pub(crate) fn open_session(&mut self, id: String, cx: &mut Context<Self>) {
         if !self.connection.is_live() || id == self.session {
+            self.selected = None;
+            cx.notify();
             return;
         }
+        self.selected = None;
         self.request(ClientRequest::OpenSession { session: id });
         cx.notify();
     }
@@ -709,6 +726,90 @@ impl Shell {
         cx.notify();
     }
 
+    /// Window-level keys. They bubble up from whatever has focus, so the
+    /// composer keeps every plain key and only chords land here.
+    fn global_key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
+        let key = event.keystroke.key.as_str();
+        let modifiers = event.keystroke.modifiers;
+        let chord = (modifiers.platform || modifiers.control) && !modifiers.alt && !modifiers.shift;
+        if !chord {
+            return;
+        }
+
+        let handled = match key {
+            "n" => {
+                self.new_session(cx);
+                true
+            }
+            "b" => {
+                self.toggle_sidebar(cx);
+                true
+            }
+            "up" => {
+                self.step_selection(-1, cx);
+                true
+            }
+            "down" => {
+                self.step_selection(1, cx);
+                true
+            }
+            _ => false,
+        };
+
+        if handled {
+            cx.stop_propagation();
+        }
+    }
+
+    /// Shows or hides the sidebar. Hiding it also drops a keyboard selection,
+    /// which would otherwise be invisible.
+    fn toggle_sidebar(&mut self, cx: &mut Context<Self>) {
+        self.sidebar_open = !self.sidebar_open;
+        if !self.sidebar_open {
+            self.selected = None;
+        }
+        cx.notify();
+    }
+
+    /// Moves the keyboard selection through the sidebar. Starting from the open
+    /// session when nothing is selected; clamped at both ends. The row is
+    /// scrolled into view by its flat index in the list.
+    fn step_selection(&mut self, delta: isize, cx: &mut Context<Self>) {
+        if self.sessions.is_empty() {
+            return;
+        }
+
+        let current = self
+            .selected
+            .as_ref()
+            .and_then(|id| self.sessions.iter().position(|session| &session.id == id))
+            .or_else(|| {
+                self.sessions
+                    .iter()
+                    .position(|session| session.id == self.session)
+            });
+        let Some(next) = stepped(current, delta, self.sessions.len()) else {
+            return;
+        };
+
+        let id = self.sessions[next].id.clone();
+        if let Some(index) = crate::sidebar::entry_index(&self.sessions, &id) {
+            self.sidebar_scroll.scroll_to_item(index);
+        }
+        self.selected = Some(id);
+        self.close_picker();
+        self.project_open = false;
+        cx.notify();
+    }
+
+    /// Opens the row the keyboard is on.
+    fn open_selected(&mut self, cx: &mut Context<Self>) {
+        let Some(id) = self.selected.take() else {
+            return;
+        };
+        self.open_session(id, cx);
+    }
+
     /// Editing keys for the composer. Escape closes an open option menu,
     /// Enter sends, Shift+Enter breaks the line, and everything else is the
     /// buffer's own business.
@@ -740,6 +841,14 @@ impl Shell {
             return;
         }
 
+        // A keyboard selection is a navigation mode: Escape leaves it before
+        // it can stop a turn or send anything.
+        if key == "escape" && self.selected.is_some() {
+            self.selected = None;
+            cx.notify();
+            return;
+        }
+
         // Cmd/Ctrl+Shift+A opens the file picker. The paperclip is the
         // discoverable path; this keeps the composer keyboard-first.
         if key == "a" && modifiers.shift && (modifiers.platform || modifiers.control) {
@@ -756,6 +865,12 @@ impl Shell {
 
         match key {
             "enter" if !modifiers.shift => {
+                // While the keyboard is on the sidebar, Enter opens that
+                // session; the composer only sends when it is the thing in use.
+                if self.selected.is_some() {
+                    self.open_selected(cx);
+                    return;
+                }
                 // A running turn takes Enter as "queue" and Cmd/Ctrl+Enter as
                 // "steer"; an idle session just sends.
                 if self.transcript.status.running {
@@ -777,7 +892,11 @@ impl Shell {
             "home" => self.input.home(),
             "end" => self.input.end(),
             _ if plain => match &event.keystroke.key_char {
-                Some(text) => self.input.insert(text),
+                Some(text) => {
+                    // Typing ends the navigation mode: the next Enter sends.
+                    self.selected = None;
+                    self.input.insert(text);
+                }
                 None => return,
             },
             _ => return,
@@ -1150,6 +1269,11 @@ impl Render for Shell {
             });
         });
 
+        let shell = cx.entity();
+        let on_toggle_sidebar: ToggleSidebarHandler = Rc::new(move |_window, cx| {
+            shell.update(cx, |shell, cx| shell.toggle_sidebar(cx));
+        });
+
         // A dead daemon cannot be revived from the view, so the strip offers the
         // one honest action: close the window.
         let on_quit: QuitHandler = Rc::new(|_: &mut Window, cx: &mut App| cx.quit());
@@ -1173,6 +1297,8 @@ impl Render for Shell {
                 &title,
                 TranscriptControls {
                     can_rewind: self.repo,
+                    sidebar_open: self.sidebar_open,
+                    on_toggle_sidebar,
                     on_rewind,
                     on_toggle_tool,
                 },
@@ -1304,17 +1430,68 @@ impl Render for Shell {
                 ))
             });
 
+        let shell = cx.entity();
+        let root_key: KeyHandler = Rc::new(move |event, _window, cx| {
+            shell.update(cx, |shell, cx| shell.global_key(event, cx));
+        });
+
         div()
+            .id("shell")
             .flex()
             .size_full()
             .text_color(theme.text)
-            .child(sidebar(
-                &theme,
-                &self.sessions,
-                &self.session,
-                self.transcript.working_for(),
-                cx,
-            ))
+            .on_key_down(move |event, window, cx| root_key(event, window, cx))
+            .when(self.sidebar_open, |root| {
+                root.child(sidebar(
+                    &theme,
+                    &self.sessions,
+                    &self.session,
+                    self.transcript.working_for(),
+                    self.selected.as_deref(),
+                    &self.sidebar_scroll,
+                    cx,
+                ))
+            })
             .child(main)
+    }
+}
+
+/// The index a keyboard step lands on in the session list. Nothing selected
+/// starts at the first row (or the last, stepping up); the ends clamp instead
+/// of wrapping, so a held key never jumps across the list.
+fn stepped(current: Option<usize>, delta: isize, len: usize) -> Option<usize> {
+    if len == 0 {
+        return None;
+    }
+    let last = len as isize - 1;
+    Some(match current {
+        Some(index) => (index as isize + delta).clamp(0, last) as usize,
+        None if delta < 0 => last as usize,
+        None => 0,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stepped;
+
+    #[test]
+    fn nothing_selected_starts_at_the_near_end() {
+        assert_eq!(stepped(None, 1, 5), Some(0));
+        assert_eq!(stepped(None, -1, 5), Some(4));
+    }
+
+    #[test]
+    fn steps_move_and_clamp_at_both_ends() {
+        assert_eq!(stepped(Some(1), 1, 3), Some(2));
+        assert_eq!(stepped(Some(1), -1, 3), Some(0));
+        assert_eq!(stepped(Some(2), 1, 3), Some(2));
+        assert_eq!(stepped(Some(0), -1, 3), Some(0));
+    }
+
+    #[test]
+    fn an_empty_list_has_nowhere_to_go() {
+        assert_eq!(stepped(None, 1, 0), None);
+        assert_eq!(stepped(Some(0), 1, 0), None);
     }
 }

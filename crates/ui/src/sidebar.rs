@@ -7,7 +7,7 @@
 
 use chrono::{DateTime, Datelike, Local, TimeZone};
 use circulo_protocol::SessionSummary;
-use gpui::{Context, Div, IntoElement, SharedString, div, prelude::*, px};
+use gpui::{Context, Div, IntoElement, ScrollHandle, SharedString, div, prelude::*, px};
 
 use crate::icons::icon;
 use crate::shell::Shell;
@@ -23,6 +23,8 @@ pub(crate) fn sidebar(
     sessions: &[SessionSummary],
     open: &str,
     working: Option<std::time::Duration>,
+    selected: Option<&str>,
+    scroll: &ScrollHandle,
     cx: &mut Context<Shell>,
 ) -> impl IntoElement {
     div()
@@ -34,7 +36,9 @@ pub(crate) fn sidebar(
         .bg(theme.sidebar)
         .child(window_controls(theme))
         .child(actions(theme, cx))
-        .child(task_list(theme, sessions, open, working, cx))
+        .child(task_list(
+            theme, sessions, open, working, selected, scroll, cx,
+        ))
         .child(settings(theme))
 }
 
@@ -92,70 +96,93 @@ fn action(theme: &Theme, path: &'static str, label: &'static str) -> Div {
         .hover(move |style| style.bg(theme.hover))
 }
 
+/// One flat item of the scrollable task list: a group header or a session.
+/// Flattening keeps the list a single scroll container, so a keyboard selection
+/// can be scrolled into view by its index.
+enum Entry<'a> {
+    Group(String),
+    Session(&'a SessionSummary),
+}
+
+fn entries(sessions: &[SessionSummary], now: DateTime<Local>) -> Vec<Entry<'_>> {
+    let mut entries = Vec::new();
+    let mut previous: Option<String> = None;
+    for session in sessions {
+        let label = group_label(session.updated_at, now);
+        if previous.as_deref() != Some(label.as_str()) {
+            entries.push(Entry::Group(label.clone()));
+            previous = Some(label);
+        }
+        entries.push(Entry::Session(session));
+    }
+    entries
+}
+
+/// The flat index of a session row in the task list, counting the group
+/// headers before it. The shell uses it to scroll a keyboard selection into
+/// view, so the ordering here must match `entries` exactly.
+pub(crate) fn entry_index(sessions: &[SessionSummary], id: &str) -> Option<usize> {
+    let now = Local::now();
+    let mut index = 0;
+    let mut previous: Option<String> = None;
+    for session in sessions {
+        let label = group_label(session.updated_at, now);
+        if previous.as_deref() != Some(label.as_str()) {
+            index += 1;
+            previous = Some(label);
+        }
+        if session.id == id {
+            return Some(index);
+        }
+        index += 1;
+    }
+    None
+}
+
 fn task_list(
     theme: &Theme,
     sessions: &[SessionSummary],
     open: &str,
     working: Option<std::time::Duration>,
+    keyboard: Option<&str>,
+    scroll: &ScrollHandle,
     cx: &mut Context<Shell>,
 ) -> impl IntoElement {
     let now = Local::now();
-    let mut groups: Vec<(String, Vec<&SessionSummary>)> = Vec::new();
-
-    for session in sessions {
-        let label = group_label(session.updated_at, now);
-        match groups.last_mut() {
-            Some((current, rows)) if *current == label => rows.push(session),
-            _ => groups.push((label, vec![session])),
-        }
-    }
-
-    let sections = groups
-        .iter()
-        .map(|(label, rows)| section(theme, label, rows, open, working, now, cx).into_any_element())
+    let rows = entries(sessions, now)
+        .into_iter()
+        .map(|entry| match entry {
+            Entry::Group(label) => group_header(theme, &label).into_any_element(),
+            Entry::Session(session) => {
+                row(theme, session, open, working, keyboard, now, cx).into_any_element()
+            }
+        })
         .collect::<Vec<_>>();
 
     div()
-        .flex()
-        .flex_col()
-        .flex_1()
-        .min_h(px(0.))
-        .overflow_hidden()
-        .px(px(4.))
-        .pt(px(2.))
-        .children(sections)
-}
-
-fn section(
-    theme: &Theme,
-    label: &str,
-    sessions: &[&SessionSummary],
-    open: &str,
-    working: Option<std::time::Duration>,
-    now: DateTime<Local>,
-    cx: &mut Context<Shell>,
-) -> impl IntoElement {
-    let rows = sessions
-        .iter()
-        .map(|session| row(theme, session, open, working, now, cx).into_any_element())
-        .collect::<Vec<_>>();
-
-    div()
+        .id("task-list")
         .flex()
         .flex_col()
         .gap(px(1.))
-        .pb(px(6.))
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .h(px(30.))
-                .px(px(14.))
-                .text_size(px(11.5))
-                .text_color(theme.text_muted)
-                .child(label.to_owned()),
-        )
+        .flex_1()
+        .min_h(px(0.))
+        .overflow_y_scroll()
+        .track_scroll(scroll)
+        .px(px(4.))
+        .pt(px(2.))
         .children(rows)
+}
+
+fn group_header(theme: &Theme, label: &str) -> impl IntoElement {
+    div()
+        .flex()
+        .items_center()
+        .h(px(30.))
+        .mt(px(6.))
+        .px(px(14.))
+        .text_size(px(11.5))
+        .text_color(theme.text_muted)
+        .child(label.to_owned())
 }
 
 fn row(
@@ -163,17 +190,19 @@ fn row(
     session: &SessionSummary,
     open: &str,
     working: Option<std::time::Duration>,
+    keyboard: Option<&str>,
     now: DateTime<Local>,
     cx: &mut Context<Shell>,
 ) -> impl IntoElement {
-    let selected = session.id == open;
+    let is_open = session.id == open;
+    let is_keyboard = keyboard == Some(session.id.as_str());
     let title = if session.title.is_empty() {
         "New session".to_owned()
     } else {
         session.title.clone()
     };
     let project = project_name(session.project.as_deref());
-    let time = if selected {
+    let time = if is_open {
         working
             .map(working_label)
             .unwrap_or_else(|| ago(session.updated_at, now))
@@ -189,7 +218,11 @@ fn row(
         .px(px(14.))
         .py(px(8.))
         .rounded(px(8.))
-        .when(selected, |row| row.bg(theme.selection))
+        .when(is_keyboard, |row| row.bg(theme.chip))
+        .when(is_keyboard, |row| {
+            row.border_l_2().border_color(theme.accent)
+        })
+        .when(!is_keyboard && is_open, |row| row.bg(theme.selection))
         .child(
             div()
                 .overflow_hidden()
@@ -197,6 +230,7 @@ fn row(
                 .text_ellipsis()
                 .text_size(px(13.))
                 .line_height(px(17.))
+                .when(is_keyboard, |title| title.text_color(theme.text))
                 .child(title),
         )
         .child(
@@ -212,7 +246,7 @@ fn row(
                 .child(div().flex_1())
                 .child(time),
         )
-        .when(!selected, |row| {
+        .when(!is_open && !is_keyboard, |row| {
             row.hover(move |style| style.bg(theme.hover))
         })
         .id(SharedString::from(session.id.clone()))
