@@ -775,7 +775,7 @@ impl Shell {
     /// session when nothing is selected; clamped at both ends. The row is
     /// scrolled into view by its flat index in the list.
     fn step_selection(&mut self, delta: isize, cx: &mut Context<Self>) {
-        if self.sessions.is_empty() {
+        if !self.sidebar_open || self.sessions.is_empty() {
             return;
         }
 
