@@ -1,4 +1,4 @@
-//! A one-line status strip above the transcript.
+//! A one-line status strip above the composer.
 //!
 //! It exists for states the transcript cannot show: the window itself is fine
 //! but the process behind it is gone. The strip never floats over content; it
@@ -12,11 +12,58 @@ use gpui::{AnyElement, App, IntoElement, SharedString, Window, div, prelude::*, 
 use crate::icons::icon;
 use crate::theme::Theme;
 
-/// What the strip's only action does. The view cannot end the app on its own;
-/// the composition root hands this in.
-pub(crate) type QuitHandler = Rc<dyn Fn(&mut Window, &mut App)>;
+pub(crate) type BannerAction = Rc<dyn Fn(&mut Window, &mut App)>;
 
-pub(crate) fn status_banner(theme: &Theme, reason: &str, on_quit: QuitHandler) -> AnyElement {
+pub(crate) fn status_banner(
+    theme: &Theme,
+    reason: &str,
+    reconnecting: bool,
+    on_reconnect: Option<BannerAction>,
+    on_quit: BannerAction,
+) -> AnyElement {
+    let action = |id: &'static str, label: &'static str, primary: bool| {
+        div()
+            .id(id)
+            .h(px(26.))
+            .px(px(10.))
+            .rounded(px(7.))
+            .flex()
+            .items_center()
+            .cursor_pointer()
+            .text_size(px(12.))
+            .font_weight(gpui::FontWeight::MEDIUM)
+            .when(primary, |button| {
+                button.bg(theme.text).text_color(theme.canvas)
+            })
+            .when(!primary, |button| button.text_color(theme.text_muted))
+            .hover(move |style| {
+                if primary {
+                    style.opacity(0.9)
+                } else {
+                    style.bg(theme.chip).text_color(theme.text)
+                }
+            })
+            .active(|style| style.opacity(0.8))
+            .child(label)
+    };
+
+    let reconnect = match (reconnecting, on_reconnect) {
+        (true, _) => Some(
+            div()
+                .px(px(4.))
+                .text_size(px(12.))
+                .text_color(theme.text_muted)
+                .child("Reconnecting…")
+                .into_any_element(),
+        ),
+        (false, Some(on_reconnect)) => Some(
+            action("status-reconnect", "Reconnect", true)
+                .on_click(move |_, window, cx| on_reconnect(window, cx))
+                .into_any_element(),
+        ),
+        (false, None) => None,
+    };
+
     div()
         .w_full()
         .flex_shrink_0()
@@ -38,22 +85,9 @@ pub(crate) fn status_banner(theme: &Theme, reason: &str, on_quit: QuitHandler) -
                 .text_color(theme.text)
                 .child(SharedString::from(reason.to_owned())),
         )
+        .children(reconnect)
         .child(
-            div()
-                .id("status-quit")
-                .h(px(26.))
-                .px(px(10.))
-                .rounded(px(7.))
-                .flex()
-                .items_center()
-                .cursor_pointer()
-                .text_size(px(12.))
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(theme.text_muted)
-                .hover(|style| style.bg(theme.chip).text_color(theme.text))
-                .active(|style| style.opacity(0.8))
-                .child("Quit")
-                .on_click(move |_, window, cx| on_quit(window, cx)),
+            action("status-quit", "Quit", false).on_click(move |_, window, cx| on_quit(window, cx)),
         )
         .into_any_element()
 }
