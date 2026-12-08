@@ -23,7 +23,7 @@ use serde_json::Value;
 /// list of choice ids, in the order they were starred.
 const FAVORITES_KEY: &str = "favorites.model";
 
-use crate::banner::{QuitHandler, status_banner};
+use crate::banner::{BannerAction, status_banner};
 use crate::composer::{
     AttachHandler, ChooseHandler, EditHandler, EffortHandler, Field, Footer, KeyHandler,
     PendingAttachment, Pickers, ProjectActionHandler, ProjectChooseHandler, ProjectPicker,
@@ -58,6 +58,11 @@ pub struct Startup {
     pub daemon: String,
 }
 
+/// Restarting the daemon is the app's job (it owns the process), so the shell
+/// calls back with the session it wants reopened and lets the app hand the new
+/// channels back through `Shell::reconnected`.
+pub type ReconnectHandler = Rc<dyn Fn(String, &mut Window, &mut App)>;
+
 pub struct Shell {
     workspace: Workspace,
     transcript: Transcript,
@@ -75,6 +80,12 @@ pub struct Shell {
     /// The sidebar list's scroll position. It lives here so a keyboard
     /// selection can scroll its row into view across frames.
     sidebar_scroll: gpui::ScrollHandle,
+    /// Restarting the daemon, supplied by the app after the view exists.
+    reconnect: Option<ReconnectHandler>,
+    /// True between pressing Reconnect and the app's answer.
+    reconnecting: bool,
+    /// Why the last reconnect failed, shown instead of the generic reason.
+    reconnect_error: Option<String>,
     input: TextInput,
     /// Files picked for the prompt being composed. The daemon ingests them
     /// when the prompt is sent.
@@ -173,6 +184,9 @@ impl Shell {
             sidebar_open: true,
             selected: None,
             sidebar_scroll: gpui::ScrollHandle::new(),
+            reconnect: None,
+            reconnecting: false,
+            reconnect_error: None,
             input: TextInput::with_text(draft),
             attachments: Vec::new(),
             composer_focus: cx.focus_handle(),
@@ -263,6 +277,16 @@ impl Shell {
         })
         .detach();
 
+        shell.listen(receiver, cx);
+
+        shell
+    }
+
+    /// Starts consuming the daemon's messages. The channel closing is the
+    /// signal that the daemon is gone, so the loop owns the read-only switch.
+    /// Called once at construction and again after a reconnect installs fresh
+    /// channels.
+    fn listen(&self, receiver: Receiver<ServerMessage>, cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             loop {
                 let Ok(message) = receiver.recv().await else {
@@ -297,8 +321,68 @@ impl Shell {
             });
         })
         .detach();
+    }
 
-        shell
+    /// The app supplies the daemon restart once the view exists (the handler
+    /// needs a handle to this entity to hand the new channels back).
+    pub fn set_reconnect(&mut self, reconnect: ReconnectHandler, cx: &mut Context<Self>) {
+        self.reconnect = Some(reconnect);
+        cx.notify();
+    }
+
+    /// Asks the app to start a new daemon and reopen this session. The app
+    /// answers with `reconnected` or `reconnect_failed`.
+    fn reconnect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.reconnecting {
+            return;
+        }
+        let Some(on_reconnect) = self.reconnect.clone() else {
+            return;
+        };
+        self.reconnecting = true;
+        self.reconnect_error = None;
+        cx.notify();
+        on_reconnect(self.session.clone(), window, cx);
+    }
+
+    /// The app delivered a fresh daemon: swap the channels, clear the read-only
+    /// state and rebuild the transcript from the reopened session's history.
+    #[allow(clippy::too_many_arguments)]
+    pub fn reconnected(
+        &mut self,
+        receiver: Receiver<ServerMessage>,
+        requests: Sender<ClientRequest>,
+        session: String,
+        history: Vec<HistoryTurn>,
+        sessions: Vec<SessionSummary>,
+        daemon: String,
+        cx: &mut Context<Self>,
+    ) {
+        self.requests = requests;
+        self.connection = Connection::default();
+        self.reconnecting = false;
+        self.reconnect_error = None;
+        self.session = session;
+        self.current_project = sessions
+            .iter()
+            .find(|summary| summary.id == self.session)
+            .and_then(|summary| summary.project.clone());
+        self.sessions = sessions;
+        self.daemon = daemon;
+        self.selected = None;
+        self.queued.clear();
+        self.transcript = Transcript::default();
+        self.transcript.hydrate(history);
+        self.listen(receiver, cx);
+        cx.notify();
+    }
+
+    /// The app could not bring the daemon back. Keep the banner, say why, and
+    /// leave Reconnect available for another try.
+    pub fn reconnect_failed(&mut self, error: String, cx: &mut Context<Self>) {
+        self.reconnecting = false;
+        self.reconnect_error = Some(error);
+        cx.notify();
     }
 
     /// Everything the daemon sends ends up here. Session bookkeeping stays in
@@ -555,6 +639,7 @@ impl Shell {
     /// cards it left open are gone because they cannot be answered.
     pub(crate) fn lose_connection(&mut self, reason: impl Into<String>) {
         self.connection.lose(reason);
+        self.reconnecting = false;
         if self.transcript.status.running {
             if let Some(turn) = self.transcript.turns.last_mut()
                 && turn.finished.is_none()
@@ -1274,13 +1359,23 @@ impl Render for Shell {
             shell.update(cx, |shell, cx| shell.toggle_sidebar(cx));
         });
 
-        // A dead daemon cannot be revived from the view, so the strip offers the
-        // one honest action: close the window.
-        let on_quit: QuitHandler = Rc::new(|_: &mut Window, cx: &mut App| cx.quit());
-        let banner = self
-            .connection
-            .reason()
-            .map(|reason| status_banner(&theme, reason, on_quit));
+        // The view cannot restart the daemon itself; the app owns the process
+        // and hands the new channels back through `reconnected`.
+        let on_quit: BannerAction = Rc::new(|_: &mut Window, cx: &mut App| cx.quit());
+        let on_reconnect: Option<BannerAction> = self.reconnect.as_ref().map(|_| {
+            let shell = cx.entity();
+            let action: BannerAction = Rc::new(move |window, cx| {
+                shell.update(cx, |shell, cx| shell.reconnect(window, cx));
+            });
+            action
+        });
+        let banner = self.connection.reason().map(|reason| {
+            let reason = self
+                .reconnect_error
+                .clone()
+                .unwrap_or_else(|| reason.to_owned());
+            status_banner(&theme, &reason, self.reconnecting, on_reconnect, on_quit)
+        });
 
         let main = div()
             .flex()
