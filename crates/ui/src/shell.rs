@@ -14,8 +14,8 @@ use circulo_protocol::{
     RewindTarget, ServerMessage, SessionSummary,
 };
 use gpui::{
-    Context, FocusHandle, IntoElement, KeyDownEvent, ListState, PathPromptOptions, Pixels, Point,
-    Render, Window, div, prelude::*, px,
+    App, Context, FocusHandle, IntoElement, KeyDownEvent, ListState, PathPromptOptions, Pixels,
+    Point, Render, Window, div, prelude::*, px,
 };
 use serde_json::Value;
 
@@ -23,12 +23,14 @@ use serde_json::Value;
 /// list of choice ids, in the order they were starred.
 const FAVORITES_KEY: &str = "favorites.model";
 
+use crate::banner::{QuitHandler, status_banner};
 use crate::composer::{
     AttachHandler, ChooseHandler, EditHandler, EffortHandler, Field, Footer, KeyHandler,
     PendingAttachment, Pickers, ProjectActionHandler, ProjectChooseHandler, ProjectPicker,
     ProjectToggleHandler, RemoveAttachmentHandler, RemoveHandler, SendHandler, StarHandler,
     StopHandler, TabHandler, ToggleHandler, composer, queued,
 };
+use crate::connection::Connection;
 use crate::input::TextInput;
 use crate::live::{Card, Transcript};
 use crate::mock::{self, Workspace};
@@ -60,6 +62,9 @@ pub struct Shell {
     transcript: Transcript,
     /// The session every prompt goes to. The app opens it once at startup.
     session: String,
+    /// Whether the daemon behind this window is still there. Once the message
+    /// channel closes the window turns read-only instead of swallowing input.
+    connection: Connection,
     input: TextInput,
     /// Files picked for the prompt being composed. The daemon ingests them
     /// when the prompt is sent.
@@ -154,6 +159,7 @@ impl Shell {
             workspace: mock::workspace(),
             transcript,
             session,
+            connection: Connection::default(),
             input: TextInput::with_text(draft),
             attachments: Vec::new(),
             composer_focus: cx.focus_handle(),
@@ -245,7 +251,10 @@ impl Shell {
         .detach();
 
         cx.spawn(async move |this, cx| {
-            while let Ok(message) = receiver.recv().await {
+            loop {
+                let Ok(message) = receiver.recv().await else {
+                    break;
+                };
                 let asked = matches!(
                     message,
                     ServerMessage::PermissionRequested { .. } | ServerMessage::QuestionAsked { .. }
@@ -261,9 +270,18 @@ impl Shell {
                 });
 
                 if awake.is_err() {
-                    break;
+                    // The view is gone; there is no banner to draw.
+                    return;
                 }
             }
+
+            // The channel closed because the reader thread ended, which is how
+            // a daemon that stopped reaches the window. Keep what is drawn,
+            // stop sending, and say why.
+            let _ = this.update(cx, |shell, cx| {
+                shell.lose_connection("The daemon stopped. This window is read-only.");
+                cx.notify();
+            });
         })
         .detach();
 
@@ -429,13 +447,16 @@ impl Shell {
     /// Starts a session in the project the open session lives in. A blank task
     /// for that project is reused, as in the reference.
     pub(crate) fn new_session(&mut self, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         let project = self.current_project.clone();
         self.open_or_start(project, cx);
     }
 
     /// Opens a stored session. The daemon answers with its history.
     pub(crate) fn open_session(&mut self, id: String, cx: &mut Context<Self>) {
-        if id == self.session {
+        if !self.connection.is_live() || id == self.session {
             return;
         }
         self.request(ClientRequest::OpenSession { session: id });
@@ -455,18 +476,27 @@ impl Shell {
     /// the draft. It never mutates the running session's working directory.
     pub(crate) fn choose_project(&mut self, path: String, cx: &mut Context<Self>) {
         self.project_open = false;
+        if !self.connection.is_live() {
+            return;
+        }
         self.open_or_start(Some(path), cx);
     }
 
     /// The no-project row: a session with no folder.
     pub(crate) fn choose_no_project(&mut self, cx: &mut Context<Self>) {
         self.project_open = false;
+        if !self.connection.is_live() {
+            return;
+        }
         self.open_or_start(None, cx);
     }
 
     /// Opens the native folder picker. The daemon canonicalizes the folder and
     /// answers `ProjectAdded`; that answer starts the session in it.
     pub(crate) fn add_project(&mut self, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         let picked = cx.prompt_for_paths(PathPromptOptions {
             files: false,
             directories: true,
@@ -492,8 +522,35 @@ impl Shell {
         .detach();
     }
 
+    /// The one place requests leave the window. Once the daemon is gone nothing
+    /// can land, so the request is dropped rather than piling up in a queue no
+    /// one drains; the banner is what tells the user.
     fn request(&self, request: ClientRequest) {
+        if !self.connection.is_live() {
+            return;
+        }
         let _ = self.requests.send_blocking(request);
+    }
+
+    /// The daemon left. What the window already has stays on screen; what
+    /// changes is that it stops sending. A turn that was streaming cannot
+    /// finish, so it closes as stopped instead of spinning forever, and the
+    /// cards it left open are gone because they cannot be answered.
+    pub(crate) fn lose_connection(&mut self, reason: impl Into<String>) {
+        self.connection.lose(reason);
+        if self.transcript.status.running {
+            if let Some(turn) = self.transcript.turns.last_mut()
+                && turn.finished.is_none()
+            {
+                turn.finished = Some(circulo_protocol::FinishReason::Aborted);
+            }
+            self.transcript.status.running = false;
+            self.transcript.status.finished = Some(circulo_protocol::FinishReason::Aborted);
+        }
+        self.transcript.cards.clear();
+        self.close_picker();
+        self.project_open = false;
+        self.pending_rewind = None;
     }
 
     /// The options belong to the open session; a new one starts with none
@@ -542,6 +599,9 @@ impl Shell {
     /// Stars or unstars a model and stores the list. The local list updates at
     /// once; the daemon's answer confirms the same map back.
     fn toggle_favorite(&mut self, value: String, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         if let Some(position) = self.favorites.iter().position(|id| id == &value) {
             self.favorites.remove(position);
         } else {
@@ -596,12 +656,18 @@ impl Shell {
     /// Drops the card and sends the answer to the daemon. The daemon validates
     /// the id; a stale one comes back as an error message.
     fn answer_permission(&mut self, id: String, option: Option<String>, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         self.pop_card(&id);
         self.request(ClientRequest::AnswerPermission { id, option });
         cx.notify();
     }
 
     fn on_question(&mut self, event: QuestionEvent, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         let Some(Card::Question(request)) = self.transcript.cards.front().cloned() else {
             return;
         };
@@ -723,6 +789,9 @@ impl Shell {
     /// Opens the native file picker and queues the chosen files for the next
     /// prompt. The daemon validates and copies them when the prompt is sent.
     pub(crate) fn attach_files(&mut self, cx: &mut Context<Self>) {
+        if !self.connection.is_live() {
+            return;
+        }
         let picked = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
@@ -771,7 +840,7 @@ impl Shell {
     /// Sends the composer's text as a prompt. The transcript remembers it, so
     /// the turn shows what was asked above what came back.
     fn submit(&mut self, cx: &mut Context<Self>) {
-        if self.input.is_blank() || self.transcript.status.running {
+        if !self.connection.is_live() || self.input.is_blank() || self.transcript.status.running {
             return;
         }
 
@@ -789,7 +858,7 @@ impl Shell {
     /// starts it when the current turn ends; the window draws the queue from
     /// the daemon's answer, not from a local hope.
     fn queue_prompt(&mut self, cx: &mut Context<Self>) {
-        if self.input.is_blank() {
+        if !self.connection.is_live() || self.input.is_blank() {
             return;
         }
         let text = self.input.take();
@@ -806,7 +875,7 @@ impl Shell {
     /// the queue and aborts the current turn, so it starts next with the
     /// agent's context intact.
     fn steer(&mut self, cx: &mut Context<Self>) {
-        if self.input.is_blank() {
+        if !self.connection.is_live() || self.input.is_blank() {
             return;
         }
         let text = self.input.take();
@@ -846,6 +915,9 @@ impl Shell {
         let Some(turn) = self.pending_rewind.take() else {
             return;
         };
+        if !self.connection.is_live() {
+            return;
+        }
         match event {
             RewindEvent::Cancel => {}
             RewindEvent::Before | RewindEvent::After => {
@@ -869,7 +941,7 @@ impl Shell {
     /// cards and asks the agent to abort; the transcript closes it as aborted,
     /// not as an error.
     fn stop_turn(&mut self, cx: &mut Context<Self>) {
-        if !self.transcript.status.running {
+        if !self.connection.is_live() || !self.transcript.status.running {
             return;
         }
         self.request(ClientRequest::CancelTurn {
@@ -1078,6 +1150,14 @@ impl Render for Shell {
             });
         });
 
+        // A dead daemon cannot be revived from the view, so the strip offers the
+        // one honest action: close the window.
+        let on_quit: QuitHandler = Rc::new(|_: &mut Window, cx: &mut App| cx.quit());
+        let banner = self
+            .connection
+            .reason()
+            .map(|reason| status_banner(&theme, reason, on_quit));
+
         let main = div()
             .flex()
             .flex_col()
@@ -1097,6 +1177,10 @@ impl Render for Shell {
                     on_toggle_tool,
                 },
             ))
+            // Above the queue and the composer, not at the top: the titlebar's
+            // drag strip swallows clicks, and this is where the blocked action
+            // lives anyway.
+            .children(banner)
             .children(queue)
             .children(rewind)
             .children(card)
@@ -1194,6 +1278,7 @@ impl Render for Shell {
                         input: &self.input,
                         focus: &self.composer_focus,
                         focused,
+                        read_only: !self.connection.is_live(),
                         on_key,
                         on_send,
                         on_stop,
