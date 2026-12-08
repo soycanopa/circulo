@@ -92,7 +92,7 @@ stays. The SVGs are static: GPUI does not run the library's motion.
 ## 4. Surfaces and components (replication checklist)
 
 ### Sidebar
-- [x] Window controls row: traffic lights, sidebar toggle, back and forward.
+- [x] Window controls row: traffic lights, sidebar toggle (collapses the sidebar), back and forward.
 - [x] `New Task` and `Search` rows with icons.
 - [x] Date-grouped session list from the database: Today / Yesterday / This Month / month name, title from the first prompt, project folder, relative time, selection. A row opens its history; `New Task` starts a session in the current project and reuses a blank one for it.
 - [x] Task row: one-line title, project with folder icon, and the trailing time right-aligned — `Working Ns` while the open turn runs, otherwise how long ago. Selected and hover states.
@@ -104,7 +104,7 @@ stays. The SVGs are static: GPUI does not run the library's motion.
 - [ ] Search field, context menus, drag-reorder, pinning and archiving.
 
 ### Transcript
-- [x] Header with the task title and the right-panel toggle.
+- [x] Header with the sidebar toggle (panel-left, also `Cmd/Ctrl+B`), the task title and the right-panel toggle.
 - [x] Right-aligned user bubble.
 - [x] `Worked for …` divider with hairline rules and a disclosure chevron.
 - [x] Assistant blocks: heading, paragraph, bullet, inline code, bold.
