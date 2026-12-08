@@ -45,7 +45,7 @@ Order matters: prove the pipe before adding a real provider to it.
 - [x] Typeable composer: Enter sends, Shift+Enter breaks the line, prompts travel mid-turn
 - [x] Tool rows keyed by the provider's call id; the transcript follows the stream with a jump-to-latest button
 - [x] Connection banner: when the daemon's message channel closes the window turns read-only and a strip above the queue says why, with a Quit action; the draft survives and nothing is sent. No auto-reconnect yet.
-- Keyboard shortcuts
+- [x] Keyboard shortcuts: `Cmd/Ctrl+N` new task, `Cmd/Ctrl+B` sidebar, `Cmd/Ctrl+↑/↓` + `Enter` session navigation (typing reclaims `Enter`); the sidebar list scrolls so a long history is reachable
 
 ## Phase 5 — Hardening & packaging
 - Performance pass on long transcripts

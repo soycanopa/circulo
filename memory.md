@@ -108,6 +108,15 @@ agent proves the lifecycle.
 turn runs), Cmd/Ctrl+Enter steers, Shift+Enter breaks the line, block caret,
 grows to four lines then scrolls. No selection, undo, IME or paste yet.
 
+**Keyboard**: chords bubble from the focused element to the root, so the composer
+keeps every plain key and the window owns only chords. `Cmd/Ctrl+N` starts a new
+task, `Cmd/Ctrl+B` shows or hides the sidebar (also the header's panel-left
+icon), `Cmd/Ctrl+Shift+A` attaches files. `Cmd/Ctrl+↑/↓` moves a keyboard
+selection through the sidebar (chip background), scrolling the row into view by
+its flat index; `Enter` opens it, `Escape` leaves the mode, and typing in the
+composer clears it so `Enter` sends again. The sidebar list is now one scroll
+container, so a long history is reachable instead of clipped.
+
 **Pickers**: model, effort and mode draw the daemon's `Options` (neutral
 `ConfigOption`/`ConfigChoice`; `SetOption` back). Menus are compact popups
 (360 × 320, scrolling): the model menu has two tabs — **Favorites** (star
@@ -314,9 +323,9 @@ its own plan.
    config option where it exists; otherwise keep it honest or hide it).
 6. **Composer** — M/L. No paste, undo/redo, selection or IME. The caret is a
    block painted as a `TextRun` background.
-7. **Status banners and shortcuts** — M. The read-only connection banner landed;
-   remaining: reconnect when the daemon comes back, and the keyboard-first pass
-   (session navigation, panels, focus).
+7. **Status banners and shortcuts** — M. The read-only connection banner and the
+   keyboard pass (new task, sidebar toggle, session navigation) landed; the
+   remaining piece is reconnect when the daemon comes back.
 8. **Light theme** — S. The values are approximations; capture and verify on a
    light machine.
 
@@ -397,6 +406,14 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 
 ## 7. Decisions log
 
+- **Chords at the window, plain keys in the composer** (2026-12-08): GPUI bubbles
+  key events from the focused element to the root, so the shell listens on the
+  root node for chords only and the composer keeps every plain key. Session
+  navigation is a selection (`Cmd/Ctrl+↑/↓`, `Enter`) rather than instant
+  switching, which leaves `Enter` free to send until the user is navigating. The
+  sidebar is one flat list of headers + rows in a single scroll container, so a
+  selection can call `ScrollHandle::scroll_to_item` by index; the app is
+  disconnected from that concern, it only names the selected id.
 - **The stack stays Rust + GPUI; the 1Code/Tauri migration was rejected**
   (2026-12-08): PR #64 imported 1Code into the repository root behind a Tauri v2
   shell and moved this crate line to `legacy/circulo/`. It was closed unmerged
@@ -518,6 +535,9 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 
 - A local process keeps probing the daemon port with non-WebSocket requests; the
   daemon logs one line per probe. Harmless.
+- Keyboard selection is presentation-only: the daemon does not know which row is
+  highlighted until `Enter` opens it. `Cmd/Ctrl+↑/↓` needs the sidebar visible;
+  hiding it clears the selection.
 - A daemon that dies turns the window read-only with a banner; there is no
   reconnect yet, so the way out is Quit and relaunch. The banner sits under the
   transcript because the titlebar's drag strip swallows clicks above it.

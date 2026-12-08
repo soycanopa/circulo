@@ -24,10 +24,14 @@ use circulo_protocol::{AttachmentSummary, FinishReason};
 pub(crate) type RewindTurnHandler = Rc<dyn Fn(u64, &mut Window, &mut App)>;
 /// Opening or closing a tool row. The shell owns the presentation state.
 pub(crate) type ToggleToolHandler = Rc<dyn Fn(&str, &mut Window, &mut App)>;
+/// Showing or hiding the sidebar. The shell owns the flag.
+pub(crate) type ToggleSidebarHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// The transcript's actions, grouped so its signature stays readable.
 pub(crate) struct TranscriptControls {
     pub can_rewind: bool,
+    pub sidebar_open: bool,
+    pub on_toggle_sidebar: ToggleSidebarHandler,
     pub on_rewind: RewindTurnHandler,
     pub on_toggle_tool: ToggleToolHandler,
 }
@@ -87,18 +91,54 @@ pub(crate) fn transcript(
         .flex_col()
         .flex_1()
         .min_h(px(0.))
-        .child(header(theme, title))
+        .child(header(
+            theme,
+            title,
+            controls.sidebar_open,
+            controls.on_toggle_sidebar.clone(),
+        ))
         .child(conversation(
             theme, workspace, transcript, list_state, controls,
         ))
 }
 
-fn header(theme: &Theme, title: &str) -> impl IntoElement {
+fn header(
+    theme: &Theme,
+    title: &str,
+    sidebar_open: bool,
+    on_toggle_sidebar: ToggleSidebarHandler,
+) -> impl IntoElement {
     div()
         .flex()
         .items_center()
+        .gap(px(10.))
         .h(px(46.))
         .px(px(24.))
+        // With the sidebar hidden this column owns the window's left edge and
+        // the traffic lights float over it; reserve their width so the toggle
+        // and title are not underneath them.
+        .when(!sidebar_open, |header| header.pl(px(96.)))
+        .child(
+            div()
+                .id("toggle-sidebar")
+                .flex()
+                .items_center()
+                .justify_center()
+                .size(px(24.))
+                .rounded(px(6.))
+                .cursor_pointer()
+                .hover(|style| style.bg(theme.chip))
+                .child(icon(
+                    "icons/panel-left.svg",
+                    16.,
+                    if sidebar_open {
+                        theme.text_faint
+                    } else {
+                        theme.text_muted
+                    },
+                ))
+                .on_click(move |_, window, cx| on_toggle_sidebar(window, cx)),
+        )
         .child(
             div()
                 .text_size(px(13.))
@@ -121,6 +161,7 @@ fn conversation(
         can_rewind,
         on_rewind,
         on_toggle_tool,
+        ..
     } = controls;
     // The list's builder is 'static; the theme is a handful of copied colours.
     let theme = *theme;

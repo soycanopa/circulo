@@ -96,6 +96,8 @@ stays. The SVGs are static: GPUI does not run the library's motion.
 - [x] `New Task` and `Search` rows with icons.
 - [x] Date-grouped session list from the database: Today / Yesterday / This Month / month name, title from the first prompt, project folder, relative time, selection. A row opens its history; `New Task` starts a session in the current project and reuses a blank one for it.
 - [x] Task row: one-line title, project with folder icon, and the trailing time right-aligned — `Working Ns` while the open turn runs, otherwise how long ago. Selected and hover states.
+- [x] One scroll container for the whole list (`overflow_y_scroll`), so a long history can be reached instead of being clipped.
+- [x] Keyboard selection: `Cmd/Ctrl+↑/↓` moves a highlighted row (scrolling it into view), `Enter` opens it, and `Escape` or typing in the composer leaves the mode.
 - [x] Settings at the bottom.
 - [ ] The no-project onboarding screen: the composer's `No project` row covers the choice, but the centered empty state is still pending.
 - [ ] Group filter affordance (the live app shows one next to the folder when a group is active).
@@ -166,6 +168,10 @@ Agent text is CommonMark plus the GitHub extensions agents actually write (table
 - [x] Attachments: a paperclip (and Cmd/Ctrl+Shift+A) opens the native picker; images and text files up to 10 MiB each (20 MiB and 8 files per prompt) are copied into a content-addressed blob store, shown as removable chips above the field, and carried as chips in the user bubble and history. Spec in `docs/attachments.md`.
 - [ ] The centered empty-state project picker; the composer chip already offers `No project`.
 - [ ] Selection, undo, IME composition, and paste: the buffer is deliberately single-carets-at-the-end-of-a-line for now (`crates/ui/src/input.rs`).
+
+### Keyboard
+- [x] `Cmd/Ctrl+N` starts a new task, `Cmd/Ctrl+B` shows or hides the sidebar, and `Cmd/Ctrl+Shift+A` attaches files. Chords bubble from the composer to the window, so plain keys stay with the editor.
+- [x] Session navigation is the sidebar selection above: `Enter` opens a session only while that selection is showing; otherwise `Enter` sends.
 
 ### Missing for v1.0
 Settings, the command palette, the right panel tabs (files, diff, terminal, browser, editor), the centered empty-state project picker, and reconnect after the daemon leaves.
