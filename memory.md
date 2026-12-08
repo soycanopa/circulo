@@ -224,15 +224,22 @@ task.
 the daemon exits on EOF. The connection splits into reader + writer threads on
 both sides, which is what lets an answer reach the daemon while a turn blocks.
 
-**A dead daemon turns the window read-only**: the reader thread closing the
-message channel is the signal (`Shell::new`'s receive loop exits, `live` is
-false in `connection.rs`). A strip above the queue says "The daemon stopped.
-This window is read-only." with a Quit action, the send affordance dims, and
-`Shell::request` drops everything at one choke point. Mutating actions return
-early so a draft is never swallowed and a card is never popped for an answer
-that cannot land; a streaming turn closes as `Stopped` and its cards clear.
-There is no auto-reconnect: the banner is placed under the transcript because
-the titlebar's drag strip swallows clicks at the top of the window.
+**A dead daemon turns the window read-only, and Reconnect brings it back**: the
+reader thread closing the message channel is the signal (`Shell::new`'s receive
+loop exits, `live` is false in `connection.rs`). A strip above the queue says
+"The daemon stopped. This window is read-only." with Reconnect and Quit, the
+send affordance dims, and `Shell::request` drops everything at one choke point.
+Mutating actions return early so a draft is never swallowed and a card is never
+popped for an answer that cannot land; a streaming turn closes as `Stopped` and
+its cards clear. Reconnect is manual and owned by the app: it stops the old
+process, starts a new one, re-handshakes, reopens the same session (or a fresh
+one if it vanished) and hands the new channels back through
+`Shell::reconnected`, which swaps them, resets the read-only state and
+rehydrates the transcript from SQLite. A failure keeps the strip with the reason
+and allows another try; there is no automatic retry. The banner sits under the
+transcript because the titlebar's drag strip swallows clicks at the top of the
+window, and the app quits on its last window closing so the daemon cell drops
+and the child winds down.
 
 ## 2. Run it and verify it
 
@@ -310,10 +317,10 @@ Sizes are rough: S = same session, M = a focused PR, L = a feature slice with
 its own plan.
 
 ### Next
-1. **v1.0 hardening** — M/L. The keyboard-first pass, reconnect after the
-   daemon leaves (the read-only banner landed), a light theme capture, the
-   long-transcript performance pass, live CLI smokes, packaging
-   (`.app`/installers) and the E2E checklist (items 7, 8 and 18).
+1. **v1.0 hardening** — M/L. A light theme capture, the long-transcript
+   performance pass, live CLI smokes, packaging (`.app`/installers) and the E2E
+   checklist (items 7, 8 and 18). The optional automatic reconnect retry is the
+   only loose end from the banner slice.
 2. **Inline math layout** — L. Display math is rendered; `$…$` is a source
    chip until a text+image inline layout exists inside a paragraph.
 
@@ -323,9 +330,10 @@ its own plan.
    config option where it exists; otherwise keep it honest or hide it).
 6. **Composer** — M/L. No paste, undo/redo, selection or IME. The caret is a
    block painted as a `TextRun` background.
-7. **Status banners and shortcuts** — M. The read-only connection banner and the
-   keyboard pass (new task, sidebar toggle, session navigation) landed; the
-   remaining piece is reconnect when the daemon comes back.
+7. **Status banners and shortcuts** — M. The read-only connection banner, manual
+   reconnect and the keyboard pass (new task, sidebar toggle, session
+   navigation) landed; what remains is an optional automatic retry with
+   backoff.
 8. **Light theme** — S. The values are approximations; capture and verify on a
    light machine.
 
@@ -385,7 +393,7 @@ its own plan.
 | `crates/providers/opencode` | ACP over stdio; one agent process per Circulo session, spawned in the session's project folder; `session/load` resume with self-healing fallback; permission and elicitation mapped to cards; `configOptions` applied live, queued mid-turn; a shared stdin handle sends `session/cancel` when the turn owns the slot; attachments as `image` blocks or `resource_link`. |
 | `crates/providers/codex` | `codex app-server` over stdio; one child per Circulo session; `thread/start` / `thread/resume` with the thread id as the key; approvals and MCP form elicitation mapped to the same cards; `model/list` for model + effort; `turn/interrupt` on a shared stdin handle; `reset` drops the child; attachments as `localImage` or inlined text. |
 | `crates/ui` | GPUI views and presentation state: shell, sidebar, transcript (link hit-testing, display math, attachments, rewind), markdown, composer (paperclip), cards. |
-| `crates/app` | Composition root + supervisor: spawns the daemon, connects, reopens the last session, opens the window; quit closes stdin and waits before killing. |
+| `crates/app` | Composition root + supervisor: spawns the daemon, connects, reopens the last session, opens the window; owns the daemon handle so Reconnect can replace it (stop, start, handshake, reopen, fresh channels); quitting on the last window closes stdin and waits before killing. |
 
 Dependency direction is one way. The UI never imports a provider or the core.
 
@@ -406,6 +414,14 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 
 ## 7. Decisions log
 
+- **Reconnect is manual and rebuilds from SQLite** (2026-12-08): the banner
+  offers Reconnect instead of retrying on its own, so a daemon that cannot start
+  never loops. The app owns the process, so the view calls back with the session
+  id and the app stops the old daemon, starts a new one, re-handshakes, reopens
+  that session (a fresh one if it vanished) and hands the new channels back.
+  The transcript is rebuilt from storage, not from the dead connection. The app
+  now quits when its last window closes; otherwise GPUI's run loop outlives the
+  window and the daemon cell dies with the view, leaving an invisible process.
 - **Chords at the window, plain keys in the composer** (2026-12-08): GPUI bubbles
   key events from the focused element to the root, so the shell listens on the
   root node for chords only and the composer keeps every plain key. Session
@@ -538,9 +554,10 @@ Waku is **GPL-3.0**, Circulo is **MIT**: study the approach, never copy code.
 - Keyboard selection is presentation-only: the daemon does not know which row is
   highlighted until `Enter` opens it. `Cmd/Ctrl+↑/↓` needs the sidebar visible;
   hiding it clears the selection.
-- A daemon that dies turns the window read-only with a banner; there is no
-  reconnect yet, so the way out is Quit and relaunch. The banner sits under the
-  transcript because the titlebar's drag strip swallows clicks above it.
+- A daemon that dies turns the window read-only with a banner; Reconnect starts a
+  new process and reopens the session from SQLite, but there is no automatic
+  retry. The banner sits under the transcript because the titlebar's drag strip
+  swallows clicks above it.
 - The composer's input has no selection, undo, IME or paste; the caret is a block
   painted as a `TextRun` background.
 - A turn can be stopped, queued or steered; a queued prompt is memory-only and
