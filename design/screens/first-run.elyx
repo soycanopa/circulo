@@ -1,59 +1,49 @@
 import "design/blocks/window.elyx" as window
+import "design/blocks/home.elyx" as start
 
 export firstRun = frame : window.appWindow {
-  doc: "First launch: one blank session with no project, so no branch. The centred project picker from the spec is not built yet.",
+  doc: "The first launch. One thing to do, and a way around it. New: the app opens on a blank session today.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      composer {
-        footer {
-          status {
-            usage {
-              display: .none
-            }
-          }
+  body {
+    main {
+      dock {
+        display: .none
+      }
 
-          place {
-            branch {
-              display: .none
-            }
+      layout.grid.rows: 1fr,
 
-            project {
-              label {
-                contents: "No project"
-              }
-            }
-          }
+      conversation {
+        layout.stack.justify-content: .center,
+
+        column {
+          overrides: [insert(page, after = .nil)],
+          layout.stack.align-items: .center
         }
       }
-    }
 
-    header {
-      lead {
-        title {
-          contents: "New session"
-        }
+      header {
+        display: .none
       }
     }
   }
 
-  sidebar {
+  nav {
     sessions {
+      loose {
+        display: .none
+      }
+
       fifth {
         display: .none
       }
 
-      month {
+      otherProject {
         display: .none
       }
 
       fourth {
-        display: .none
-      }
-
-      yesterday {
         display: .none
       }
 
@@ -66,22 +56,40 @@ export firstRun = frame : window.appWindow {
       }
 
       first {
-        details {
-          time {
-            contents: "now"
-          }
+        display: .none
+      }
 
-          project {
-            name {
-              contents: "No project"
-            }
-          }
+      project {
+        display: .none
+      }
+
+      heading {
+        display: .none
+      }
+    }
+
+    actions {
+      team {
+        reporter {
+          display: .none
         }
 
-        title {
-          contents: "New session"
+        watcher {
+          display: .none
+        }
+
+        reviewer {
+          display: .none
         }
       }
     }
+
+    strip {
+      spaces {
+        opacity: 0
+      }
+    }
   }
+
+  page = frame : start.welcome {}
 }

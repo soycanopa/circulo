@@ -1,0 +1,43 @@
+import "design/tokens/color.elyx" as c
+import "design/blocks/window.elyx" as window
+import "design/blocks/palette.elyx" as find
+import "design/blocks/conversation.elyx" as talk
+
+export search = frame : window.appWindow {
+  doc: "⌘K finds sessions, projects and commands in one field. New: Search does nothing in the app today.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(scrim, after = window.appWindow.body),
+    insert(panel, after = scrim)
+  ],
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%
+  }
+
+  scrim = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  panel = frame : find.palette {
+    left: 340px,
+    top: 140px,
+    ignore-stack: .true
+  }
+}

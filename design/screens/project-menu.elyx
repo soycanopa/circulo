@@ -1,40 +1,16 @@
-import "design/components/chip.elyx" as chips
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/menus.elyx" as menus
 import "design/blocks/window.elyx" as window
+import "design/blocks/menu.elyx" as menus
+import "design/screens/home.elyx" as homeScreen
 
-export projectPicker = frame : window.appWindow {
-  doc: "The project chip's menu. Choosing a folder starts a session in it; it never moves the one that is open.",
+export projectPicker = frame : homeScreen.newTask {
+  doc: "Where the task will run. Add a folder opens the macOS picker.",
   left: 0px,
   top: 0px,
-  overrides: [insert(projects, after = window.appWindow.main)],
+  overrides: [insert(menu, after = window.appWindow.body)],
 
-  main {
-    dock {
-      composer {
-        footer {
-          place {
-            @with-variant(chips.openProjectChip)
-            project {}
-          }
-        }
-      }
-    }
-
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
-      }
-    }
-  }
-
-  turn = frame : transcript.finishedTurn {
-    width: 100%
-  }
-
-  projects = frame : menus.projectMenu {
-    left: 284px,
-    bottom: 29px,
+  menu = frame : menus.projectMenu {
+    left: 448px,
+    top: 436px,
     ignore-stack: .true
   }
 }

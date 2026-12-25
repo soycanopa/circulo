@@ -1,0 +1,58 @@
+import "design/components/row.elyx" as rows
+import "design/blocks/window.elyx" as window
+import "design/blocks/home.elyx" as start
+
+export newTask = frame : window.appWindow {
+  doc: "New task. The project is chosen here, inside the composer, because a session never changes folder later. Below, whatever needs you comes first.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        display: .none
+      }
+
+      layout.grid.rows: 1fr,
+
+      conversation {
+        layout.stack.justify-content: .center,
+
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+
+      header {
+        display: .none
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.waitingSessionRow)
+      fourth {
+        time {
+          contents: "Needs you"
+        }
+      }
+
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      @with-variant(rows.onNavRow)
+      newTask {}
+    }
+  }
+
+  page = frame : start.home {
+    width: 100%
+  }
+}
