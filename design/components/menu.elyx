@@ -1,0 +1,274 @@
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/icon.elyx" as icons
+
+@with-context(appearance="light")
+file {}
+
+// The popup every picker opens: surface, outline and GPUI's shadow_md. 6 of padding inside the outline.
+export menuSurface = frame {
+  meta: {code: "crates/ui/src/composer.rs#menu_view"},
+  left: 0px,
+  top: 0px,
+  width: s.space.menu,
+  min-height: 60px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  shadow: [
+    {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 10%),
+        offset: point(0px, 4px),
+        blur-radius: 6px,
+        spread: -1px
+      }
+    },
+    {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 10%),
+        offset: point(0px, 2px),
+        blur-radius: 4px,
+        spread: -2px
+      }
+    }
+  ],
+  corner-radius: r.radius.menu,
+  padding: 7px
+}
+
+// The menu's own name, such as Mode or Project.
+export menuTitle = frame {
+  left: 440px,
+  top: 0px,
+  layout: {stack: {}},
+  padding: [4px, 8px],
+  children: label,
+
+  label = text : styles.meta {
+    contents: "Mode"
+  }
+}
+
+// Who serves the models below it, lined up with their names.
+export providerLabel = frame {
+  meta: {code: "crates/ui/src/composer.rs#grouped_rows"},
+  left: 560px,
+  top: 0px,
+  layout: {stack: {}},
+  padding: [8px, 8px, 2px, 28px],
+  children: label,
+
+  label = text : styles.meta {
+    contents: "DeepSeek"
+  }
+}
+
+// One choice, 32 high. The check marks the value in use.
+@variants(currentChoiceRow, hoverChoiceRow)
+export choiceRow = frame {
+  meta: {code: "crates/ui/src/composer.rs#choice_row"},
+  left: 0px,
+  top: 130px,
+  width: 346px,
+  layout: {grid: {columns: [14px, 1fr], column-gap: 6px, align-items: .center}},
+  corner-radius: r.radius.control,
+  padding: [6px, 8px],
+  children: [check, label],
+
+  check = text : styles.small {
+    contents: "",
+    fill[0].color: c.color.accent
+  }
+
+  label = text : styles.small {
+    contents: "Plan"
+  }
+}
+
+export currentChoiceRow = frame : choiceRow {
+  left: 440px,
+  top: 130px,
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "Build"
+  }
+
+  check {
+    contents: "✓"
+  }
+}
+
+export hoverChoiceRow = frame : choiceRow {
+  left: 880px,
+  top: 130px,
+  fill[0].color: c.color.hover
+}
+
+// A model, 33 high: name, then Edit on hover, then the star.
+@variants(currentModelRow, editingModelRow)
+export modelRow = frame {
+  meta: {code: "crates/ui/src/composer.rs#choice_row"},
+  left: 0px,
+  top: 220px,
+  width: 346px,
+  height: 33px,
+  layout: {
+    grid: {
+      columns: [14px, 1fr, .auto],
+      column-gap: 6px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 8px],
+  children: [check, label, actions],
+
+  check = text : styles.small {
+    contents: "",
+    fill[0].color: c.color.accent
+  }
+
+  label = text : styles.small {
+    contents: "GLM-5.4"
+  }
+
+  actions = frame {
+    layout: {stack: {align-items: .center, item-gap: 4px}},
+    children: [edit, star],
+
+    edit = frame {
+      opacity: 0,
+      layout: {stack: {}},
+      corner-radius: r.radius.tag,
+      padding: [2px, 4px],
+      children: label,
+
+      label = text : styles.tag {
+        contents: "Edit",
+        fill[0].color: c.color.text-faint
+      }
+    }
+
+    star = frame {
+      layout: {stack: {}},
+      corner-radius: r.radius.tag,
+      padding: 2px,
+      children: glyph,
+
+      glyph = asset : icons.star {
+        width: 14px,
+        height: 14px
+      }
+    }
+  }
+}
+
+export currentModelRow = frame : modelRow {
+  left: 440px,
+  top: 220px,
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "DeepSeek V4 Flash"
+  }
+
+  check {
+    contents: "✓"
+  }
+}
+
+// Hovered with its effort editor open.
+export editingModelRow = frame : modelRow {
+  left: 880px,
+  top: 220px,
+  fill[0].color: c.color.hover,
+
+  actions {
+    edit {
+      fill[0].color: c.color.hover,
+
+      label {
+        fill[0].color: c.color.text
+      }
+
+      opacity: 1
+    }
+  }
+
+  label {
+    contents: "DeepSeek V4 Pro"
+  }
+}
+
+// The model menu's tabs: starred models, then the agent's own list.
+@variants(activeMenuTab)
+export menuTab = frame {
+  meta: {code: "crates/ui/src/composer.rs#tab_button"},
+  left: 0px,
+  top: 310px,
+  layout: {stack: {align-items: .center, item-gap: 5px}},
+  corner-radius: r.radius.control,
+  padding: [5px, 8px],
+  children: glyph,
+
+  glyph = asset : icons.star {
+    width: 13px,
+    height: 13px
+  }
+}
+
+export activeMenuTab = frame : menuTab {
+  left: 160px,
+  top: 310px,
+  fill[0].color: c.color.hover,
+
+  glyph {
+    fill[0].color: c.color.text
+  }
+}
+
+// A folder a session can live in, 32 high.
+@variants(currentProjectRow)
+export projectRow = frame {
+  meta: {code: "crates/ui/src/composer.rs#project_menu"},
+  left: 0px,
+  top: 400px,
+  width: 266px,
+  layout: {
+    grid: {columns: [13px, 1fr, .auto], column-gap: 8px, align-items: .center}
+  },
+  corner-radius: r.radius.control,
+  padding: [6px, 8px],
+  children: [glyph, name],
+
+  glyph = asset : icons.folder {
+    width: 13px,
+    height: 13px
+  }
+
+  name = text : styles.small {
+    contents: "waku"
+  }
+}
+
+export currentProjectRow = frame : projectRow {
+  left: 440px,
+  top: 400px,
+  fill[0].color: c.color.selection,
+  overrides: [insert(check, after = projectRow.name)],
+
+  name {
+    fill[0].color: c.color.text,
+    contents: "circulo"
+  }
+
+  check = text : styles.small {
+    contents: "✓",
+    fill[0].color: c.color.accent
+  }
+}
