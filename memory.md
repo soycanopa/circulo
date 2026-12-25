@@ -625,6 +625,8 @@ rules), `flow.md`, `implement.md` (phases; Phase 1 is done except attachments),
 `providers/opencode.md` (ACP, continuity, project folder, cancellation),
 `providers/codex.md` (app server, approvals, elicitation, thread resume),
 `attachments.md` (blob store, wire, provider mapping),
+`redesign.md` (the approved design to build next; its source is `design/`,
+start at `design/screens/overview.elyx`),
 `remote.md`.
 
 ## 10. Repo flow (do not skip)
