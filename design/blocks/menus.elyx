@@ -1,0 +1,290 @@
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "crates/ui/assets/icons/folder-plus.svg" as folderPlusGlyph
+import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
+import "design/components/menu.elyx" as menu
+
+// The model menu on the agent's tab, grouped by who serves each model. Rows scroll past 320.
+export modelMenu = frame : menu.menuSurface {
+  left: 0px,
+  top: 0px,
+  overrides: [insert(tabs, after = .nil), insert(rows, after = tabs)],
+
+  tabs = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    border: {color: c.color.border, sides: .bottom},
+    padding: [0px, 4px, 7px],
+    children: [favorites, models],
+
+    favorites = frame : menu.menuTab {}
+
+    models = frame : menu.activeMenuTab {
+      glyph {
+        contents: opencodeGlyph
+      }
+    }
+  }
+
+  rows = frame {
+    max-height: 320px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    overflow: .scroll,
+    children: [deepseek, flash, pro, opencode, pickle, glm],
+
+    deepseek = frame : menu.providerLabel {}
+
+    flash = frame : menu.currentModelRow {}
+
+    pro = frame : menu.modelRow {
+      label {
+        contents: "DeepSeek V4 Pro"
+      }
+    }
+
+    opencode = frame : menu.providerLabel {
+      label {
+        contents: "OpenCode"
+      }
+    }
+
+    pickle = frame : menu.modelRow {
+      label {
+        contents: "Big Pickle"
+      }
+    }
+
+    glm = frame : menu.modelRow {}
+  }
+}
+
+// Starred models lead once there are any.
+export favoritesMenu = frame : menu.menuSurface {
+  left: 440px,
+  top: 0px,
+  overrides: [insert(tabs, after = .nil), insert(rows, after = tabs)],
+
+  tabs = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    border: {color: c.color.border, sides: .bottom},
+    padding: [0px, 4px, 7px],
+    children: [favorites, models],
+
+    favorites = frame : menu.activeMenuTab {}
+
+    models = frame : menu.menuTab {
+      glyph {
+        contents: opencodeGlyph
+      }
+    }
+  }
+
+  rows = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [flash, glm],
+
+    flash = frame : menu.currentModelRow {
+      actions {
+        star {
+          glyph {
+            fill[0].color: c.color.text
+          }
+        }
+      }
+    }
+
+    glm = frame : menu.modelRow {
+      actions {
+        star {
+          glyph {
+            fill[0].color: c.color.text
+          }
+        }
+      }
+    }
+  }
+}
+
+export emptyFavoritesMenu = frame : menu.menuSurface {
+  left: 440px,
+  top: 180px,
+  overrides: [insert(tabs, after = .nil), insert(hint, after = tabs)],
+
+  tabs = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    border: {color: c.color.border, sides: .bottom},
+    padding: [0px, 4px, 7px],
+    children: [favorites, models],
+
+    favorites = frame : menu.activeMenuTab {}
+
+    models = frame : menu.menuTab {
+      glyph {
+        contents: opencodeGlyph
+      }
+    }
+  }
+
+  hint = frame {
+    layout: {stack: {}},
+    padding: [10px, 8px],
+    children: label,
+
+    label = text : styles.control {
+      contents: "Star a model to pin it here.",
+      fill[0].color: c.color.text-faint
+    }
+  }
+}
+
+// Floats beside the model menu, level with the row whose Edit opened it.
+export effortEditor = frame : menu.menuSurface {
+  meta: {code: "crates/ui/src/composer.rs#effort_editor"},
+  left: 880px,
+  top: 0px,
+  width: s.space.editor,
+  overrides: [
+    insert(title, after = .nil),
+    insert(low, after = title),
+    insert(medium, after = low),
+    insert(high, after = medium),
+    insert(maximum, after = high)
+  ],
+
+  title = frame : menu.menuTitle {
+    label {
+      contents: "Effort"
+    }
+  }
+
+  low = frame : menu.choiceRow {
+    width: 146px,
+    layout.grid.column-gap: 8px,
+
+    label {
+      contents: "Low"
+    }
+  }
+
+  medium = frame : menu.choiceRow {
+    width: 146px,
+    layout.grid.column-gap: 8px,
+
+    label {
+      contents: "Medium"
+    }
+  }
+
+  high = frame : menu.currentChoiceRow {
+    width: 146px,
+    layout.grid.column-gap: 8px,
+
+    label {
+      contents: "High"
+    }
+  }
+
+  maximum = frame : menu.choiceRow {
+    width: 146px,
+    layout.grid.column-gap: 8px,
+
+    label {
+      contents: "Max"
+    }
+  }
+}
+
+// A menu without tabs: its name, then the choices.
+export modeMenu = frame : menu.menuSurface {
+  left: 1120px,
+  top: 0px,
+  overrides: [
+    insert(title, after = .nil),
+    insert(build, after = title),
+    insert(plan, after = build)
+  ],
+
+  title = frame : menu.menuTitle {}
+
+  build = frame : menu.currentChoiceRow {}
+
+  plan = frame : menu.choiceRow {}
+}
+
+// Choosing a folder starts a session in it, or reuses its blank one.
+@variants(emptyProjectMenu)
+export projectMenu = frame : menu.menuSurface {
+  meta: {code: "crates/ui/src/composer.rs#project_menu"},
+  left: 0px,
+  top: 320px,
+  width: s.space.project-menu,
+  overrides: [
+    insert(title, after = .nil),
+    insert(folders, after = title),
+    insert(separator, after = folders),
+    insert(newProject, after = separator),
+    insert(noProject, after = newProject)
+  ],
+
+  title = frame : menu.menuTitle {
+    label {
+      contents: "Project"
+    }
+  }
+
+  folders = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [current, other],
+
+    current = frame : menu.currentProjectRow {}
+
+    other = frame : menu.projectRow {}
+  }
+
+  separator = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: 4px,
+    children: line,
+
+    line = frame {
+      height: 1px,
+      fill: c.color.hairline
+    }
+  }
+
+  newProject = frame : menu.projectRow {
+    glyph {
+      contents: folderPlusGlyph
+    }
+
+    name {
+      contents: "New project..."
+    }
+  }
+
+  noProject = frame : menu.projectRow {
+    name {
+      contents: "No project"
+    }
+  }
+}
+
+export emptyProjectMenu = frame : projectMenu {
+  left: 440px,
+  top: 320px,
+  overrides: [
+    insert(hint, after = projectMenu.title),
+    remove(projectMenu.folders)
+  ],
+
+  hint = frame {
+    layout: {stack: {}},
+    padding: [10px, 8px],
+    children: label,
+
+    label = text : styles.control {
+      contents: "No projects yet",
+      fill[0].color: c.color.text-faint
+    }
+  }
+}
