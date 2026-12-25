@@ -1,0 +1,312 @@
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/icon.elyx" as icons
+import "crates/ui/assets/icons/chevron-down.svg" as chevronDownGlyph
+import "crates/ui/assets/icons/file-text.svg" as fileTextGlyph
+import "crates/ui/assets/icons/loader-circle.svg" as loaderGlyph
+import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+import "design/components/chip.elyx" as chips
+
+@with-context(appearance="light")
+file {}
+
+// The user's prompt, right-aligned, at most 520 wide.
+export prompt = frame {
+  meta: {code: "crates/ui/src/transcript.rs#row_view"},
+  left: 0px,
+  top: 0px,
+  width: 680px,
+  layout: {stack: {justify-content: .end}},
+  padding: [30px, 0px, 26px],
+  children: bubble,
+
+  bubble = frame {
+    max-width: s.space.bubble,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    fill: c.color.chip,
+    corner-radius: r.radius.bubble,
+    padding: [9px, 15px],
+    children: [message, files],
+
+    message = text : styles.body {
+      max-width: 490px,
+      contents: "Run the workspace tests before you touch the card."
+    }
+
+    files = frame {
+      display: .none,
+      layout: {stack: {item-gap: 4px}},
+      children: file,
+
+      file = frame : chips.sentChip {}
+    }
+  }
+}
+
+// What closes a turn. Rewind keeps its place while hidden, which is why the label sits left of centre.
+@variants(hoverTurnDivider, workingTurnDivider, stoppedTurnDivider)
+export turnDivider = frame {
+  meta: {code: "crates/ui/src/transcript.rs#row_view"},
+  left: 0px,
+  top: 160px,
+  width: 680px,
+  layout: {
+    grid: {columns: [1fr, .auto, 1fr], column-gap: 10px, align-items: .center}
+  },
+  padding: [0px, 0px, 18px],
+  children: [leftRule, status, rightRule],
+
+  leftRule = frame {
+    width: 100%,
+    height: 1px,
+    fill: c.color.hairline
+  }
+
+  status = frame {
+    layout: {stack: {align-items: .center, item-gap: 4px}},
+    children: [spinner, label, chevron, rewind],
+
+    spinner = asset : icons.loader {
+      width: 11px,
+      height: 11px,
+      display: .none
+    }
+
+    label = text : styles.meta {
+      contents: "Worked"
+    }
+
+    chevron = asset : icons.chevronRight {
+      width: 11px,
+      height: 11px
+    }
+
+    rewind = frame {
+      opacity: 0,
+      layout: {stack: {}},
+      padding: [0px, 4px],
+      children: label,
+
+      label = text : styles.meta {
+        contents: "Rewind"
+      }
+    }
+  }
+
+  rightRule = frame {
+    width: 100%,
+    height: 1px,
+    fill: c.color.hairline
+  }
+}
+
+export hoverTurnDivider = frame : turnDivider {
+  left: 760px,
+  top: 160px,
+
+  status {
+    rewind {
+      opacity: 1
+    }
+  }
+}
+
+export workingTurnDivider = frame : turnDivider {
+  left: 0px,
+  top: 240px,
+
+  status {
+    chevron {
+      display: .none
+    }
+
+    rewind {
+      display: .none
+    }
+
+    label {
+      contents: "Working…"
+    }
+
+    spinner {
+      display: .visible
+    }
+  }
+}
+
+export stoppedTurnDivider = frame : turnDivider {
+  left: 760px,
+  top: 240px,
+
+  status {
+    label {
+      contents: "Stopped"
+    }
+  }
+}
+
+// One line of activity, 26 high: what the agent thought or which tool it ran.
+@variants(readRow, bashRow)
+export activityRow = frame {
+  meta: {code: "crates/ui/src/transcript.rs#tool_row"},
+  left: 0px,
+  top: 320px,
+  width: 680px,
+  min-height: 26px,
+  layout: {
+    grid: {
+      columns: [13px, .auto, 1fr, 11px],
+      column-gap: 6px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  children: [glyph, name, detail, state],
+
+  glyph = asset : icons.hammer {
+    width: 13px,
+    height: 13px
+  }
+
+  name = text : styles.control {
+    contents: "Tool"
+  }
+
+  detail = text : styles.control {
+    contents: "What it acted on",
+    fill[0].color: c.color.text-faint
+  }
+
+  state = asset : icons.chevronRight {
+    width: 11px,
+    height: 11px
+  }
+}
+
+export readRow = frame : activityRow {
+  left: 760px,
+  top: 320px,
+
+  glyph {
+    contents: fileTextGlyph
+  }
+
+  name {
+    contents: "Read"
+  }
+
+  detail {
+    contents: "docs/permissions.md"
+  }
+}
+
+@variants(runningBashRow, openBashRow)
+export bashRow = frame : activityRow {
+  left: 0px,
+  top: 400px,
+
+  glyph {
+    contents: terminalGlyph
+  }
+
+  name {
+    contents: "Bash"
+  }
+
+  detail {
+    contents: "cargo test --workspace"
+  }
+}
+
+export runningBashRow = frame : bashRow {
+  left: 760px,
+  top: 400px,
+
+  state {
+    contents: loaderGlyph
+  }
+}
+
+export openBashRow = frame : bashRow {
+  left: 0px,
+  top: 480px,
+
+  state {
+    contents: chevronDownGlyph
+  }
+}
+
+export reasoningRow = frame {
+  meta: {code: "crates/ui/src/transcript.rs#activity"},
+  left: 760px,
+  top: 480px,
+  width: 680px,
+  min-height: 26px,
+  layout: {
+    grid: {
+      columns: [13px, 1fr, 11px],
+      column-gap: 6px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  children: [glyph, detail, state],
+
+  glyph = asset : icons.brain {
+    width: 13px,
+    height: 13px
+  }
+
+  detail = text : styles.control {
+    contents: "The card belongs between the transcript and the composer, not over it.",
+    fill[0].color: c.color.text-faint
+  }
+
+  state = asset : icons.chevronRight {
+    width: 11px,
+    height: 11px
+  }
+}
+
+// What a tool printed, under its open row.
+export toolOutput = frame {
+  meta: {code: "crates/ui/src/transcript.rs#output_block"},
+  left: 0px,
+  top: 560px,
+  width: 680px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  padding: [2px, 0px, 6px],
+  children: block,
+
+  block = frame {
+    layout: {stack: {}},
+    fill: c.color.chip,
+    corner-radius: r.radius.block,
+    padding: [8px, 10px],
+    children: printed,
+
+    printed = text : styles.output {
+      width: 100%,
+      contents: "running 42 tests\ntest permission::card ... ok\ntest result: ok. 42 passed"
+    }
+  }
+}
+
+// The provider's own words when a turn fails.
+export errorRow = frame {
+  meta: {code: "crates/ui/src/transcript.rs#row_view"},
+  left: 760px,
+  top: 560px,
+  width: 680px,
+  layout: {stack: {}},
+  padding: [10px, 0px, 0px],
+  children: label,
+
+  label = text : styles.control {
+    width: 100%,
+    contents: "OpenCode stopped before it answered.",
+    fill[0].color: c.color.accent
+  }
+}

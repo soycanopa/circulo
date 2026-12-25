@@ -1,0 +1,188 @@
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+
+@with-context(appearance="light")
+file {}
+
+// A bullet or a number in an 18 wide column. A nested level indents by 18 more.
+@variants(nestedListItem)
+export listItem = frame {
+  meta: {code: "crates/ui/src/markdown.rs#block_view"},
+  left: 0px,
+  top: 0px,
+  width: 680px,
+  layout: {grid: {columns: [18px, 1fr]}},
+  children: [marker, body],
+
+  marker = text : styles.prose {
+    contents: "•",
+    fill[0].color: c.color.text-muted
+  }
+
+  body = text : styles.prose {
+    width: 100%,
+    contents: "Show the command or path in full."
+  }
+}
+
+export nestedListItem = frame : listItem {
+  left: 760px,
+  top: 0px,
+  padding-top: 0px,
+  padding-left: 18px,
+  padding-bottom: 0px,
+  padding-right: 0px,
+
+  marker {
+    contents: "◦"
+  }
+
+  body {
+    contents: "Enter allows. Escape rejects."
+  }
+}
+
+export quote = frame {
+  meta: {code: "crates/ui/src/markdown.rs#block_view"},
+  left: 0px,
+  top: 80px,
+  width: 680px,
+  layout: {stack: {}},
+  border: {color: c.color.hairline, width: 2px, sides: .left},
+  padding: [0px, 0px, 0px, 14px],
+  children: body,
+
+  body = text : styles.prose {
+    width: 100%,
+    contents: "The decision is about what will actually run.",
+    fill[0].color: c.color.text-muted
+  }
+}
+
+export codeBlock = frame {
+  meta: {code: "crates/ui/src/markdown.rs#block_view"},
+  left: 760px,
+  top: 80px,
+  width: 680px,
+  layout: {stack: {}},
+  fill: c.color.chip,
+  corner-radius: r.radius.block,
+  padding: [9px, 12px],
+  children: source,
+
+  source = text : styles.code {
+    width: 100%,
+    contents: "cargo test --workspace"
+  }
+}
+
+// Inline code is a mono run on the chip colour. The colour hugs the glyphs: a text run has no padding.
+export inlineCode = frame {
+  meta: {code: "crates/ui/src/markdown.rs#text_run"},
+  left: 0px,
+  top: 160px,
+  height: 20px,
+  layout: {stack: {}},
+  fill: c.color.chip,
+  children: source,
+
+  source = text : styles.code {
+    contents: "Allow once",
+    font-size: 13,
+    line-height: 1.5385
+  }
+}
+
+// Columns share the width by their longest text. Hairlines above and between rows, none between columns.
+@variants(tableHead)
+export tableRow = frame {
+  meta: {code: "crates/ui/src/markdown.rs#table_row"},
+  left: 0px,
+  top: 240px,
+  width: 680px,
+  layout: {grid: {columns: [11fr, 41fr]}},
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [0px, 0px, 1px],
+  children: [first, second],
+
+  first = frame {
+    width: 100%,
+    layout: {stack: {}},
+    padding: [5px, 8px],
+    children: label,
+
+    label = text : styles.cell {
+      width: 100%,
+      contents: "Fenced code"
+    }
+  }
+
+  second = frame {
+    width: 100%,
+    layout: {stack: {}},
+    padding: [5px, 8px],
+    children: label,
+
+    label = text : styles.cell {
+      width: 100%,
+      contents: "Menlo 12 / 18 on a chip surface"
+    }
+  }
+}
+
+export tableHead = frame : tableRow {
+  left: 760px,
+  top: 240px,
+  padding-top: 1px,
+  border[0].sides: [.top, .bottom],
+
+  second {
+    label {
+      contents: "How it paints",
+      font-style: "Semibold"
+    }
+  }
+
+  first {
+    label {
+      contents: "Block",
+      font-style: "Semibold"
+    }
+  }
+}
+
+export footnote = frame {
+  meta: {code: "crates/ui/src/markdown.rs#block_view"},
+  left: 0px,
+  top: 320px,
+  width: 680px,
+  layout: {grid: {columns: [18px, 1fr]}},
+  children: [number, body],
+
+  number = text : styles.note {
+    contents: "1.",
+    fill[0].color: c.color.text-faint
+  }
+
+  body = text : styles.note {
+    width: 100%,
+    contents: "Definitions move to the end of the message."
+  }
+}
+
+export rule = frame {
+  meta: {code: "crates/ui/src/markdown.rs#block_view"},
+  left: 760px,
+  top: 320px,
+  width: 680px,
+  height: 5px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  padding: [2px, 0px],
+  children: line,
+
+  line = frame {
+    height: 1px,
+    fill: c.color.hairline
+  }
+}
