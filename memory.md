@@ -30,13 +30,13 @@ the Tauri line without a written product decision.
   `CIRCULO_PROVIDER=opencode CIRCULO_PROJECT="$PWD" cargo run -p circulo`, or
   `CIRCULO_PROVIDER=codex …` when the Codex CLI is installed. Checks and UI
   automation are in §2.
-- **Rules:** branch → PR → green CI → merge commit → delete branch. Never push
-  to `main`. See §10.
+- **Rules:** branch → green local checks → merge commit into `main` → push →
+  delete branch. No PR; never commit directly on `main`. See §10.
 - **First message for the next conversation:** "Lee `memory.md` (desde §0),
   `AGENTS.md` y `docs/`. Estamos en `main` limpio en `8e4aeb8`; la próxima tarea
   es hardening v1.0 (§3/§4). El PR #64 (Tauri/1Code) quedó cerrado: seguimos en
   Rust + GPUI. Remote/mobile es post-v1.0: no cablear el túnel ni el pairing
-  todavía (ver `docs/remote.md`). No pushees a `main`: branch → PR."
+  todavía (ver `docs/remote.md`). Siempre en una rama; al terminar, merge a `main` sin PR."
 
 ## 1. What works today
 
@@ -629,8 +629,8 @@ rules), `flow.md`, `implement.md` (phases; Phase 1 is done except attachments),
 
 ## 10. Repo flow (do not skip)
 
-- `main` is protected: branch → PR → green CI → **merge commit** → delete branch.
-  Never push to `main`.
+- Branch → green local checks → **merge commit** into `main` → push → delete
+  branch. No PR while the owner works alone; never commit directly on `main`.
 - Commit messages `type(scope): summary`; one logical change per commit.
 - Docs travel with the change.
 - The Codex (#56), tool-output (#57), usage (#59), links (#60), display math

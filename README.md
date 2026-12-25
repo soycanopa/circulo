@@ -105,7 +105,7 @@ cargo test --workspace
 
 ## Repository
 
-`main` is protected, so every change lands through a pull request — the owner's included — on a `feature/…`, `fix/…` or `docs/…` branch. Commit messages use `type(scope): summary`; CI runs `cargo fmt --check`, clippy and the test suite, and it must be green before merging. Merges keep the granular commits.
+Every change starts on a `feature/…`, `fix/…` or `docs/…` branch. The owner merges it into `main` directly; external contributions come through a pull request. Commit messages use `type(scope): summary`; `cargo fmt --check`, clippy and the test suite must be green before merging, and CI runs them on `main` and on pull requests. Merges keep the granular commits.
 
 Earlier attempts are kept for reference, with their full history and tags: [`legacy2`](https://github.com/soycanopa/circulo/tree/legacy2) holds the Go/MyGo application, and [`legacy`](https://github.com/soycanopa/circulo/tree/legacy) holds the Wails + React application before it.
 
