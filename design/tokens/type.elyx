@@ -1,14 +1,11 @@
-// Sizes in points.
+// Six sizes, in points.
 export font = tokens {
-  h1: 17,
-  h2: 15.5,
-  h3: 14,
+  display: 26,
+  title: 17,
+  prose: 14,
   body: 13,
-  small: 12.5,
-  control: 12,
-  meta: 11.5,
-  chip: 11,
-  tag: 10.5
+  meta: 12,
+  tag: 11
 }
 
 // GPUI paints with .SystemUIFont, which is SF Pro Text at these sizes, and Menlo.

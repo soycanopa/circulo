@@ -1,0 +1,385 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/chevron-down.svg" as chevronDownGlyph
+import "crates/ui/assets/icons/square-pen.svg" as penGlyph
+import "design/assets/icons/xmark.svg" as xmarkGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/states/queued.svg" as queuedGlyph
+import "design/assets/states/done.svg" as doneGlyph
+import "design/components/control.elyx" as ctl
+import "design/assets/icons/grip.svg" as gripGlyph
+import "design/assets/icons/chevron-up.svg" as chevronUpGlyph
+
+@with-context(appearance="light")
+file {}
+
+// Sits over the composer and opens its list above itself. This one is the agent's tasks: the one it is on, and how many are done.
+@variants(openPill, donePill)
+export pill = frame {
+  left: 0px,
+  top: 0px,
+  height: 30px,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.pill,
+  padding: [0px, 11px, 0px, 9px],
+  children: [state, label, count, chevron],
+
+  state = asset : i.stateWorking {}
+
+  label = text : t.body {
+    contents: "Cover it with tests"
+  }
+
+  count = text : t.meta {
+    contents: "3 of 5"
+  }
+
+  chevron = asset : i.chevronDown {
+    contents: chevronUpGlyph
+  }
+}
+
+export openPill = frame : pill {
+  left: 280px,
+  top: 0px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.raised,
+
+  chevron {
+    contents: chevronDownGlyph
+  }
+}
+
+export donePill = frame : pill {
+  left: 560px,
+  top: 0px,
+
+  label {
+    fill[0].color: c.color.text-muted,
+    contents: "All 5 tasks done"
+  }
+
+  state {
+    fill[0].color: c.color.done,
+    contents: doneGlyph
+  }
+
+  count {
+    display: .none
+  }
+}
+
+@variants(openQueuePill)
+export queuePill = frame : pill {
+  left: 0px,
+  top: 50px,
+
+  state {
+    fill[0].color: c.color.queued,
+    contents: queuedGlyph
+  }
+
+  count {
+    display: .none
+  }
+
+  label {
+    contents: "2 queued"
+  }
+}
+
+export openQueuePill = frame : queuePill {
+  left: 280px,
+  top: 50px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.raised,
+
+  chevron {
+    contents: chevronDownGlyph
+  }
+}
+
+@variants(doneTaskRow, currentTaskRow)
+export taskRow = frame {
+  left: 0px,
+  top: 110px,
+  width: 708px,
+  min-height: 34px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto],
+      column-gap: 11px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  padding: [6px, 10px],
+  children: [state, label, end],
+
+  state = asset : i.stateIdle {}
+
+  label = text : t.body {
+    width: 100%,
+    contents: "Update docs/permissions.md",
+    fill[0].color: c.color.text-muted
+  }
+
+  end = text : t.meta {
+    contents: ""
+  }
+}
+
+export doneTaskRow = frame : taskRow {
+  left: 0px,
+  top: 160px,
+
+  label {
+    fill[0].color: c.color.text-faint,
+    contents: "Find where the command is cut"
+  }
+
+  state {
+    fill[0].color: c.color.done,
+    contents: doneGlyph
+  }
+}
+
+export currentTaskRow = frame : taskRow {
+  left: 0px,
+  top: 210px,
+  corner-radius: r.radius.control,
+  fill[0].color: c.color.selection,
+
+  end {
+    fill[0].color: c.color.working,
+    contents: "Now"
+  }
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "Cover it with tests"
+  }
+
+  state {
+    fill[0].color: c.color.working,
+    contents: workingGlyph
+  }
+}
+
+// What the agent set out to do. It writes and ticks this list itself, so nothing here is a control.
+export tasksCard = frame {
+  left: 800px,
+  top: 110px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: 6px,
+  children: [one, two, three, four, five],
+
+  one = frame : doneTaskRow {
+    width: 100%
+  }
+
+  two = frame : doneTaskRow {
+    width: 100%,
+
+    label {
+      contents: "Show it whole, on as many lines as it needs"
+    }
+  }
+
+  three = frame : currentTaskRow {
+    width: 100%
+  }
+
+  four = frame : taskRow {
+    width: 100%,
+
+    label {
+      contents: "Make Allow once the only filled button"
+    }
+  }
+
+  five = frame : taskRow {
+    width: 100%
+  }
+}
+
+// A message waiting its turn. Drag the grip to reorder; click the text or the pen to edit it.
+export queueItem = frame {
+  left: 0px,
+  top: 420px,
+  width: 708px,
+  min-height: 40px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto, .auto],
+      column-gap: 9px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [6px, 6px, 6px, 8px],
+  children: [grip, label, files, actions],
+
+  grip = asset : i.xmark {
+    width: 14px,
+    height: 14px,
+    contents: gripGlyph,
+    fill[0].color: c.color.text-faint
+  }
+
+  label = text : t.body {
+    width: 100%,
+    contents: "Show the blocked path in full too"
+  }
+
+  files = text : t.meta {
+    contents: ""
+  }
+
+  actions = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    children: [steer, edit, drop],
+
+    steer = frame : ctl.plainButton {
+      height: 28px,
+      corner-radius: r.radius.row,
+
+      label {
+        contents: "Steer now"
+      }
+    }
+
+    edit = frame : ctl.iconButton {
+      glyph {
+        contents: penGlyph
+      }
+    }
+
+    drop = frame : ctl.iconButton {
+      glyph {
+        contents: xmarkGlyph
+      }
+    }
+  }
+}
+
+// While you edit, this message holds its place and does not run.
+export editingItem = frame {
+  left: 0px,
+  top: 480px,
+  width: 708px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  corner-radius: r.radius.control,
+  padding: [10px, 8px, 8px, 12px],
+  children: [field, foot],
+
+  field = frame {
+    layout: {stack: {align-items: .center, item-gap: 1px}},
+    children: [value, caret],
+
+    value = text : t.body {
+      contents: "Show the blocked path in full too, and let me copy it"
+    }
+
+    caret = frame {
+      width: 1.5px,
+      height: 16px,
+      fill: c.color.text
+    }
+  }
+
+  foot = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [note, actions],
+
+    note = text : t.meta {
+      contents: "It won't be sent while you edit"
+    }
+
+    actions = frame {
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [cancel, save],
+
+      cancel = frame : ctl.plainButton {
+        height: 28px,
+
+        label {
+          contents: "Cancel"
+        }
+      }
+
+      save = frame : ctl.button {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 12px,
+        padding-bottom: 0px,
+        padding-right: 12px,
+
+        label {
+          contents: "Save"
+        }
+      }
+    }
+  }
+}
+
+export queueCard = frame {
+  left: 800px,
+  top: 420px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: 6px,
+  children: [first, second],
+
+  first = frame : queueItem {
+    width: 100%
+  }
+
+  second = frame : queueItem {
+    width: 100%,
+
+    label {
+      contents: "And attach the failing log"
+    }
+
+    files {
+      contents: "1 file"
+    }
+  }
+}
+
+// Both pills over the composer, and the list of whichever is open. Only one opens at a time; a pill with nothing to say is not there.
+export tray = frame {
+  left: 800px,
+  top: 640px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  padding: [0px, 0px, 8px],
+  children: pills,
+
+  pills = frame {
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    children: [tasks, queued],
+
+    tasks = frame : pill {}
+
+    queued = frame : queuePill {}
+  }
+}

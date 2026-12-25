@@ -1,0 +1,64 @@
+import "design/blocks/tray.elyx" as trays
+import "design/screens/queue.elyx" as q
+import "design/screens/session.elyx" as finished
+
+export tasks = frame : q.queue {
+  doc: "The agent's own list. The pill shows the task it is on, and opens to the rest. The agent writes and ticks it; you read it. No list, no pill.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          overrides: [insert(tasksList, after = .nil)],
+
+          pills {
+            queued {
+              display: .none
+            }
+
+            @with-variant(trays.openPill)
+            tasks {}
+          }
+
+          list {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  tasksList = frame : trays.tasksCard {
+    width: 100%
+  }
+}
+
+export tasksDone = frame : finished.session {
+  doc: "The turn ended with every task done. The pill turns green, still opens, and goes when you send the next message.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(waiting, after = .nil)]
+      }
+    }
+  }
+
+  waiting = frame : trays.tray {
+    width: 100%,
+    max-width: 720px,
+
+    pills {
+      queued {
+        display: .none
+      }
+
+      @with-variant(trays.donePill)
+      tasks {}
+    }
+  }
+}

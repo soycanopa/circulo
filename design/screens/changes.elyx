@@ -1,0 +1,51 @@
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/side-panel.elyx" as side
+import "design/blocks/conversation.elyx" as talk
+
+export changes = frame : window.appWindow {
+  doc: "Review opens the side panel on what the session changed. The conversation narrows and stays usable beside it. New: the panel does not exist in the app yet.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    overrides: [insert(panel, after = window.appWindow.body.main)],
+    layout.grid.columns: [1fr, 440px],
+
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          @with-variant(ctl.activeIconButton)
+          panel {}
+
+          changes {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%,
+
+    prompt {
+      bubble {
+        message {
+          max-width: 420px
+        }
+      }
+    }
+  }
+
+  panel = frame : side.changesPanel {
+    width: 100%,
+    height: 784px
+  }
+}

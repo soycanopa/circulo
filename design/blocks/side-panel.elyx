@@ -1,0 +1,616 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/assets/icons/xmark.svg" as closeGlyph
+import "design/assets/icons/open-new-window.svg" as openGlyph
+import "design/assets/icons/page.svg" as fileGlyph
+import "design/components/control.elyx" as ctl
+import "design/tokens/space.elyx" as s
+
+@with-context(appearance="light")
+file {}
+
+@variants(addedLine, removedLine)
+export diffLine = frame {
+  left: 1500px,
+  top: 0px,
+  width: 438px,
+  height: 20px,
+  layout: {
+    grid: {
+      columns: [34px, 12px, 1fr],
+      rows: 1fr,
+      column-gap: 6px,
+      justify-items: .start,
+      align-items: .center
+    }
+  },
+  padding: [0px, 10px, 0px, 6px],
+  children: [number, sign, source],
+
+  number = text : t.mono {
+    width: 34px,
+    contents: "61",
+    align: .right,
+    fill[0].color: c.color.text-faint
+  }
+
+  sign = text : t.mono {
+    contents: ""
+  }
+
+  source = text : t.mono {
+    contents: "let mut buttons = div()"
+  }
+}
+
+export addedLine = frame : diffLine {
+  left: 1500px,
+  top: 60px,
+  fill[0].color: opacity(c.color.done, 12%),
+
+  source {
+    fill[0].color: c.color.text
+  }
+
+  sign {
+    fill[0].color: c.color.done,
+    contents: "+"
+  }
+}
+
+export removedLine = frame : diffLine {
+  left: 1500px,
+  top: 120px,
+  fill[0].color: opacity(c.color.failed, 12%),
+
+  source {
+    fill[0].color: c.color.text
+  }
+
+  sign {
+    fill[0].color: c.color.failed,
+    contents: "−"
+  }
+}
+
+// The panel beside the conversation. Changes and Files share this frame; the terminal lives under the conversation.
+@variants(changesPanel, filesPanel)
+export sidePanel = frame {
+  left: 0px,
+  top: 900px,
+  width: s.space.side-panel,
+  height: 784px,
+  layout: {
+    grid: {
+      columns: 1fr,
+      rows: [48px, 1fr],
+      justify-items: .stretch,
+      align-items: .stretch
+    }
+  },
+  fill: c.color.canvas,
+  border: c.color.border,
+  corner-radius: r.radius.panel,
+  corner-smoothing: 0.6,
+  overflow: .clip,
+  children: [tabs, view],
+
+  tabs = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: c.color.hairline, sides: .bottom},
+    padding: [0px, 10px],
+    children: [choices, close],
+
+    choices = frame {
+      layout: {stack: {align-items: .center, item-gap: 2px}},
+      children: [changes, files],
+
+      changes = frame : ctl.onSegment {
+        label {
+          contents: "Changes"
+        }
+      }
+
+      files = frame : ctl.segment {
+        label {
+          contents: "Files"
+        }
+      }
+    }
+
+    close = frame : ctl.iconButton {
+      glyph {
+        contents: closeGlyph
+      }
+    }
+  }
+
+  view = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    overflow: .clip
+  }
+}
+
+// What the session changed since its first checkpoint, file by file.
+export changesPanel = frame : sidePanel {
+  left: 0px,
+  top: 0px,
+
+  view {
+    overrides: [insert(list, after = .nil), insert(diff, after = list)]
+  }
+
+  list = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+    border: {color: c.color.hairline, sides: .bottom},
+    padding: [8px, 8px, 10px],
+    children: [one, two, three],
+
+    one = frame : rows.openFileRow {
+      width: 100%
+    }
+
+    two = frame : rows.fileRow {
+      width: 100%,
+
+      label {
+        contents: "shell.rs"
+      }
+
+      count {
+        added {
+          contents: "+11"
+        }
+
+        removed {
+          contents: "−6"
+        }
+      }
+    }
+
+    three = frame : rows.fileRow {
+      width: 100%,
+
+      label {
+        contents: "permissions.md"
+      }
+
+      folder {
+        contents: "docs"
+      }
+
+      count {
+        added {
+          contents: "+8"
+        }
+
+        removed {
+          contents: "−0"
+        }
+      }
+    }
+  }
+
+  diff = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [0px, 0px, 16px],
+    children: [
+      head,
+      l1,
+      l2,
+      l3,
+      l4,
+      l5,
+      l6,
+      l7,
+      l8,
+      l9,
+      l10,
+      l11,
+      l12,
+      l13,
+      l14,
+      l15
+    ],
+
+    head = frame {
+      height: 44px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      padding: [0px, 10px, 0px, 18px],
+      children: [path, open],
+
+      path = text : t.mono {
+        contents: "crates/ui/src/permission.rs"
+      }
+
+      open = frame : ctl.iconButton {
+        glyph {
+          width: 15px,
+          height: 15px,
+          contents: openGlyph
+        }
+      }
+    }
+
+    l1 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "38"
+      }
+
+      source {
+        contents: "pub(crate) fn permission_card("
+      }
+    }
+
+    l2 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "39"
+      }
+
+      source {
+        contents: "    theme: &Theme,"
+      }
+    }
+
+    l3 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "40"
+      }
+
+      source {
+        contents: "    request: &PendingPermission,"
+      }
+    }
+
+    l4 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "41"
+      }
+
+      source {
+        contents: ") -> AnyElement {"
+      }
+    }
+
+    l5 = frame : removedLine {
+      width: 100%,
+
+      number {
+        contents: "42"
+      }
+
+      source {
+        contents: "    let title = clip(&request.title, 2);"
+      }
+    }
+
+    l6 = frame : addedLine {
+      width: 100%,
+
+      number {
+        contents: "42"
+      }
+
+      source {
+        contents: "    let command = request.detail.clone();"
+      }
+    }
+
+    l7 = frame : addedLine {
+      width: 100%,
+
+      number {
+        contents: "43"
+      }
+
+      source {
+        contents: "    let primary = first_allow(request);"
+      }
+    }
+
+    l8 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "44"
+      }
+
+      source {
+        contents: ""
+      }
+    }
+
+    l9 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "45"
+      }
+
+      source {
+        contents: "    div()"
+      }
+    }
+
+    l10 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "46"
+      }
+
+      source {
+        contents: "        .w_full()"
+      }
+    }
+
+    l11 = frame : removedLine {
+      width: 100%,
+
+      number {
+        contents: "47"
+      }
+
+      source {
+        contents: "        .max_h(px(92.))"
+      }
+    }
+
+    l12 = frame : removedLine {
+      width: 100%,
+
+      number {
+        contents: "48"
+      }
+
+      source {
+        contents: "        .overflow_y_scroll()"
+      }
+    }
+
+    l13 = frame : addedLine {
+      width: 100%,
+
+      number {
+        contents: "47"
+      }
+
+      source {
+        contents: "        .whitespace_normal()"
+      }
+    }
+
+    l14 = frame : addedLine {
+      width: 100%,
+
+      number {
+        contents: "48"
+      }
+
+      source {
+        contents: "        .child(command_block(theme, command))"
+      }
+    }
+
+    l15 = frame : diffLine {
+      width: 100%,
+
+      number {
+        contents: "49"
+      }
+
+      source {
+        contents: "        .children(buttons(theme, primary))"
+      }
+    }
+  }
+}
+
+@variants(treeFile)
+export treeRow = frame {
+  left: 1500px,
+  top: 180px,
+  width: 424px,
+  height: 30px,
+  layout: {
+    grid: {
+      columns: [12px, 16px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 7px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.row,
+  padding: [0px, 10px],
+  children: [chevron, glyph, label, mark],
+
+  chevron = asset : i.chevronDown {}
+
+  glyph = asset : i.folder {}
+
+  label = text : t.body {
+    contents: "crates",
+    fill[0].color: c.color.text-muted
+  }
+
+  mark = text : t.mono {
+    contents: ""
+  }
+}
+
+export treeFile = frame : treeRow {
+  left: 1500px,
+  top: 250px,
+
+  chevron {
+    opacity: 0
+  }
+
+  glyph {
+    contents: fileGlyph
+  }
+
+  label {
+    contents: "permission.rs"
+  }
+}
+
+// The project's folder. Files the session touched carry their mark.
+export filesPanel = frame : sidePanel {
+  left: 500px,
+  top: 0px,
+
+  view {
+    overrides: [insert(find, after = .nil), insert(tree, after = find)]
+  }
+
+  tabs {
+    choices {
+      @with-variant(ctl.onSegment)
+      files {}
+
+      @with-variant(ctl.segment)
+      changes {}
+    }
+  }
+
+  find = frame {
+    height: 44px,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    border: {color: c.color.hairline, sides: .bottom},
+    padding: [0px, 18px],
+    children: [glyph, label],
+
+    glyph = asset : i.search {
+      fill[0].color: c.color.text-faint
+    }
+
+    label = text : t.body {
+      contents: "Find a file",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  tree = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: 8px,
+    children: [a, b, d, e, f, g, h, j, k, m, n],
+
+    a = frame : treeRow {
+      width: 100%
+    }
+
+    b = frame : treeRow {
+      width: 100%,
+      padding-left: 29px,
+
+      label {
+        contents: "ui / src"
+      }
+    }
+
+    d = frame : treeFile {
+      width: 100%,
+      padding-left: 48px,
+
+      label {
+        contents: "composer.rs"
+      }
+    }
+
+    e = frame : treeFile {
+      width: 100%,
+      padding-left: 48px,
+      fill[0].color: c.color.selection,
+
+      label {
+        fill[0].color: c.color.text
+      }
+
+      mark {
+        contents: "+42 −8"
+      }
+    }
+
+    f = frame : treeFile {
+      width: 100%,
+      padding-left: 48px,
+
+      label {
+        contents: "question.rs"
+      }
+    }
+
+    g = frame : treeFile {
+      width: 100%,
+      padding-left: 48px,
+
+      label {
+        fill[0].color: c.color.text,
+        contents: "shell.rs"
+      }
+
+      mark {
+        contents: "+11 −6"
+      }
+    }
+
+    h = frame : treeFile {
+      width: 100%,
+      padding-left: 48px,
+
+      label {
+        contents: "sidebar.rs"
+      }
+    }
+
+    j = frame : treeRow {
+      width: 100%,
+
+      label {
+        contents: "docs"
+      }
+    }
+
+    k = frame : treeFile {
+      width: 100%,
+      padding-left: 29px,
+
+      label {
+        fill[0].color: c.color.text,
+        contents: "permissions.md"
+      }
+
+      mark {
+        contents: "+8 −0"
+      }
+    }
+
+    m = frame : treeFile {
+      width: 100%,
+
+      label {
+        contents: "Cargo.toml"
+      }
+    }
+
+    n = frame : treeFile {
+      width: 100%,
+
+      label {
+        contents: "README.md"
+      }
+    }
+  }
+}

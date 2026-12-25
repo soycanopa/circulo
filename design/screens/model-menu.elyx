@@ -1,95 +1,93 @@
-import "design/components/picker.elyx" as pickers
-import "design/components/menu.elyx" as menu
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/menus.elyx" as menus
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/components/control.elyx" as ctl
 import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
+import "design/blocks/menu.elyx" as menus
 
 export modelPicker = frame : window.appWindow {
-  doc: "The model menu opens above its chip. Hovering a row shows Edit, which floats the effort choices beside the menu; picking one applies the model with it.",
+  doc: "Model and effort in one menu. A tab per provider above the search, which looks through all of them. The effort slider snaps to the levels the agent offers.",
   left: 0px,
   top: 0px,
-  overrides: [
-    insert(models, after = window.appWindow.main),
-    insert(efforts, after = models)
-  ],
+  overrides: [insert(menu, after = window.appWindow.body)],
 
-  main {
-    dock {
-      composer {
-        box {
+  body {
+    main {
+      dock {
+        composer {
           controls {
-            tools {
-              @with-variant(pickers.openModelPicker)
+            right {
+              @with-variant(ctl.openPicker)
               model {}
             }
           }
         }
       }
-    }
 
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
       }
     }
   }
 
-  turn = frame : transcript.finishedTurn {
+  turn = frame : talk.finishedTurn {
     width: 100%
   }
 
-  models = frame : menus.modelMenu {
-    left: 316px,
-    bottom: 91px,
-    ignore-stack: .true,
-
-    rows {
-      @with-variant(menu.editingModelRow)
-      pro {}
-    }
-  }
-
-  efforts = frame : menus.effortEditor {
-    left: 684px,
-    top: 523px,
+  menu = frame : menus.providerModelMenu {
+    left: 758px,
+    bottom: 71px,
     ignore-stack: .true
   }
 }
 
-export favoriteModels = frame : window.appWindow {
-  doc: "Once a model is starred, its tab leads the menu.",
-  left: 1300px,
+export starredModels = frame : window.appWindow {
+  doc: "The first tab keeps the models you starred, whoever serves them. At Max the knob becomes Circulo's ring.",
+  left: 1620px,
   top: 0px,
-  overrides: [insert(models, after = window.appWindow.main)],
+  overrides: [insert(menu, after = window.appWindow.body)],
 
-  main {
-    dock {
-      composer {
-        box {
+  body {
+    main {
+      dock {
+        composer {
           controls {
-            tools {
-              @with-variant(pickers.openModelPicker)
-              model {}
+            right {
+              @with-variant(ctl.openPicker)
+              model {
+                glyph {
+                  contents: claudeGlyph
+                }
+
+                detail {
+                  contents: "Max"
+                }
+
+                label {
+                  contents: "Claude Opus 4.7"
+                }
+              }
             }
           }
         }
       }
-    }
 
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
       }
     }
   }
 
-  turn = frame : transcript.finishedTurn {
+  turn = frame : talk.finishedTurn {
     width: 100%
   }
 
-  models = frame : menus.favoritesMenu {
-    left: 316px,
-    bottom: 91px,
+  menu = frame : menus.starredModelMenu {
+    left: 768px,
+    bottom: 71px,
     ignore-stack: .true
   }
 }

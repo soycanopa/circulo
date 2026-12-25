@@ -1,0 +1,232 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/assets/context/low.svg" as lowRing
+import "design/assets/context/half.svg" as halfRing
+import "design/assets/context/full.svg" as fullRing
+
+@with-context(appearance="light")
+file {}
+
+// How full the model's context is. Neutral until 80%, then it asks for attention.
+@variants(halfContextRing, hoverContextRing, fullContextRing)
+export contextRing = frame {
+  meta: {code: "crates/ui/src/composer.rs#usage_text"},
+  left: 0px,
+  top: 0px,
+  width: 28px,
+  height: 28px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: r.radius.pill,
+  children: ring,
+
+  ring = asset {
+    width: 18px,
+    height: 18px,
+    fill: c.color.text-muted,
+    contents: lowRing,
+    sizing: .fit
+  }
+}
+
+export halfContextRing = frame : contextRing {
+  left: 180px,
+  top: 0px,
+
+  ring {
+    contents: halfRing
+  }
+}
+
+export hoverContextRing = frame : contextRing {
+  left: 360px,
+  top: 0px,
+  fill[0].color: c.color.selection,
+
+  ring {
+    fill[0].color: c.color.text
+  }
+}
+
+export fullContextRing = frame : contextRing {
+  left: 540px,
+  top: 0px,
+
+  ring {
+    fill[0].color: c.color.waiting,
+    contents: fullRing
+  }
+}
+
+// One number in the popover.
+export usageRow = frame {
+  left: 320px,
+  top: 90px,
+  width: 208px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  children: [label, amount],
+
+  label = text : t.meta {
+    contents: "Input"
+  }
+
+  amount = text : t.meta {
+    contents: "9k",
+    fill[0].color: c.color.text
+  }
+}
+
+// Opens above the ring on hover or keyboard focus. The numbers are the provider's own.
+@variants(fullContextPopover)
+export contextPopover = frame {
+  left: 0px,
+  top: 90px,
+  width: 240px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 38%),
+      offset: point(0px, 16px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: [14px, 16px],
+  children: [head, bar, used, rule, input, output, cached, cost],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [label, share],
+
+    label = text : t.bodyStrong {
+      contents: "Context"
+    }
+
+    share = text : t.bodyStrong {
+      contents: "6%"
+    }
+  }
+
+  bar = frame {
+    height: 6px,
+    fill: c.color.chip,
+    corner-radius: r.radius.pill,
+    overflow: .clip,
+    children: level,
+
+    level = frame {
+      left: 0px,
+      top: 0px,
+      width: 6%,
+      height: 6px,
+      fill: c.color.text,
+      corner-radius: r.radius.pill
+    }
+  }
+
+  used = text : t.meta {
+    width: 100%,
+    contents: "12.4k of 200k tokens used"
+  }
+
+  rule = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [6px, 0px],
+    children: line,
+
+    line = frame {
+      height: 1px,
+      fill: c.color.hairline
+    }
+  }
+
+  input = frame : usageRow {
+    width: 100%
+  }
+
+  output = frame : usageRow {
+    width: 100%,
+
+    label {
+      contents: "Output"
+    }
+
+    amount {
+      contents: "3.4k"
+    }
+  }
+
+  cached = frame : usageRow {
+    width: 100%,
+
+    label {
+      contents: "Cached"
+    }
+
+    amount {
+      contents: "0"
+    }
+  }
+
+  cost = frame : usageRow {
+    width: 100%,
+
+    label {
+      contents: "Cost"
+    }
+
+    amount {
+      contents: "$0.04"
+    }
+  }
+}
+
+export fullContextPopover = frame : contextPopover {
+  left: 0px,
+  top: 340px,
+
+  bar {
+    level {
+      fill[0].color: c.color.waiting,
+      width: 88%
+    }
+  }
+
+  head {
+    share {
+      fill[0].color: c.color.waiting,
+      contents: "88%"
+    }
+  }
+
+  cost {
+    amount {
+      contents: "$0.61"
+    }
+  }
+
+  cached {
+    amount {
+      contents: "142k"
+    }
+  }
+
+  output {
+    amount {
+      contents: "15k"
+    }
+  }
+
+  input {
+    amount {
+      contents: "161k"
+    }
+  }
+
+  used {
+    contents: "176k of 200k tokens used. A new task starts with an empty context."
+  }
+}

@@ -1,0 +1,437 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/components/control.elyx" as ctl
+
+@with-context(appearance="light")
+file {}
+
+// A setting: its name, what it does in one line, and a switch.
+export switchRow = frame {
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  min-height: 60px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto],
+      column-gap: 24px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [10px, 16px],
+  children: [words, switch],
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Launch at login"
+    }
+
+    detail = text : t.meta {
+      contents: "Open Circulo when you sign in to this Mac"
+    }
+  }
+
+  switch = frame : ctl.onToggle {}
+}
+
+// The same with a value to pick.
+export pickRow = frame {
+  left: 0px,
+  top: 100px,
+  width: 640px,
+  min-height: 60px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto],
+      column-gap: 24px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [10px, 16px],
+  children: [words, choice],
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Agent for new tasks"
+    }
+
+    detail = text : t.meta {
+      contents: "Chats keep the agent they started with"
+    }
+  }
+
+  choice = frame : ctl.picker {
+    height: 32px,
+    padding-left: 10px,
+    padding-right: 10px,
+    border[0].color: c.color.border,
+    fill[0].color: c.color.chip,
+
+    label {
+      fill[0].color: c.color.text,
+      contents: "OpenCode"
+    }
+
+    glyph {
+      display: .none
+    }
+  }
+}
+
+// Two or three choices that fit in sight.
+export segmentRow = frame {
+  left: 0px,
+  top: 200px,
+  width: 640px,
+  min-height: 60px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto],
+      column-gap: 24px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [10px, 16px],
+  children: [words, choice],
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Text size"
+    }
+
+    detail = text : t.meta {
+      contents: "Answers and prompts"
+    }
+  }
+
+  choice = frame {
+    layout: {stack: {item-gap: 2px}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    padding: 3px,
+    children: [one, two, three],
+
+    one = frame : ctl.segment {
+      label {
+        contents: "Small"
+      }
+    }
+
+    two = frame : ctl.onSegment {
+      label {
+        contents: "Default"
+      }
+    }
+
+    three = frame : ctl.segment {
+      label {
+        contents: "Large"
+      }
+    }
+  }
+}
+
+// A thing with its own page: a provider, a bot, a skill, a server. The state sits before the switch.
+export itemRow = frame {
+  left: 0px,
+  top: 300px,
+  width: 640px,
+  min-height: 64px,
+  layout: {
+    grid: {
+      columns: [34px, 1fr, .auto, .auto, 12px],
+      column-gap: 12px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [10px, 16px, 10px, 14px],
+  children: [tile, words, state, switch, open],
+
+  tile = frame {
+    width: 34px,
+    height: 34px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    children: glyph,
+
+    glyph = asset : i.opencode {
+      width: 18px,
+      height: 18px
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "OpenCode"
+    }
+
+    detail = text : t.meta {
+      contents: "Version 2.3.2"
+    }
+  }
+
+  state = text : t.meta {
+    contents: "Ready"
+  }
+
+  switch = frame : ctl.onToggle {}
+
+  open = asset : i.chevronRight {}
+}
+
+// The same, ending in one action instead of a switch.
+export actionItemRow = frame {
+  left: 0px,
+  top: 400px,
+  width: 640px,
+  min-height: 64px,
+  layout: {
+    grid: {
+      columns: [34px, 1fr, .auto, .auto],
+      column-gap: 12px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [10px, 16px, 10px, 14px],
+  children: [tile, words, state, action],
+
+  tile = frame {
+    width: 34px,
+    height: 34px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    children: glyph,
+
+    glyph = asset : i.terminal {
+      width: 18px,
+      height: 18px
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Codex"
+    }
+
+    detail = text : t.meta {
+      contents: "Not found on this Mac"
+    }
+  }
+
+  state = text : t.meta {
+    contents: ""
+  }
+
+  action = frame : ctl.quietButton {
+    height: 30px,
+    padding-top: 0px,
+    padding-left: 12px,
+    padding-bottom: 0px,
+    padding-right: 12px,
+
+    label {
+      contents: "Install"
+    }
+  }
+}
+
+// Rows that belong together. The last row drops its line.
+export settingGroup = frame {
+  left: 700px,
+  top: 0px,
+  width: 640px,
+  min-height: 60px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  overflow: .clip
+}
+
+// Names a group when the page has more than one kind.
+export groupTitle = text : t.meta {
+  left: 700px,
+  top: 100px,
+  contents: "Agents on this Mac",
+  fill[0].color: c.color.text-muted
+}
+
+export pageHead = frame {
+  left: 700px,
+  top: 160px,
+  width: 640px,
+  min-height: 48px,
+  layout: {
+    grid: {columns: [1fr, .auto], column-gap: 24px, align-items: .center}
+  },
+  children: [words, action],
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [title, detail],
+
+    title = text : t.title {
+      contents: "General"
+    }
+
+    detail = text : t.body {
+      contents: "How Circulo starts and what Return does",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  action = frame : ctl.button {
+    label {
+      contents: "Add"
+    }
+  }
+}
+
+// A theme, as a small window. These colours are fixed: each shows its own theme whatever the current one is.
+@variants(pickedThemeCard)
+export themeCard = frame {
+  left: 700px,
+  top: 260px,
+  width: 196px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  border: c.color.border,
+  corner-radius: r.radius.block,
+  padding: 8px,
+  children: [picture, name],
+
+  picture = frame {
+    height: 96px,
+    fill: rgb(16.8627%, 18.8235%, 20%),
+    corner-radius: r.radius.row,
+    overflow: .clip,
+    children: [side, sheet],
+
+    side = frame {
+      left: 10px,
+      top: 12px,
+      width: 34px,
+      layout: {stack: {direction: .column, item-gap: 6px}},
+      children: [a, b, d],
+
+      a = frame {
+        width: 34px,
+        height: 4px,
+        fill: rgb(100%, 100%, 100%, 38%),
+        corner-radius: 2px
+      }
+
+      b = frame {
+        width: 26px,
+        height: 4px,
+        fill: rgb(100%, 100%, 100%, 20%),
+        corner-radius: 2px
+      }
+
+      d = frame {
+        width: 30px,
+        height: 4px,
+        fill: rgb(100%, 100%, 100%, 20%),
+        corner-radius: 2px
+      }
+    }
+
+    sheet = frame {
+      left: 54px,
+      top: 6px,
+      width: 120px,
+      height: 84px,
+      fill: rgb(8.6275%, 8.6275%, 9.0196%),
+      corner-radius: 6px,
+      children: [ask, line, box],
+
+      ask = frame {
+        left: 54px,
+        top: 12px,
+        width: 54px,
+        height: 12px,
+        fill: rgb(18.4314%, 18.4314%, 20%),
+        corner-radius: 5px
+      }
+
+      line = frame {
+        left: 12px,
+        top: 34px,
+        width: 80px,
+        height: 4px,
+        fill: rgb(100%, 100%, 100%, 45%),
+        corner-radius: 2px
+      }
+
+      box = frame {
+        left: 12px,
+        top: 58px,
+        width: 96px,
+        height: 16px,
+        fill: rgb(13.7255%, 13.7255%, 14.902%),
+        corner-radius: 6px
+      }
+    }
+  }
+
+  name = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 4px, 2px],
+    children: [label, check],
+
+    label = text : t.body {
+      contents: "Dark",
+      fill[0].color: c.color.text-muted
+    }
+
+    check = asset : i.check {
+      opacity: 0
+    }
+  }
+}
+
+export pickedThemeCard = frame : themeCard {
+  left: 920px,
+  top: 260px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.selection,
+
+  name {
+    label {
+      fill[0].color: c.color.text
+    }
+
+    check {
+      opacity: 1
+    }
+  }
+}

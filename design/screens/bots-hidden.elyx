@@ -1,0 +1,34 @@
+import "design/components/row.elyx" as rows
+import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
+
+export botsHidden = frame : window.appWindow {
+  doc: "The bots folded away with the arrow. The title stays, and still says when one needs you. Circulo remembers the choice.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+    }
+  }
+
+  nav {
+    actions {
+      team {
+        display: .none
+      }
+
+      @with-variant(rows.foldedSectionRow)
+      botsTitle {}
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%
+  }
+}

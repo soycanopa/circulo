@@ -1,0 +1,246 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/menu.elyx" as menus
+import "design/blocks/bot.elyx" as bot
+
+export newBot = frame : window.appWindow {
+  doc: "Making a bot: name, shape, model, master prompt, what it can read, when it works. Beside it, try the prompt on a real chat before saving.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    overrides: [insert(attempt, after = window.appWindow.body.main)],
+
+    main {
+      dock {
+        display: .none
+      }
+
+      layout.grid.rows: [48px, 1fr],
+
+      conversation {
+        layout.stack.justify-content: .start,
+        padding-top: 20px,
+        padding-bottom: 0px,
+
+        column {
+          overrides: [insert(form, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          overrides: [
+            insert(cancel, after = .nil),
+            insert(create, after = cancel)
+          ],
+
+          panel {
+            display: .none
+          }
+
+          shell {
+            display: .none
+          }
+
+          changes {
+            display: .none
+          }
+        }
+
+        lead {
+          place {
+            display: .none
+          }
+
+          title {
+            contents: "New bot"
+          }
+        }
+      }
+    }
+
+    layout.grid.columns: [1fr, 440px]
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      team {
+        addBot {
+          border[0].color: c.color.border,
+          fill[0].color: c.color.selection,
+
+          label {
+            fill[0].color: c.color.text
+          }
+        }
+
+        reviewer {
+          display: .none
+        }
+      }
+    }
+  }
+
+  cancel = frame : ctl.plainButton {
+    height: 30px,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+
+  create = frame : ctl.button {
+    height: 30px,
+
+    label {
+      contents: "Create bot"
+    }
+  }
+
+  form = frame : bot.botForm {
+    width: 100%
+  }
+
+  attempt = frame : bot.tryPanel {
+    width: 100%
+  }
+}
+
+export botModel = frame : window.appWindow {
+  doc: "Model, opened. It is the same menu as the composer's: a tab per provider, search, and effort. Choosing one changes who receives what the bot reads.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(menu, after = window.appWindow.body)],
+
+  body {
+    overrides: [insert(attempt, after = window.appWindow.body.main)],
+
+    main {
+      dock {
+        display: .none
+      }
+
+      layout.grid.rows: [48px, 1fr],
+
+      conversation {
+        layout.stack.justify-content: .start,
+        padding-top: 20px,
+        padding-bottom: 0px,
+
+        column {
+          overrides: [insert(form, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          overrides: [
+            insert(cancel, after = .nil),
+            insert(create, after = cancel)
+          ],
+
+          panel {
+            display: .none
+          }
+
+          shell {
+            display: .none
+          }
+
+          changes {
+            display: .none
+          }
+        }
+
+        lead {
+          place {
+            display: .none
+          }
+
+          title {
+            contents: "New bot"
+          }
+        }
+      }
+    }
+
+    layout.grid.columns: [1fr, 440px]
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      team {
+        addBot {
+          border[0].color: c.color.border,
+          fill[0].color: c.color.selection,
+
+          label {
+            fill[0].color: c.color.text
+          }
+        }
+
+        reviewer {
+          display: .none
+        }
+      }
+    }
+  }
+
+  cancel = frame : ctl.plainButton {
+    height: 30px,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+
+  create = frame : ctl.button {
+    height: 30px,
+
+    label {
+      contents: "Create bot"
+    }
+  }
+
+  form = frame : bot.botForm {
+    width: 100%,
+
+    runsOn {
+      choice {
+        fill[0].color: c.color.selection,
+        border[0].color: c.color.border-strong
+      }
+    }
+  }
+
+  attempt = frame : bot.tryPanel {
+    width: 100%
+  }
+
+  menu = frame : menus.providerModelMenu {
+    left: 472px,
+    top: 292px,
+    ignore-stack: .true
+  }
+}

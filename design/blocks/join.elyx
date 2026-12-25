@@ -1,0 +1,360 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/components/row.elyx" as rows
+import "design/components/control.elyx" as ctl
+import "design/tokens/space.elyx" as s
+import "design/blocks/side-panel.elyx" as side
+
+@with-context(appearance="light")
+file {}
+
+export checkbox = frame {
+  left: 0px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: c.color.text,
+  corner-radius: 5px,
+  children: mark,
+
+  mark = asset : i.check {
+    width: 12px,
+    height: 12px,
+    fill[0].color: c.color.canvas
+  }
+}
+
+// The work of one agent, waiting in its worktree. Unchecked, it stays there.
+export joinRow = frame {
+  left: 0px,
+  top: 40px,
+  width: 692px,
+  min-height: 50px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto, 12px],
+      column-gap: 12px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  padding: [6px, 14px],
+  children: [pick, words, count, open],
+
+  pick = frame : checkbox {}
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Wrap the command on the card"
+    }
+
+    detail = text : t.meta {
+      contents: "Claude Opus 4.7, sent back once"
+    }
+  }
+
+  count = frame : ctl.diffCount {
+    added {
+      contents: "+53"
+    }
+
+    removed {
+      contents: "−14"
+    }
+  }
+
+  open = asset : i.chevronRight {}
+}
+
+// The orchestrator has reviewed and tried the work together. You decide whether it reaches your folder.
+export joinCard = frame {
+  left: 0px,
+  top: 120px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, why, list, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    padding: [2px, 4px, 0px],
+    children: [state, title],
+
+    state = asset : i.stateWaiting {
+      width: 16px,
+      height: 16px
+    }
+
+    title = text : t.bodyStrong {
+      contents: "Bring in the work of 2 agents?"
+    }
+  }
+
+  why = text : t.body {
+    width: 100%,
+    contents: "I read both and tried them together in a copy: all 42 tests pass, and they don't touch the same lines.",
+    fill[0].color: c.color.text-muted
+  }
+
+  list = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: c.color.canvas,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    children: [one, two],
+
+    one = frame : joinRow {
+      width: 100%,
+      border[0].color: c.color.hairline,
+      border[0].sides: .bottom
+    }
+
+    two = frame : joinRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Update the docs"
+        }
+
+        detail {
+          contents: "DeepSeek V4 Flash"
+        }
+      }
+
+      count {
+        added {
+          contents: "+8"
+        }
+
+        removed {
+          contents: "−0"
+        }
+      }
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [later, go],
+
+    later = frame : ctl.plainButton {
+      label {
+        contents: "Not now"
+      }
+    }
+
+    go = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [review, join],
+
+      review = frame : ctl.quietButton {
+        label {
+          contents: "Review changes"
+        }
+      }
+
+      join = frame : ctl.button {
+        label {
+          contents: "Bring in"
+        }
+      }
+    }
+  }
+}
+
+// One way to settle lines that two agents changed.
+@variants(pickedVersionRow)
+export versionRow = frame {
+  left: 800px,
+  top: 0px,
+  width: 692px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  border: c.color.border,
+  corner-radius: r.radius.block,
+  padding: [10px, 12px],
+  children: [head, source],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [name, note],
+
+    name = text : t.body {
+      contents: "Wrap the command on the card"
+    }
+
+    note = text : t.meta {
+      contents: "Claude Opus 4.7"
+    }
+  }
+
+  source = text : t.mono {
+    width: 100%,
+    contents: ".whitespace_normal()",
+    fill[0].color: c.color.text
+  }
+}
+
+export pickedVersionRow = frame : versionRow {
+  left: 800px,
+  top: 100px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.selection
+}
+
+// Only when the orchestrator can't settle it by itself.
+export overlapCard = frame {
+  left: 800px,
+  top: 220px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, why, choices, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    padding: [2px, 4px, 0px],
+    children: [state, title, place],
+
+    state = asset : i.stateWaiting {
+      width: 16px,
+      height: 16px
+    }
+
+    title = text : t.bodyStrong {
+      contents: "Two agents changed the same lines"
+    }
+
+    place = text : t.mono {
+      contents: "permission.rs:47"
+    }
+  }
+
+  why = text : t.body {
+    width: 100%,
+    contents: "One shows the command whole, the other keeps the card short. You asked for the whole command, so I would keep the first.",
+    fill[0].color: c.color.text-muted
+  }
+
+  choices = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [one, two, both],
+
+    one = frame : pickedVersionRow {
+      width: 100%,
+
+      head {
+        note {
+          contents: "Suggested"
+        }
+      }
+    }
+
+    two = frame : versionRow {
+      width: 100%,
+
+      head {
+        name {
+          contents: "Make the buttons quieter"
+        }
+
+        note {
+          contents: "DeepSeek V4 Flash"
+        }
+      }
+
+      source {
+        contents: ".max_h(px(240.)).overflow_y_scroll()"
+      }
+    }
+
+    both = frame : versionRow {
+      width: 100%,
+
+      source {
+        display: .none
+      }
+
+      head {
+        name {
+          contents: "Send it back to be redone"
+        }
+
+        note {
+          contents: ""
+        }
+      }
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [later, go],
+
+    later = frame : ctl.plainButton {
+      label {
+        contents: "Not now"
+      }
+    }
+
+    go = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [review, join],
+
+      review = frame : ctl.quietButton {
+        label {
+          contents: "Open the file"
+        }
+      }
+
+      join = frame : ctl.button {
+        label {
+          contents: "Use this one"
+        }
+      }
+    }
+  }
+}
+
+// The Changes panel while work waits: files sit under the agent that changed them.
+export joinPanel = frame : side.changesPanel {
+  left: 1600px,
+  top: 0px,
+
+  view {
+    list {
+      overrides: [
+        insert(first, after = .nil),
+        insert(second, after = side.changesPanel.list.two)
+      ]
+    }
+  }
+
+  first = frame : rows.groupLabel {
+    height: 26px,
+
+    label {
+      contents: "Wrap the command on the card"
+    }
+  }
+
+  second = frame : rows.groupLabel {
+    label {
+      contents: "Update the docs"
+    }
+  }
+}

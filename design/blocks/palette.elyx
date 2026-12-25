@@ -1,0 +1,222 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/assets/icons/git-compare.svg" as compareGlyph
+import "design/assets/icons/cpu.svg" as cpuGlyph
+import "design/assets/states/idle.svg" as idleGlyph
+import "design/components/row.elyx" as rows
+
+@with-context(appearance="light")
+file {}
+
+// One thing the palette found.
+export resultRow = frame {
+  left: 700px,
+  top: 0px,
+  width: 584px,
+  height: 38px,
+  layout: {
+    grid: {
+      columns: [16px, .auto, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 12px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 12px],
+  children: [glyph, label, detail, hint],
+
+  glyph = asset : i.squarePen {}
+
+  label = text : t.body {
+    contents: "New task"
+  }
+
+  detail = text : t.meta {
+    contents: ""
+  }
+
+  hint = text : t.meta {
+    contents: "⌘N"
+  }
+}
+
+// Sessions, projects and commands from one field.
+export palette = frame {
+  left: 0px,
+  top: 0px,
+  width: s.space.palette,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 45%),
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  overflow: .clip,
+  children: [find, results, foot],
+
+  find = frame {
+    height: 56px,
+    layout: {stack: {align-items: .center, item-gap: 12px}},
+    border: {color: c.color.hairline, sides: .bottom},
+    padding: [0px, 20px],
+    children: [glyph, typed],
+
+    glyph = asset : i.search {
+      width: 18px,
+      height: 18px
+    }
+
+    typed = frame {
+      layout: {stack: {align-items: .center, item-gap: 1px}},
+      children: [query, caret],
+
+      query = text : t.prose {
+        contents: "card"
+      }
+
+      caret = frame {
+        width: 1.5px,
+        height: 18px,
+        fill: c.color.text
+      }
+    }
+  }
+
+  results = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+    padding: [4px, 8px, 8px],
+    children: [sessions, one, two, three, commands, four, five, six],
+
+    sessions = frame : rows.groupLabel {
+      label {
+        contents: "Sessions"
+      }
+    }
+
+    one = frame : resultRow {
+      fill[0].color: c.color.selection,
+
+      glyph {
+        contents: idleGlyph
+      }
+
+      hint {
+        contents: "16m"
+      }
+
+      detail {
+        contents: "circulo"
+      }
+
+      label {
+        contents: "Permission card"
+      }
+    }
+
+    two = frame : resultRow {
+      glyph {
+        contents: idleGlyph
+      }
+
+      label {
+        contents: "Question card spacing"
+      }
+
+      detail {
+        contents: "circulo"
+      }
+
+      hint {
+        contents: "4d"
+      }
+    }
+
+    three = frame : resultRow {
+      glyph {
+        contents: idleGlyph
+      }
+
+      label {
+        contents: "Card grid on mobile"
+      }
+
+      detail {
+        contents: "landing"
+      }
+
+      hint {
+        contents: "12d"
+      }
+    }
+
+    commands = frame : rows.groupLabel {
+      label {
+        contents: "Commands"
+      }
+    }
+
+    four = frame : resultRow {
+      label {
+        contents: "New task with “card”"
+      }
+    }
+
+    five = frame : resultRow {
+      glyph {
+        contents: compareGlyph
+      }
+
+      label {
+        contents: "Review changes in Permission card"
+      }
+
+      hint {
+        contents: "⌘⇧D"
+      }
+    }
+
+    six = frame : resultRow {
+      glyph {
+        contents: cpuGlyph
+      }
+
+      label {
+        contents: "Switch model"
+      }
+
+      hint {
+        contents: "⌘⇧M"
+      }
+    }
+  }
+
+  foot = frame {
+    height: 38px,
+    layout: {stack: {align-items: .center, item-gap: 16px}},
+    border: {color: c.color.hairline, sides: .top},
+    padding: [0px, 20px],
+    children: [move, openIt, close],
+
+    move = text : t.meta {
+      contents: "↑↓ to move"
+    }
+
+    openIt = text : t.meta {
+      contents: "↵ to open"
+    }
+
+    close = text : t.meta {
+      contents: "esc to close"
+    }
+  }
+}

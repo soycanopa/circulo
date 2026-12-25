@@ -1,59 +1,71 @@
-import "design/blocks/composer.elyx" as input
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/cards.elyx" as cards
+import "design/tokens/color.elyx" as c
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
+import "design/blocks/card.elyx" as cards
+import "design/blocks/conversation.elyx" as talk
 
 export question = frame : window.appWindow {
-  doc: "The agent asks for an answer. Submit lights up once every required field has one; Decline and Cancel are the two ways out.",
+  doc: "The agent needs a decision. The number keys choose, Return submits.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      overrides: [insert(card, after = .nil)],
+  body {
+    main {
+      dock {
+        overrides: [insert(card, after = .nil)],
+        layout.stack.item-gap: 10px,
 
-      @with-variant(input.runningComposer)
-      composer {
-        footer {
-          status {
-            usage {
-              display: .none
+        @with-variant(comp.runningComposer)
+        composer {}
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            count {
+              removed {
+                contents: "−8"
+              }
+
+              added {
+                contents: "+42"
+              }
             }
           }
         }
       }
     }
-
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
-      }
-    }
   }
 
-  sidebar {
+  nav {
     sessions {
       first {
-        details {
-          time {
-            contents: "Working 21s"
-          }
+        time {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        state {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
         }
       }
     }
   }
 
-  turn = frame : transcript.waitingTurn {
-    width: 100%,
-
-    answer {
-      body {
-        contents: "Before I touch the card, one thing to settle."
-      }
-    }
+  turn = frame : talk.waitingTurn {
+    width: 100%
   }
 
-  card = frame : cards.answeredQuestionCard {
-    width: 100%
+  card = frame : cards.questionCard {
+    width: 100%,
+    max-width: 720px
   }
 }

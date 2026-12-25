@@ -1,5 +1,5 @@
 # Screens
 
-Full window compositions, one file per screen or state, such as
-`session.elyx` or `empty-state.elyx`. The window opens at 1000 × 740 and is at
-least 980 × 680.
+Full window compositions, one file per screen or state. Start at
+`overview.elyx`, which shows them all and how one leads to the next. The
+redesign opens at 1280 × 800; `docs/redesign.md` explains it.

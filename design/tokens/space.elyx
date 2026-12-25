@@ -1,13 +1,12 @@
-// The window's fixed measures. docs/ui.md records where each one came from.
+// The window's fixed measures.
 export space = tokens {
-  window-width: 1000,
-  window-height: 740,
-  sidebar: 252,
-  header: 46,
-  gutter: 24,
-  transcript: 34,
-  bubble: 520,
-  menu: 360,
-  project-menu: 280,
-  editor: 160
+  window-width: 1280,
+  window-height: 800,
+  sidebar: 264,
+  inset: 8,
+  header: 48,
+  reading: 720,
+  side-panel: 440,
+  menu: 320,
+  palette: 600
 }

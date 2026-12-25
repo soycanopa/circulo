@@ -1,0 +1,1206 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "design/assets/providers/deepseek.svg" as deepseekGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/control.elyx" as ctl
+import "design/assets/bots/hexagon.svg" as hexagonShape
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/assets/bots/flower.svg" as flowerShape
+import "design/assets/bots/circle.svg" as circleShape
+import "design/assets/bots/squircle.svg" as squircleShape
+import "design/assets/bots/pebble.svg" as pebbleShape
+import "design/assets/bots/clover.svg" as cloverShape
+import "design/assets/bots/drop.svg" as dropShape
+import "design/assets/bots/burst.svg" as burstShape
+
+@with-context(appearance="light")
+file {}
+
+@variants(readingBotAvatar, waitingBotAvatar)
+export botAvatar = frame {
+  left: 0px,
+  top: 0px,
+  width: 36px,
+  height: 36px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: r.radius.pill,
+  children: [eye, glyph, pupil],
+
+  glyph = asset : i.info {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    contents: hexagonShape,
+    fill[0].color: c.color.text
+  }
+
+  eye = shape {
+    left: 39.4%,
+    top: 35.2%,
+    width: 31.6%,
+    height: 31.6%,
+    ignore-stack: .true,
+    fill: c.color.canvas,
+    type: .ellipse
+  }
+
+  pupil = shape {
+    left: 53%,
+    top: 40.5%,
+    width: 13.5%,
+    height: 13.5%,
+    ignore-stack: .true,
+    fill: c.color.text,
+    type: .ellipse
+  }
+}
+
+export readingBotAvatar = frame : botAvatar {
+  left: 180px,
+  top: 0px,
+
+  pupil {
+    fill[0].color: c.color.canvas
+  }
+
+  eye {
+    fill[0].color: c.color.working
+  }
+}
+
+export waitingBotAvatar = frame : botAvatar {
+  left: 360px,
+  top: 0px,
+
+  pupil {
+    fill[0].color: c.color.canvas
+  }
+
+  eye {
+    fill[0].color: c.color.waiting
+  }
+}
+
+@variants(workingChatRef)
+export chatRef = frame {
+  left: 540px,
+  top: 0px,
+  height: 26px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  fill: c.color.hover,
+  border: c.color.border,
+  corner-radius: r.radius.row,
+  padding: [0px, 9px, 0px, 7px],
+  children: [state, label],
+
+  state = asset : i.stateIdle {
+    width: 12px,
+    height: 12px
+  }
+
+  label = text : t.meta {
+    contents: "Permission card",
+    fill[0].color: c.color.text
+  }
+}
+
+export workingChatRef = frame : chatRef {
+  left: 540px,
+  top: 50px,
+
+  state {
+    fill[0].color: c.color.working,
+    contents: workingGlyph
+  }
+
+  label {
+    contents: "Usage gauge"
+  }
+}
+
+export botRow = frame {
+  left: 0px,
+  top: 90px,
+  width: s.space.reading,
+  layout: {
+    grid: {columns: [36px, 1fr, .auto], column-gap: 14px, align-items: .center}
+  },
+  padding: [14px, 16px],
+  children: [avatar, about, now],
+
+  avatar = frame : botAvatar {}
+
+  about = frame {
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [name, role, scope],
+
+    name = text : t.bodyStrong {
+      contents: "Reviewer"
+    }
+
+    role = text : t.body {
+      contents: "Checks finished turns for bugs and missing tests",
+      fill[0].color: c.color.text-muted
+    }
+
+    scope = text : t.meta {
+      contents: "Reads circulo, after each turn"
+    }
+  }
+
+  now = text : t.meta {
+    contents: "2h ago"
+  }
+}
+
+export proposalCard = frame {
+  left: 0px,
+  top: 210px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, message, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: [0px, 2px],
+    children: [state, label, target],
+
+    state = asset : i.stateWaiting {}
+
+    label = text : t.bodyStrong {
+      contents: "Reviewer wants to send this to"
+    }
+
+    target = frame : workingChatRef {}
+  }
+
+  message = frame {
+    layout: {stack: {}},
+    fill: c.color.canvas,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [10px, 14px],
+    children: body,
+
+    body = text : t.prose {
+      width: 100%,
+      contents: "Before you go on: compact_tokens rounds 999,950 up to 1000k. Return 1M there, and add a test for it."
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [dismiss, go],
+
+    dismiss = frame : ctl.plainButton {
+      label {
+        contents: "Dismiss"
+      }
+    }
+
+    go = frame {
+      layout: {stack: {item-gap: 8px}},
+      children: [edit, send],
+
+      edit = frame : ctl.quietButton {
+        label {
+          contents: "Edit"
+        }
+      }
+
+      send = frame : ctl.button {
+        label {
+          contents: "Send"
+        }
+      }
+    }
+  }
+}
+
+export botsPage = frame {
+  left: 800px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, proposal, bots],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .end}},
+    children: [words, add],
+
+    words = frame {
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [title, detail],
+
+      title = text : t.title {
+        contents: "Bots"
+      }
+
+      detail = text : t.body {
+        contents: "They read your chats and suggest. Only you send.",
+        fill[0].color: c.color.text-muted
+      }
+    }
+
+    add = frame : ctl.button {
+      label {
+        contents: "New bot"
+      }
+    }
+  }
+
+  proposal = frame : proposalCard {
+    width: 100%
+  }
+
+  // Chief comes with the app: first in the list, and the one bot you cannot delete.
+  bots = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.card,
+    corner-smoothing: 0.6,
+    children: [chief, r0, reviewer, r1, watcher, r2, reporter],
+
+    reviewer = frame : botRow {
+      width: 100%,
+
+      now {
+        fill[0].color: c.color.waiting,
+        contents: "1 to approve"
+      }
+
+      @with-variant(waitingBotAvatar)
+      avatar {}
+    }
+
+    r1 = frame {
+      height: 1px,
+      fill: c.color.hairline
+    }
+
+    watcher = frame : botRow {
+      width: 100%,
+
+      now {
+        fill[0].color: c.color.working,
+        contents: "Reading Usage gauge"
+      }
+
+      about {
+        scope {
+          contents: "Reads all chats, while they run"
+        }
+
+        role {
+          contents: "Warns when two chats edit the same files"
+        }
+
+        name {
+          contents: "Watcher"
+        }
+      }
+
+      @with-variant(readingBotAvatar)
+      avatar {
+        glyph {
+          contents: triangleShape
+        }
+      }
+    }
+
+    r2 = frame {
+      height: 1px,
+      fill: c.color.hairline
+    }
+
+    reporter = frame : botRow {
+      width: 100%,
+
+      avatar {
+        glyph {
+          contents: flowerShape
+        }
+      }
+
+      now {
+        contents: "Yesterday"
+      }
+
+      about {
+        scope {
+          contents: "Reads all chats, weekdays at 18:00"
+        }
+
+        role {
+          contents: "Sums up the day, project by project"
+        }
+
+        name {
+          contents: "Reporter"
+        }
+      }
+    }
+  }
+
+  chief = frame : botRow {
+    width: 100%,
+
+    avatar {
+      glyph {
+        contents: circleShape
+      }
+    }
+
+    now {
+      contents: "8:30"
+    }
+
+    about {
+      scope {
+        contents: "Reads all chats, each morning and when something needs you"
+      }
+
+      role {
+        contents: "Knows every chat and bot, and tells you what comes first"
+      }
+
+      name {
+        contents: "Chief"
+      }
+    }
+  }
+
+  r0 = frame {
+    height: 1px,
+    fill: c.color.hairline
+  }
+}
+
+export starterCard = frame {
+  left: 1600px,
+  top: 0px,
+  width: 232px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [avatar, words],
+
+  avatar = frame : botAvatar {}
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    children: [name, detail],
+
+    name = text : t.bodyStrong {
+      contents: "Reviewer"
+    }
+
+    detail = text : t.meta {
+      width: 100%,
+      contents: "Checks finished turns for bugs and missing tests"
+    }
+  }
+}
+
+export noBots = frame {
+  left: 1600px,
+  top: 200px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 28px}},
+  children: [mark, words, starters, blank],
+
+  words = frame {
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    children: [title, detail],
+
+    title = text : t.display {
+      contents: "Chief already knows your chats"
+    }
+
+    detail = text : t.prose {
+      width: 480px,
+      contents: "Ask it what needs you, or give it a team. Each bot reads the chats you allow, and never sends or edits anything by itself.",
+      align: .center,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  starters = frame {
+    width: 100%,
+    layout: {
+      grid: {
+        columns: [1fr, 1fr, 1fr],
+        column-gap: 12px,
+        justify-items: .stretch,
+        align-items: .stretch
+      }
+    },
+    children: [one, two, three],
+
+    one = frame : starterCard {
+      width: 100%
+    }
+
+    two = frame : starterCard {
+      width: 100%,
+
+      avatar {
+        glyph {
+          contents: triangleShape
+        }
+      }
+
+      words {
+        detail {
+          contents: "Warns when two chats edit the same files"
+        }
+
+        name {
+          contents: "Watcher"
+        }
+      }
+    }
+
+    three = frame : starterCard {
+      width: 100%,
+
+      avatar {
+        glyph {
+          contents: flowerShape
+        }
+      }
+
+      words {
+        detail {
+          contents: "Sums up the day, project by project"
+        }
+
+        name {
+          contents: "Reporter"
+        }
+      }
+    }
+  }
+
+  blank = frame : ctl.quietButton {
+    label {
+      contents: "Start from a blank role"
+    }
+  }
+
+  mark = frame : botAvatar {
+    width: 56px,
+    height: 56px,
+
+    glyph {
+      contents: circleShape
+    }
+  }
+}
+
+export triggerRow = frame {
+  left: 0px,
+  top: 440px,
+  width: 512px,
+  min-height: 46px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto, .auto],
+      column-gap: 10px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  padding: [0px, 14px],
+  children: [label, detail, switch],
+
+  label = text : t.body {
+    contents: "You call it in a chat"
+  }
+
+  detail = text : t.meta {
+    contents: "/Reviewer"
+  }
+
+  switch = frame : ctl.onToggle {}
+}
+
+export botForm = frame {
+  left: 800px,
+  top: 700px,
+  width: 512px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [who, look, runsOn, brief, reads, works],
+
+  who = frame {
+    layout: {
+      grid: {columns: [48px, 1fr], column-gap: 14px, align-items: .center}
+    },
+    children: [avatar, names],
+
+    avatar = frame : botAvatar {
+      width: 48px,
+      height: 48px
+    }
+
+    names = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+      },
+      children: [name, role],
+
+      name = text : t.title {
+        contents: "Reviewer"
+      }
+
+      role = text : t.body {
+        contents: "Checks finished turns for bugs and missing tests",
+        fill[0].color: c.color.text-muted
+      }
+    }
+  }
+
+  brief = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [label, box],
+
+    label = text : t.bodyStrong {
+      contents: "Master prompt"
+    }
+
+    box = frame {
+      min-height: 112px,
+      layout: {stack: {}},
+      fill: c.color.surface,
+      border: c.color.border-strong,
+      corner-radius: r.radius.block,
+      padding: [12px, 14px],
+      children: body,
+
+      body = text : t.prose {
+        width: 100%,
+        contents: "You review code other agents wrote. Read the prompt, the diff and the test output. Report only what would break: wrong results, missing edge cases, untested paths. Name the file and the line. If nothing is wrong, say so in one sentence."
+      }
+    }
+  }
+
+  reads = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [label, choice, chosen],
+
+    label = text : t.bodyStrong {
+      contents: "Can read"
+    }
+
+    choice = frame {
+      layout: {grid: {columns: [1fr, 1fr, 1fr], justify-items: .stretch}},
+      fill: c.color.surface,
+      corner-radius: r.radius.control,
+      padding: 3px,
+      children: [every, projects, some],
+
+      every = frame : ctl.segment {
+        padding-top: 0px,
+        padding-left: 0px,
+        padding-bottom: 0px,
+        padding-right: 0px,
+
+        label {
+          contents: "All chats"
+        }
+      }
+
+      projects = frame : ctl.onSegment {
+        padding-top: 0px,
+        padding-left: 0px,
+        padding-bottom: 0px,
+        padding-right: 0px,
+
+        label {
+          contents: "Some projects"
+        }
+      }
+
+      some = frame : ctl.segment {
+        padding-top: 0px,
+        padding-left: 0px,
+        padding-bottom: 0px,
+        padding-right: 0px,
+
+        label {
+          contents: "Some chats"
+        }
+      }
+    }
+
+    chosen = frame {
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [circulo, add],
+
+      circulo = frame : chatRef {
+        state {
+          fill[0].color: c.color.text-muted,
+          contents: folderGlyph
+        }
+
+        label {
+          contents: "circulo"
+        }
+      }
+
+      add = frame : ctl.plainButton {
+        height: 26px,
+
+        label {
+          contents: "Add a project"
+        }
+      }
+    }
+  }
+
+  works = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [label, list],
+
+    label = text : t.bodyStrong {
+      contents: "Works when"
+    }
+
+    list = frame {
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: c.color.surface,
+      border: c.color.border,
+      corner-radius: r.radius.block,
+      children: [ask, l1, mention, l2, event, l3, schedule],
+
+      ask = frame : triggerRow {
+        width: 100%,
+        layout.grid.columns: [1fr, .auto],
+
+        switch {
+          display: .none
+        }
+
+        detail {
+          contents: "Always"
+        }
+
+        label {
+          contents: "You write to it"
+        }
+      }
+
+      l1 = frame {
+        height: 1px,
+        fill: c.color.hairline
+      }
+
+      mention = frame : triggerRow {
+        width: 100%
+      }
+
+      l2 = frame {
+        height: 1px,
+        fill: c.color.hairline
+      }
+
+      event = frame : triggerRow {
+        width: 100%,
+
+        label {
+          contents: "Something happens in a chat"
+        }
+
+        detail {
+          contents: "A turn finishes"
+        }
+      }
+
+      l3 = frame {
+        height: 1px,
+        fill: c.color.hairline
+      }
+
+      schedule = frame : triggerRow {
+        width: 100%,
+
+        @with-variant(ctl.toggle)
+        switch {}
+
+        detail {
+          contents: ""
+        }
+
+        label {
+          contents: "On a schedule"
+        }
+      }
+    }
+  }
+
+  look = frame : shapePicker {
+    width: 100%
+  }
+
+  runsOn = frame {
+    layout: {
+      grid: {columns: [1fr, .auto], column-gap: 12px, align-items: .center}
+    },
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [8px, 8px, 8px, 14px],
+    children: [words, choice],
+
+    words = frame {
+      layout: {stack: {direction: .column}},
+      children: [caption, privacy],
+
+      caption = text : t.bodyStrong {
+        contents: "Model"
+      }
+
+      privacy = text : t.meta {
+        contents: "What the bot reads is sent to DeepSeek"
+      }
+    }
+
+    choice = frame : ctl.picker {
+      height: 34px,
+      padding-left: 10px,
+      padding-right: 10px,
+      border[0].color: c.color.border,
+      fill[0].color: c.color.chip,
+
+      label {
+        fill[0].color: c.color.text,
+        contents: "DeepSeek V4 Flash"
+      }
+
+      glyph {
+        fill[0].color: c.color.text,
+        contents: deepseekGlyph
+      }
+
+      detail {
+        display: .visible
+      }
+    }
+  }
+}
+
+export botReply = frame {
+  left: 1600px,
+  top: 660px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  border: {color: c.color.border-strong, width: 2px, sides: .left},
+  padding: [2px, 0px, 2px, 16px],
+  children: [head, body],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [avatar, name, detail],
+
+    avatar = frame : botAvatar {
+      width: 22px,
+      height: 22px
+    }
+
+    name = text : t.bodyStrong {
+      contents: "Reviewer"
+    }
+
+    detail = text : t.meta {
+      contents: "Only you see this. The agent does not."
+    }
+  }
+
+  body = text : t.prose {
+    width: 100%,
+    contents: "Reject is still reachable with Escape while a menu is open over the card, so one keypress can do two things. permission.rs, line 88."
+  }
+}
+
+export tryPanel = frame {
+  left: 2400px,
+  top: 0px,
+  width: s.space.side-panel,
+  height: 784px,
+  layout: {
+    grid: {
+      columns: 1fr,
+      rows: [48px, 1fr, .auto],
+      justify-items: .stretch,
+      align-items: .stretch
+    }
+  },
+  fill: c.color.canvas,
+  border: c.color.border,
+  corner-radius: r.radius.panel,
+  corner-smoothing: 0.6,
+  overflow: .clip,
+  children: [bar, talk, foot],
+
+  bar = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: c.color.hairline, sides: .bottom},
+    padding: [0px, 10px, 0px, 18px],
+    children: [label, target],
+
+    label = text : t.bodyStrong {
+      contents: "Try it on a chat"
+    }
+
+    target = frame : chatRef {}
+  }
+
+  talk = frame {
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .end,
+        align-items: .stretch,
+        item-gap: 14px
+      }
+    },
+    padding: [0px, 18px, 20px],
+    children: [work, found],
+
+    work = frame {
+      layout: {stack: {align-items: .center, item-gap: 10px}},
+      children: [state, label],
+
+      state = asset : i.stateDone {}
+
+      label = text : t.body {
+        contents: "Read 1 turn and 3 files",
+        fill[0].color: c.color.text-muted
+      }
+    }
+
+    found = text : t.prose {
+      width: 100%,
+      contents: "One thing would break. Escape still rejects the card while a menu is open over it, so one keypress does two things. permission.rs, line 88.\n\nThe tests do not cover it."
+    }
+  }
+
+  foot = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [0px, 14px, 14px],
+    children: field,
+
+    field = frame {
+      height: 44px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: c.color.surface,
+      border: c.color.border-strong,
+      corner-radius: r.radius.card,
+      padding: [0px, 7px, 0px, 14px],
+      children: [ask, send],
+
+      ask = text : t.prose {
+        contents: "Ask it something else",
+        fill[0].color: c.color.text-faint
+      }
+
+      send = frame : ctl.send {}
+    }
+  }
+}
+
+// A bot as one row, for lists too narrow for botRow. The sidebar uses botTile.
+export botNavRow = frame {
+  left: 2800px,
+  top: 900px,
+  width: 248px,
+  height: 32px,
+  layout: {
+    grid: {
+      columns: [18px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 9px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.row,
+  padding: [0px, 10px, 0px, 9px],
+  children: [avatar, label, now],
+
+  avatar = frame : botAvatar {
+    width: 18px,
+    height: 18px
+  }
+
+  label = text : t.body {
+    contents: "Reviewer",
+    fill[0].color: c.color.text-muted
+  }
+
+  now = text : t.meta {
+    contents: ""
+  }
+}
+
+// The shapes to pick from. The plain circle is Chief's alone.
+@variants(pickedShapeTile)
+export shapeTile = frame {
+  left: 0px,
+  top: 540px,
+  width: 56px,
+  height: 56px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: r.radius.block,
+  children: avatar,
+
+  avatar = frame : botAvatar {
+    width: 32px,
+    height: 32px
+  }
+}
+
+export pickedShapeTile = frame : shapeTile {
+  left: 100px,
+  top: 540px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.selection
+}
+
+export shapePicker = frame {
+  left: 0px,
+  top: 640px,
+  width: 512px,
+  layout: {
+    grid: {
+      columns: [1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr],
+      justify-items: .center
+    }
+  },
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  padding: 4px,
+  children: [one, two, three, four, five, six, seven, eight],
+
+  one = frame : pickedShapeTile {}
+
+  two = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: triangleShape
+      }
+    }
+  }
+
+  three = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: flowerShape
+      }
+    }
+  }
+
+  four = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: squircleShape
+      }
+    }
+  }
+
+  five = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: cloverShape
+      }
+    }
+  }
+
+  six = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: dropShape
+      }
+    }
+  }
+
+  seven = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: burstShape
+      }
+    }
+  }
+
+  eight = frame : shapeTile {
+    avatar {
+      glyph {
+        contents: pebbleShape
+      }
+    }
+  }
+}
+
+// A bot Chief suggests. Create opens the form filled in; nothing exists until you save it.
+export hireCard = frame {
+  left: 1600px,
+  top: 820px,
+  width: s.space.reading,
+  layout: {
+    grid: {
+      columns: [36px, 1fr, .auto, .auto],
+      column-gap: 12px,
+      align-items: .center
+    }
+  },
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [avatar, words, later, create],
+
+  avatar = frame : botAvatar {
+    glyph {
+      contents: triangleShape
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [name, detail],
+
+    name = text : t.bodyStrong {
+      contents: "Watcher"
+    }
+
+    detail = text : t.meta {
+      contents: "Warns when two chats edit the same files"
+    }
+  }
+
+  later = frame : ctl.plainButton {
+    label {
+      contents: "Not now"
+    }
+  }
+
+  create = frame : ctl.quietButton {
+    label {
+      contents: "Create bot"
+    }
+  }
+}
+
+@variants(readingBotTile, waitingBotTile)
+export botTile = frame {
+  left: 2900px,
+  top: 700px,
+  width: 49px,
+  height: 54px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 4px
+    }
+  },
+  corner-radius: r.radius.control,
+  children: [avatar, label],
+
+  avatar = frame : botAvatar {
+    width: 28px,
+    height: 28px
+  }
+
+  label = text : t.tag {
+    contents: "Reviewer",
+    font-size: 10,
+    font-style: "Regular",
+    letter-spacing: -1%
+  }
+}
+
+export readingBotTile = frame : botTile {
+  left: 3050px,
+  top: 700px,
+
+  label {
+    fill[0].color: c.color.working,
+    contents: "Watcher"
+  }
+
+  @with-variant(readingBotAvatar)
+  avatar {
+    glyph {
+      contents: triangleShape
+    }
+  }
+}
+
+export waitingBotTile = frame : botTile {
+  left: 3200px,
+  top: 700px,
+
+  label {
+    fill[0].color: c.color.waiting
+  }
+
+  @with-variant(waitingBotAvatar)
+  avatar {}
+}
+
+export newBotTile = frame {
+  left: 3350px,
+  top: 700px,
+  width: 49px,
+  height: 54px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 4px
+    }
+  },
+  corner-radius: r.radius.control,
+  children: [disc, label],
+
+  disc = frame {
+    width: 28px,
+    height: 28px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    border: c.color.border-strong,
+    corner-radius: r.radius.pill,
+    children: glyph,
+
+    glyph = asset : i.plus {
+      width: 14px,
+      height: 14px
+    }
+  }
+
+  label = text : t.tag {
+    contents: "New",
+    font-size: 10,
+    font-style: "Regular",
+    fill[0].color: c.color.text-faint
+  }
+}

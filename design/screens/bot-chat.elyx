@@ -1,0 +1,175 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/turn.elyx" as turn
+import "design/blocks/bot.elyx" as bot
+import "design/assets/icons/eye.svg" as eyeGlyph
+
+export botChat = frame : window.appWindow {
+  doc: "Talking to a bot. It reads a chat that is still running, says which chats it used, and offers a message for you to send.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        composer {
+          controls {
+            right {
+              model {
+                display: .none
+              }
+
+              gauge {
+                display: .none
+              }
+            }
+
+            left {
+              mode {
+                display: .none
+              }
+            }
+          }
+
+          field {
+            value {
+              contents: "Ask Reviewer about any chat it can read"
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          overrides: [
+            insert(ask, after = .nil),
+            insert(work, after = ask),
+            insert(sources, after = work),
+            insert(reply, after = sources),
+            insert(offer, after = reply)
+          ],
+          layout.stack.item-gap: 16px
+        }
+      }
+
+      header {
+        tools {
+          overrides: [insert(edit, after = .nil)],
+
+          panel {
+            display: .none
+          }
+
+          shell {
+            display: .none
+          }
+
+          changes {
+            display: .none
+          }
+        }
+
+        lead {
+          overrides: [insert(face, after = .nil)],
+
+          place {
+            glyph {
+              display: .none,
+              contents: eyeGlyph
+            }
+
+            label {
+              contents: "Reads circulo"
+            }
+          }
+
+          title {
+            contents: "Reviewer"
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      team {
+        reviewer {
+          fill[0].color: c.color.selection,
+          border[0].color: c.color.border
+        }
+      }
+    }
+  }
+
+  face = frame : bot.botAvatar {
+    width: 24px,
+    height: 24px
+  }
+
+  edit = frame : ctl.quietButton {
+    height: 28px,
+
+    label {
+      contents: "Edit bot"
+    }
+  }
+
+  ask = frame : turn.prompt {
+    width: 100%,
+
+    bubble {
+      message {
+        contents: "How is the usage gauge going? Anything I should stop?"
+      }
+    }
+  }
+
+  work = frame : turn.activity {
+    width: 100%,
+
+    label {
+      contents: "Read 2 chats and 4 files"
+    }
+
+    time {
+      contents: "9s"
+    }
+  }
+
+  sources = frame {
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    children: [live, past],
+
+    live = frame : bot.workingChatRef {}
+
+    past = frame : bot.chatRef {}
+  }
+
+  reply = text : t.prose {
+    width: 100%,
+    contents: "Nothing to stop. It is running the tests now, and the gauge itself is right. One edge is wrong: 999,950 tokens reads as “1000k”. The Permission card chat does not touch the same files, so both can go on."
+  }
+
+  offer = frame : bot.proposalCard {
+    width: 100%,
+
+    head {
+      label {
+        contents: "Send this to"
+      }
+    }
+  }
+}

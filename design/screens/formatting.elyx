@@ -1,39 +1,22 @@
-import "design/components/sidebar-row.elyx" as rows
-import "design/blocks/transcript.elyx" as transcript
 import "design/blocks/window.elyx" as window
+import "design/blocks/turn.elyx" as turn
 
 export formatting = frame : window.appWindow {
-  doc: "Every markdown block an agent can send. Links open in the browser, notes gather at the end, and a display equation is drawn as an image.",
+  doc: "Every block an answer can hold. Links are underlined rather than coloured, since colour means state.",
   left: 0px,
   top: 0px,
 
-  main {
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
-      }
-    }
-
-    header {
-      lead {
-        title {
-          contents: "OpenCode streaming"
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(answer, after = .nil)]
         }
       }
     }
   }
 
-  sidebar {
-    sessions {
-      @with-variant(rows.openTaskRow)
-      fifth {}
-
-      @with-variant(rows.taskRow)
-      first {}
-    }
-  }
-
-  turn = frame : transcript.markdownTurn {
+  answer = frame : turn.richAnswer {
     width: 100%
   }
 }

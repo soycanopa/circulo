@@ -4,6 +4,7 @@
 - **Related:** [UX](ux.md) · [PRD](prd.md)
 - **Design source:** Waku 0.1.20. The ground truth is a capture of the app running on this machine (1380 × 880, dark appearance); the published screenshots ([`app-screenshot-dark.png`](https://waku.sh/app-screenshot-dark.png), [`app-screenshot-light.png`](https://waku.sh/app-screenshot-light.png)) fill in states the empty app does not show, and are the 2× scale reference for spacing.
 - **Rule:** Waku is GPL-3.0. We copy the *look*, never a file, a function or a type. `AGENTS.md` holds the rule; this document holds the measurements.
+- **Next:** the approved redesign is in [redesign.md](redesign.md) and `design/`. This document describes the app as it runs until that is built.
 - **Implementation:** native GPUI. One window, no embedded web view.
 
 ## 1. Design language (Waku graphite)

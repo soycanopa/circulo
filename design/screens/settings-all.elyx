@@ -1,0 +1,252 @@
+import "design/components/row.elyx" as rows
+import "design/blocks/settings-pages.elyx" as pages
+
+export settingsAppearance = frame : pages.settingsWindow {
+  doc: "Theme, material, motion and reading. Each theme shows as a small window.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    appearance {}
+  }
+
+  page = frame : pages.appearancePage {
+    width: 100%
+  }
+}
+
+export settingsNotifications = frame : pages.settingsWindow {
+  doc: "What Circulo tells you, and how. By default a notification names the chat without showing what it says.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    notifications {}
+  }
+
+  page = frame : pages.notificationsPage {
+    width: 100%
+  }
+}
+
+export settingsProviders = frame : pages.settingsWindow {
+  doc: "Was Agents and models. The agents on this Mac, then the providers whose models they use. A switch hides one from the model menu.",
+  left: 3240px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    providers {}
+  }
+
+  page = frame : pages.providersPage {
+    width: 100%
+  }
+}
+
+export settingsBots = frame : pages.settingsWindow {
+  doc: "One switch pauses every bot. Each row opens that bot's form, and the limits stop automatic runs from spending without you.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    bots {}
+  }
+
+  page = frame : pages.botsPage {
+    width: 100%
+  }
+}
+
+export settingsSkills = frame : pages.settingsWindow {
+  doc: "Your skills, then the ones a project brings. Each says who may use it: agents, bots or one bot.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    skills {}
+  }
+
+  page = frame : pages.skillsPage {
+    width: 100%
+  }
+}
+
+export settingsServers = frame : pages.settingsWindow {
+  doc: "MCP servers with their three states: connected, waiting for a sign-in, and failed with its log.",
+  left: 3240px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    servers {}
+  }
+
+  page = frame : pages.serversPage {
+    width: 100%
+  }
+}
+
+export settingsPermissions = frame : pages.settingsWindow {
+  doc: "What an agent asks first, and the commands it no longer has to. Agents that never ask are named, so this does not promise too much.",
+  left: 0px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    permissions {}
+  }
+
+  page = frame : pages.permissionsPage {
+    width: 100%
+  }
+}
+
+export settingsProjects = frame : pages.settingsWindow {
+  doc: "The folders Circulo knows, and how long it keeps the checkpoints Rewind uses.",
+  left: 1620px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    projects {}
+  }
+
+  page = frame : pages.projectsPage {
+    width: 100%
+  }
+}
+
+export settingsAbout = frame : pages.settingsWindow {
+  doc: "The version, the daemon and where your data lives.",
+  left: 3240px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    about {}
+  }
+
+  page = frame : pages.aboutPage {
+    width: 100%
+  }
+}
+
+export settingsOrchestration = frame : pages.settingsWindow {
+  doc: "Which model does which job when an agent calls others, and the limits. Every model comes from Providers.",
+  left: 0px,
+  top: 3000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    orchestration {}
+  }
+
+  page = frame : pages.orchestrationPage {
+    width: 100%
+  }
+}

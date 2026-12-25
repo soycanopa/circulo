@@ -1,33 +1,33 @@
-import "design/blocks/composer.elyx" as input
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/cards.elyx" as cards
 import "design/blocks/window.elyx" as window
+import "design/blocks/card.elyx" as cards
+import "design/blocks/conversation.elyx" as talk
 
 export rewind = frame : window.appWindow {
-  doc: "Hovering a finished turn's divider shows Rewind, only when the project is a Git repository. The card takes the keyboard, and both Enter and Escape cancel.",
+  doc: "Rewind asks where to and says what each choice throws away. Cancel is the filled button, because the others cannot be undone.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      overrides: [insert(card, after = .nil)],
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
 
-      @with-variant(input.composer)
-      composer {}
-    }
-
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+      dock {
+        layout.stack.item-gap: 10px,
+        overrides: [insert(card, after = .nil)]
       }
     }
   }
 
-  turn = frame : transcript.hoverTurn {
+  turn = frame : talk.finishedTurn {
     width: 100%
   }
 
   card = frame : cards.rewindCard {
-    width: 100%
+    width: 100%,
+    max-width: 720px
   }
 }

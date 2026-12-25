@@ -1,0 +1,150 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/assets/icons/xmark.svg" as closeGlyph
+import "design/assets/icons/plus.svg" as plusGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/components/control.elyx" as ctl
+
+@with-context(appearance="light")
+file {}
+
+// One shell. It takes the name of what runs in it, and the ring while that keeps running.
+@variants(openTerminalTab, runningTerminalTab)
+export terminalTab = frame {
+  left: 0px,
+  top: 360px,
+  height: 28px,
+  layout: {stack: {align-items: .center, item-gap: 7px}},
+  corner-radius: r.radius.row,
+  padding: [0px, 8px, 0px, 9px],
+  children: [glyph, label, close],
+
+  glyph = asset : i.terminal {
+    width: 14px,
+    height: 14px,
+    fill[0].color: c.color.text-faint
+  }
+
+  label = text : t.body {
+    contents: "git log",
+    fill[0].color: c.color.text-muted
+  }
+
+  close = asset : i.xmark {
+    width: 12px,
+    height: 12px,
+    opacity: 0,
+    fill[0].color: c.color.text-faint
+  }
+}
+
+export openTerminalTab = frame : terminalTab {
+  left: 200px,
+  top: 360px,
+  border[0].color: c.color.border,
+  fill[0].color: c.color.selection,
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "zsh"
+  }
+
+  close {
+    opacity: 1
+  }
+}
+
+export runningTerminalTab = frame : terminalTab {
+  left: 400px,
+  top: 360px,
+
+  glyph {
+    fill[0].color: c.color.working,
+    contents: workingGlyph
+  }
+
+  label {
+    contents: "cargo run"
+  }
+}
+
+// Your own shells, in the project's folder, under the conversation. The agent never types here. Its top edge drags to resize.
+export terminalPanel = frame {
+  left: 0px,
+  top: 0px,
+  width: 1008px,
+  height: 260px,
+  layout: {
+    grid: {
+      columns: 1fr,
+      rows: [44px, 1fr],
+      justify-items: .stretch,
+      align-items: .stretch
+    }
+  },
+  fill: c.color.canvas,
+  border: c.color.border,
+  corner-radius: r.radius.panel,
+  corner-smoothing: 0.6,
+  overflow: .clip,
+  children: [bar, screen],
+
+  bar = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 10px, 0px, 8px],
+    children: [tabs, hide],
+
+    tabs = frame {
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      children: [first, second, third, add],
+
+      first = frame : openTerminalTab {}
+
+      second = frame : runningTerminalTab {}
+
+      third = frame : terminalTab {}
+
+      add = frame : ctl.iconButton {
+        glyph {
+          contents: plusGlyph
+        }
+      }
+    }
+
+    hide = frame : ctl.iconButton {
+      glyph {
+        contents: closeGlyph
+      }
+    }
+  }
+
+  screen = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    overflow: .clip,
+    padding: [6px, 18px, 14px],
+    children: [past, current],
+
+    past = text : t.code {
+      width: 100%,
+      contents: "circulo git:(main) cargo test -p circulo-ui permission\n    Finished test profile in 3.12s\nrunning 6 tests\ntest permission::shows_full_command ... ok\ntest permission::allow_once_is_primary ... ok\ntest result: ok. 6 passed; 0 failed",
+      fill[0].color: c.color.text-muted
+    }
+
+    current = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [location, caret],
+
+      location = text : t.code {
+        contents: "circulo git:(main)"
+      }
+
+      caret = frame {
+        width: 7px,
+        height: 15px,
+        fill: c.color.text
+      }
+    }
+  }
+}

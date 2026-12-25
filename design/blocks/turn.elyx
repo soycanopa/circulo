@@ -1,0 +1,650 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/brain.svg" as brainGlyph
+import "crates/ui/assets/icons/square-pen.svg" as editGlyph
+import "design/assets/icons/copy.svg" as copyGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/assets/states/failed.svg" as failedGlyph
+import "design/assets/states/stopped.svg" as stoppedGlyph
+import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
+import "design/assets/equation.png" as equationImage
+
+@with-context(appearance="light")
+file {}
+
+// What you asked.
+export prompt = frame {
+  meta: {code: "crates/ui/src/transcript.rs#row_view"},
+  left: 0px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {justify-content: .end}},
+  children: bubble,
+
+  bubble = frame {
+    max-width: 540px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: c.color.raised,
+    corner-radius: r.radius.card,
+    corner-smoothing: 0.6,
+    padding: [10px, 16px],
+    children: [message, file],
+
+    message = text : t.prose {
+      max-width: 508px,
+      contents: "Show the whole command on the permission card, and make Allow once the main button."
+    }
+
+    file = frame {
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [glyph, name],
+
+      glyph = asset : i.page {
+        width: 14px,
+        height: 14px
+      }
+
+      name = text : t.meta {
+        contents: "permissions.md",
+        fill[0].color: c.color.text-muted
+      }
+    }
+  }
+}
+
+// A turn's work on one line. It opens into the steps.
+@variants(
+  workingActivity,
+  waitingActivity,
+  stoppedActivity,
+  failedActivity,
+  openActivity
+)
+export activity = frame {
+  left: 0px,
+  top: 120px,
+  width: s.space.reading,
+  height: 28px,
+  layout: {
+    grid: {
+      columns: [16px, .auto, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 10px,
+      align-items: .center
+    }
+  },
+  children: [state, label, chevron, time],
+
+  state = asset : i.stateDone {}
+
+  label = text : t.body {
+    contents: "Read 1 file, edited 3, ran 1 command",
+    fill[0].color: c.color.text-muted
+  }
+
+  chevron = asset : i.chevronRight {}
+
+  time = text : t.meta {
+    contents: "1m 48s"
+  }
+}
+
+export workingActivity = frame : activity {
+  left: 0px,
+  top: 190px,
+
+  time {
+    fill[0].color: c.color.working,
+    contents: "48s"
+  }
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "Running the tests"
+  }
+
+  state {
+    fill[0].color: c.color.working,
+    contents: workingGlyph
+  }
+
+  chevron {
+    transform: [0, -1, 0, 1, 0, 0]
+  }
+}
+
+export waitingActivity = frame : activity {
+  left: 0px,
+  top: 260px,
+
+  label {
+    fill[0].color: c.color.waiting,
+    contents: "Waiting for your answer"
+  }
+
+  state {
+    fill[0].color: c.color.waiting,
+    contents: waitingGlyph
+  }
+
+  chevron {
+    transform: [0, -1, 0, 1, 0, 0]
+  }
+
+  time {
+    contents: "8s"
+  }
+}
+
+export stoppedActivity = frame : activity {
+  left: 0px,
+  top: 330px,
+
+  state {
+    fill[0].color: c.color.text-faint,
+    contents: stoppedGlyph
+  }
+
+  time {
+    contents: "52s"
+  }
+
+  label {
+    contents: "Stopped after 3 steps"
+  }
+}
+
+export failedActivity = frame : activity {
+  left: 0px,
+  top: 400px,
+
+  label {
+    fill[0].color: c.color.failed,
+    contents: "OpenCode stopped before it answered"
+  }
+
+  state {
+    fill[0].color: c.color.failed,
+    contents: failedGlyph
+  }
+
+  time {
+    contents: "3s"
+  }
+}
+
+export openActivity = frame : activity {
+  left: 0px,
+  top: 470px,
+
+  chevron {
+    transform: [0, -1, 0, 1, 0, 0]
+  }
+}
+
+// The steps, in order, joined by a line.
+export steps = frame {
+  left: 0px,
+  top: 540px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [thought, read, edit, run],
+
+  thought = frame : rows.step {
+    width: 100%,
+
+    label {
+      fill[0].color: c.color.text-muted,
+      contents: "The card sits between the transcript and the composer, not over it"
+    }
+
+    glyph {
+      contents: brainGlyph
+    }
+
+    end {
+      contents: "4s"
+    }
+
+    detail {
+      contents: ""
+    }
+  }
+
+  read = frame : rows.step {
+    width: 100%
+  }
+
+  edit = frame : rows.step {
+    width: 100%,
+
+    glyph {
+      contents: editGlyph
+    }
+
+    label {
+      contents: "Edit"
+    }
+
+    detail {
+      contents: "crates/ui/src/permission.rs"
+    }
+
+    end {
+      contents: "12s"
+    }
+  }
+
+  run = frame : rows.runningStep {
+    width: 100%
+  }
+}
+
+// What a command printed, under its step.
+export output = frame {
+  meta: {code: "crates/ui/src/transcript.rs#output_block"},
+  left: 0px,
+  top: 710px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.block,
+  children: [head, body],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [6px, 6px, 0px, 14px],
+    children: [label, copy],
+
+    label = text : t.meta {
+      contents: "cargo test --workspace"
+    }
+
+    copy = frame : ctl.iconButton {
+      glyph {
+        contents: copyGlyph
+      }
+    }
+  }
+
+  body = frame {
+    layout: {stack: {}},
+    padding: [4px, 14px, 12px],
+    children: source,
+
+    source = text : t.code {
+      width: 100%,
+      contents: "running 42 tests\ntest permission::shows_full_command ... ok\ntest result: ok. 42 passed; 0 failed",
+      fill[0].color: c.color.text-muted
+    }
+  }
+}
+
+export listItem = frame {
+  left: 800px,
+  top: 260px,
+  width: s.space.reading,
+  layout: {grid: {columns: [20px, 1fr]}},
+  children: [marker, body],
+
+  marker = text : t.prose {
+    contents: "•",
+    fill[0].color: c.color.text-faint
+  }
+
+  body = text : t.prose {
+    width: 100%,
+    contents: "Return allows once. Escape rejects."
+  }
+}
+
+export codeBlock = frame {
+  left: 800px,
+  top: 320px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.block,
+  children: [head, body],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [6px, 6px, 0px, 14px],
+    children: [label, copy],
+
+    label = text : t.meta {
+      contents: "rust"
+    }
+
+    copy = frame : ctl.iconButton {
+      glyph {
+        contents: copyGlyph
+      }
+    }
+  }
+
+  body = frame {
+    layout: {stack: {}},
+    padding: [4px, 14px, 12px],
+    children: source,
+
+    source = text : t.code {
+      width: 100%,
+      contents: "let part = Part::Text { delta };\nemit(part);"
+    }
+  }
+}
+
+// The agent's answer.
+export answer = frame {
+  meta: {code: "crates/ui/src/markdown.rs#markdown"},
+  left: 800px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  children: [first, list, last],
+
+  first = text : t.prose {
+    width: 100%,
+    contents: "The permission card now shows the command in full, on as many lines as it needs. Allow once is the only filled button; the rest are quiet."
+  }
+
+  list = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [one, two],
+
+    one = frame : listItem {
+      width: 100%
+    }
+
+    two = frame : listItem {
+      width: 100%,
+
+      body {
+        contents: "A path the agent cannot read is shown whole too."
+      }
+    }
+  }
+
+  last = text : t.prose {
+    width: 100%,
+    contents: "All 42 tests pass. I left the question card as it was, since you asked only for this one."
+  }
+}
+
+// What the turn changed on disk. Review opens the side panel.
+export changesCard = frame {
+  left: 800px,
+  top: 470px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: 6px,
+  children: [head, one, two, three],
+
+  head = frame {
+    height: 38px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 2px, 0px, 10px],
+    children: [title, review],
+
+    title = frame {
+      layout: {stack: {align-items: .center, item-gap: 10px}},
+      children: [label, count],
+
+      label = text : t.bodyStrong {
+        contents: "3 files changed"
+      }
+
+      count = frame : ctl.diffCount {
+        added {
+          contents: "+61"
+        }
+
+        removed {
+          contents: "−14"
+        }
+      }
+    }
+
+    review = frame : ctl.quietButton {
+      height: 28px,
+      padding-top: 0px,
+      padding-left: 12px,
+      padding-bottom: 0px,
+      padding-right: 12px,
+
+      label {
+        contents: "Review"
+      }
+    }
+  }
+
+  one = frame : rows.fileRow {
+    width: 100%
+  }
+
+  two = frame : rows.fileRow {
+    width: 100%,
+
+    label {
+      contents: "shell.rs"
+    }
+
+    count {
+      added {
+        contents: "+11"
+      }
+
+      removed {
+        contents: "−6"
+      }
+    }
+  }
+
+  three = frame : rows.fileRow {
+    width: 100%,
+
+    label {
+      contents: "permissions.md"
+    }
+
+    folder {
+      contents: "docs"
+    }
+
+    count {
+      added {
+        contents: "+8"
+      }
+
+      removed {
+        contents: "−0"
+      }
+    }
+  }
+}
+
+// Quiet ends of a turn. Rewind shows only in a Git repository.
+export turnActions = frame {
+  left: 800px,
+  top: 680px,
+  width: s.space.reading,
+  height: 28px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  children: [tools, cost],
+
+  tools = frame {
+    layout: {stack: {align-items: .center, item-gap: 4px}},
+    children: [copy, rewind],
+
+    copy = frame : ctl.iconButton {
+      glyph {
+        contents: copyGlyph
+      }
+    }
+
+    rewind = frame {
+      height: 28px,
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      corner-radius: r.radius.row,
+      padding: [0px, 8px],
+      children: [glyph, label],
+
+      glyph = asset : i.undo {}
+
+      label = text : t.body {
+        contents: "Rewind",
+        fill[0].color: c.color.text-muted
+      }
+    }
+  }
+
+  cost = text : t.meta {
+    contents: "12.4k tokens, $0.04"
+  }
+}
+
+// Every other block an answer can hold.
+export richAnswer = frame {
+  meta: {code: "crates/ui/src/markdown.rs#markdown"},
+  left: 1600px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  children: [heading, inline, quote, table, math, code, note],
+
+  heading = text : t.title {
+    contents: "What an answer can hold"
+  }
+
+  inline = text : t.prose {
+    width: 100%,
+    contents: "Bold, italic and struck text, inline_code, a link and a footnote¹.",
+    subrange[0].font-style: "Semibold",
+    subrange[0].range: [0, 4],
+    subrange[1].font-style: "Regular Italic",
+    subrange[1].range: [6, 12],
+    subrange[2].range: [17, 23],
+    subrange[2].strikethrough: .single,
+    subrange[3].fill[0].color: c.color.text-muted,
+    subrange[3].font-family: "Menlo",
+    subrange[3].font-size: 12.5,
+    subrange[3].range: [30, 41],
+    subrange[4].range: [45, 49],
+    subrange[4].underline: .single
+  }
+
+  quote = frame {
+    layout: {stack: {}},
+    border: {color: c.color.border-strong, width: 2px, sides: .left},
+    padding: [0px, 0px, 0px, 16px],
+    children: body,
+
+    body = text : t.prose {
+      width: 100%,
+      contents: "The decision is about what will actually run.",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  table = frame {
+    layout: {grid: {columns: [180px, 1fr]}},
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [6px, 0px],
+    children: [headA, headB, a1, b1, a2, b2],
+
+    headA = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.meta {
+        contents: "Block"
+      }
+    }
+
+    headB = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.meta {
+        contents: "How it reads"
+      }
+    }
+
+    a1 = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.body {
+        contents: "Code"
+      }
+    }
+
+    b1 = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.body {
+        contents: "On its own surface, with Copy"
+      }
+    }
+
+    a2 = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.body {
+        contents: "Math"
+      }
+    }
+
+    b2 = frame {
+      layout: {stack: {}},
+      padding: [6px, 14px],
+      children: label,
+
+      label = text : t.body {
+        contents: "Centred, in the text colour"
+      }
+    }
+  }
+
+  math = frame {
+    layout: {stack: {justify-content: .center}},
+    children: equation,
+
+    equation = asset {
+      width: 114px,
+      height: 53px,
+      contents: equationImage,
+      sizing: .fit
+    }
+  }
+
+  code = frame : codeBlock {
+    width: 100%
+  }
+
+  note = text : t.meta {
+    width: 100%,
+    contents: "1. Notes gather at the end."
+  }
+}

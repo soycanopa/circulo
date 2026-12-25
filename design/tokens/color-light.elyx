@@ -3,18 +3,25 @@ import "./color.elyx" as base
 @context(appearance="light")
 file {}
 
-// Not captured from the live app yet. These follow docs/ui.md and theme.rs.
 export lightColor = tokens : base.color {
-  canvas: .whitesmoke,
-  sidebar: rgb(92.549%, 92.549%, 92.549%),
-  selection: rgb(0%, 0%, 0%, 3.9216%),
-  hover: rgb(0%, 0%, 0%, 2.3529%),
+  canvas: rgb(98.8235%, 98.8235%, 99.2157%),
+  selection: rgb(0%, 0%, 0%, 7%),
+  hover: rgb(0%, 0%, 0%, 4%),
   surface: .white,
-  border: rgb(0%, 0%, 0%, 7.8431%),
-  chip: rgb(91.3726%, 91.3726%, 91.3726%),
-  text: rgb(10.5882%, 10.5882%, 10.5882%),
-  text-muted: rgb(43.5294%, 43.5294%, 43.5294%),
-  text-faint: rgb(60.3922%, 60.3922%, 60.3922%),
-  accent: rgb(85.098%, 40%, 24.7059%),
-  hairline: rgb(0%, 0%, 0%, 7.8431%)
+  border: rgb(0%, 0%, 0%, 9%),
+  chip: rgb(93.3333%, 93.3333%, 94.1176%),
+  text: rgb(10.1961%, 10.1961%, 10.9804%),
+  text-muted: rgb(36.0784%, 36.0784%, 38.8235%),
+  text-faint: rgb(45.8824%, 45.8824%, 49.0196%),
+  hairline: rgb(0%, 0%, 0%, 7%),
+  window: rgb(91.3726%, 91.3726%, 92.1569%),
+  window-tint: rgb(95%, 95%, 96%, 88%),
+  raised: rgb(95.6863%, 95.6863%, 96.0784%),
+  border-strong: rgb(0%, 0%, 0%, 16%),
+  scrim: rgb(0%, 0%, 0%, 22%),
+  working: rgb(60.3922%, 39.2157%, 0%),
+  waiting: rgb(76.0784%, 28.2353%, 16.4706%),
+  queued: rgb(41.9608%, 30.9804%, 84.7059%),
+  done: rgb(10.5882%, 49.8039%, 32.1569%),
+  failed: rgb(78.8235%, 16.4706%, 22.7451%)
 }

@@ -1,32 +1,77 @@
-import "design/blocks/transcript.elyx" as transcript
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/states/failed.svg" as failedGlyph
+import "design/components/control.elyx" as ctl
 import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
 
 export failed = frame : window.appWindow {
-  doc: "The provider failed. Its message lands under the turn in the accent colour, with no retry.",
+  doc: "The provider failed. Its own message is under the line, with a way to try again. New: the app has no retry yet.",
   left: 0px,
   top: 0px,
 
-  main {
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [
+            insert(turn, after = .nil),
+            insert(reason, after = turn),
+            insert(again, after = reason)
+          ],
+          layout.stack.item-gap: 12px
+        }
       }
-    }
 
-    dock {
-      composer {
-        footer {
-          status {
-            usage {
-              display: .none
-            }
+      header {
+        tools {
+          changes {
+            display: .none
           }
         }
       }
     }
   }
 
-  turn = frame : transcript.failedTurn {
+  nav {
+    sessions {
+      first {
+        state {
+          fill[0].color: c.color.failed,
+          contents: failedGlyph
+        }
+
+        time {
+          contents: "now"
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.failedTurn {
     width: 100%
+  }
+
+  reason = text : t.prose {
+    width: 100%,
+    contents: "The model rejected the request: this account has no credit left with DeepSeek.",
+    fill[0].color: c.color.text-muted
+  }
+
+  again = frame {
+    layout: {stack: {item-gap: 8px}},
+    children: [retry, switch],
+
+    retry = frame : ctl.quietButton {
+      label {
+        contents: "Try again"
+      }
+    }
+
+    switch = frame : ctl.plainButton {
+      label {
+        contents: "Use another model"
+      }
+    }
   }
 }

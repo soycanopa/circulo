@@ -1,0 +1,2357 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/arrow-left.svg" as backGlyph
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/settings.svg" as generalGlyph
+import "design/assets/icons/shield.svg" as shieldGlyph
+import "design/assets/icons/cpu.svg" as providerGlyph
+import "design/assets/icons/palette.svg" as paletteGlyph
+import "design/assets/icons/info-circle.svg" as infoGlyph
+import "design/assets/icons/app-window.svg" as browserGlyph
+import "design/assets/providers/deepseek.svg" as deepseekGlyph
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/assets/providers/googlegemini.svg" as geminiGlyph
+import "design/assets/icons/magic-wand.svg" as skillGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/control.elyx" as ctl
+import "design/assets/icons/network.svg" as networkGlyph
+import "design/components/row.elyx" as rows
+import "design/assets/providers/github.svg" as githubGlyph
+import "design/assets/providers/sentry.svg" as sentryGlyph
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/assets/bots/flower.svg" as flowerShape
+import "design/blocks/window.elyx" as window
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/circle.svg" as circleShape
+import "design/components/setting.elyx" as st
+import "design/assets/icons/bell.svg" as bellGlyph
+import "design/assets/icons/bots.svg" as botsGlyph
+import "design/assets/icons/server-connection.svg" as serverGlyph
+
+@with-context(appearance="light")
+file {}
+
+export generalPage = frame {
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, start, work],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+  }
+
+  start = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(login, after = .nil),
+      insert(updates, after = login),
+      insert(quit, after = updates)
+    ],
+
+    login = frame : st.switchRow {
+      width: 100%
+    }
+
+    updates = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Update by itself"
+        }
+
+        detail {
+          contents: "Installs when you quit, never in the middle of a turn"
+        }
+      }
+    }
+
+    quit = frame : st.switchRow {
+      width: 100%,
+      border[0]: .nil,
+
+      words {
+        detail {
+          contents: "Only while a chat is still working"
+        }
+
+        name {
+          contents: "Ask before quitting"
+        }
+      }
+    }
+  }
+
+  work = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(agent, after = .nil), insert(enter, after = agent)],
+
+    agent = frame : st.pickRow {
+      width: 100%
+    }
+
+    enter = frame : st.segmentRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        one {
+          display: .none
+        }
+
+        three {
+          label {
+            contents: "Steers"
+          }
+        }
+
+        two {
+          label {
+            contents: "Queues"
+          }
+        }
+      }
+
+      words {
+        detail {
+          contents: "⌘Return does the other one"
+        }
+
+        name {
+          contents: "While a turn runs, Return"
+        }
+      }
+    }
+  }
+}
+
+export appearancePage = frame {
+  left: 700px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, themes, window, reading],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Appearance"
+      }
+
+      detail {
+        contents: "Colour is kept for state in every theme"
+      }
+    }
+  }
+
+  themes = frame {
+    layout: {
+      grid: {
+        columns: [1fr, 1fr, 1fr],
+        column-gap: 12px,
+        justify-items: .stretch
+      }
+    },
+    children: [system, dark, light],
+
+    system = frame : st.pickedThemeCard {
+      width: 100%,
+
+      picture {
+        fill[0].linear-gradient.from: [0%, 50%],
+        fill[0].linear-gradient.stops[1].position: 50%,
+        fill[0].linear-gradient.stops[0].position: 50%,
+
+        sheet {
+          fill[0].linear-gradient.from: [0%, 50%],
+          fill[0].linear-gradient.stops[1].position: 38%,
+          fill[0].linear-gradient.stops[0].position: 38%,
+
+          box {
+            fill[0].color: rgb(55.6863%, 55.6863%, 57.6471%)
+          }
+
+          line {
+            fill[0].color: rgb(52.1569%, 52.1569%, 54.1176%)
+          }
+
+          ask {
+            fill[0].color: rgb(88.6274%, 88.6274%, 89.8039%)
+          }
+
+          fill[0].linear-gradient.to: [100%, 50%],
+          fill[0].linear-gradient.stops[1].color: rgb(98.8235%, 98.8235%, 99.2157%),
+          fill[0].linear-gradient.stops[0].color: rgb(8.6275%, 8.6275%, 9.0196%)
+        }
+
+        fill[0].linear-gradient.to: [100%, 50%],
+        fill[0].linear-gradient.stops[1].color: rgb(83.5294%, 85.098%, 85.8824%),
+        fill[0].linear-gradient.stops[0].color: rgb(16.8627%, 18.8235%, 20%)
+      }
+
+      name {
+        label {
+          contents: "System"
+        }
+      }
+    }
+
+    dark = frame : st.themeCard {
+      width: 100%
+    }
+
+    light = frame : st.themeCard {
+      width: 100%,
+
+      picture {
+        fill[0].color: rgb(85.098%, 86.6667%, 87.451%),
+
+        sheet {
+          fill[0].color: rgb(98.8235%, 98.8235%, 99.2157%),
+
+          box {
+            fill[0].color: rgb(94.1176%, 94.1176%, 94.902%)
+          }
+
+          line {
+            fill[0].color: rgb(52.1569%, 52.1569%, 54.1176%)
+          }
+
+          ask {
+            fill[0].color: rgb(91.7647%, 91.7647%, 92.9412%)
+          }
+        }
+
+        side {
+          d {
+            fill[0].color: rgb(70.5882%, 72.1569%, 72.9412%)
+          }
+
+          b {
+            fill[0].color: rgb(70.5882%, 72.1569%, 72.9412%)
+          }
+
+          a {
+            fill[0].color: rgb(52.1569%, 53.3333%, 54.1176%)
+          }
+        }
+      }
+
+      name {
+        label {
+          contents: "Light"
+        }
+      }
+    }
+  }
+
+  window = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(glass, after = .nil),
+      insert(names, after = glass),
+      insert(motion, after = names)
+    ],
+
+    glass = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Translucent sidebar"
+        }
+
+        detail {
+          contents: "Turn off for a solid one"
+        }
+      }
+    }
+
+    names = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Bot names in the sidebar"
+        }
+
+        detail {
+          contents: "Off, only their shapes show"
+        }
+      }
+    }
+
+    motion = frame : st.segmentRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        one {
+          display: .none
+        }
+
+        three {
+          label {
+            contents: "Reduced"
+          }
+        }
+
+        two {
+          label {
+            contents: "System"
+          }
+        }
+      }
+
+      words {
+        detail {
+          contents: "System follows Reduce Motion in macOS"
+        }
+
+        name {
+          contents: "Motion"
+        }
+      }
+    }
+  }
+
+  reading = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(size, after = .nil),
+      insert(face, after = size),
+      insert(steps, after = face)
+    ],
+
+    size = frame : st.segmentRow {
+      width: 100%
+    }
+
+    face = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Code font"
+        }
+
+        detail {
+          contents: "Code, diffs and the terminal"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Menlo",
+          font-family: "Menlo"
+        }
+      }
+    }
+
+    steps = frame : st.switchRow {
+      width: 100%,
+      border[0]: .nil,
+
+      words {
+        detail {
+          contents: "Steps close into one line when a turn ends"
+        }
+
+        name {
+          contents: "Fold finished work"
+        }
+      }
+    }
+  }
+}
+
+export notificationsPage = frame {
+  left: 1400px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, tell, how],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Notifications"
+      }
+
+      detail {
+        contents: "Only while Circulo is not in front"
+      }
+    }
+  }
+
+  tell = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(needs, after = .nil),
+      insert(bots, after = needs),
+      insert(ends, after = bots),
+      insert(fails, after = ends),
+      insert(full, after = fails)
+    ],
+
+    needs = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "A chat needs you"
+        }
+
+        detail {
+          contents: "A question or a permission; the turn is stopped until you answer"
+        }
+      }
+    }
+
+    bots = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "A bot has a message to approve"
+        }
+
+        detail {
+          contents: "Chief gathers several into one"
+        }
+      }
+    }
+
+    ends = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "A turn finishes"
+        }
+
+        detail {
+          contents: "Short turns stay quiet"
+        }
+      }
+
+      choice {
+        label {
+          contents: "After 1 minute"
+        }
+      }
+    }
+
+    fails = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "A turn fails"
+        }
+
+        detail {
+          contents: "Or the daemon stops"
+        }
+      }
+    }
+
+    full = frame : st.switchRow {
+      width: 100%,
+      border[0]: .nil,
+
+      @with-variant(ctl.toggle)
+      switch {}
+
+      words {
+        detail {
+          contents: "When a chat passes 80%"
+        }
+
+        name {
+          contents: "Context is nearly full"
+        }
+      }
+    }
+  }
+
+  how = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(sound, after = .nil),
+      insert(badge, after = sound),
+      insert(preview, after = badge),
+      insert(quiet, after = preview)
+    ],
+
+    sound = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Sound"
+        }
+
+        detail {
+          contents: "Only for a chat that needs you"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Soft"
+        }
+      }
+    }
+
+    badge = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Count on the Dock icon"
+        }
+
+        detail {
+          contents: "Chats and bots waiting for you"
+        }
+      }
+    }
+
+    preview = frame : st.switchRow {
+      width: 100%,
+
+      @with-variant(ctl.toggle)
+      switch {}
+
+      words {
+        detail {
+          contents: "Off, a notification names the chat and nothing else"
+        }
+
+        name {
+          contents: "Show what it says"
+        }
+      }
+    }
+
+    quiet = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        label {
+          contents: "22:00 to 08:00"
+        }
+      }
+
+      words {
+        detail {
+          contents: "Everything waits until they end"
+        }
+
+        name {
+          contents: "Quiet hours"
+        }
+      }
+    }
+  }
+}
+
+export providersPage = frame {
+  left: 2100px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, agents, models, defaults],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Providers"
+      }
+
+      detail {
+        contents: "The agents on this Mac, and who serves their models"
+      }
+    }
+  }
+
+  agents = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {}
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(opencode, after = .nil),
+        insert(claudeCode, after = opencode),
+        insert(codex, after = claudeCode)
+      ],
+
+      opencode = frame : st.itemRow {
+        width: 100%,
+
+        state {
+          fill[0].color: c.color.done
+        }
+      }
+
+      codex = frame : st.actionItemRow {
+        width: 100%,
+        border[0]: .nil
+      }
+    }
+  }
+
+  models = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Models through OpenCode. It keeps the keys, Circulo never sees them."
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(deepseek, after = .nil),
+        insert(claude, after = deepseek),
+        insert(gemini, after = claude)
+      ],
+
+      deepseek = frame : st.itemRow {
+        width: 100%,
+
+        tile {
+          glyph {
+            contents: deepseekGlyph
+          }
+        }
+
+        words {
+          name {
+            contents: "DeepSeek"
+          }
+
+          detail {
+            contents: "3 models, 1 starred"
+          }
+        }
+
+        state {
+          contents: "Signed in"
+        }
+      }
+
+      claude = frame : st.itemRow {
+        width: 100%,
+
+        tile {
+          glyph {
+            contents: claudeGlyph
+          }
+        }
+
+        state {
+          contents: "Signed in"
+        }
+
+        words {
+          detail {
+            contents: "2 models, with your API key"
+          }
+
+          name {
+            contents: "Claude"
+          }
+        }
+      }
+
+      gemini = frame : st.actionItemRow {
+        width: 100%,
+        border[0]: .nil,
+
+        state {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        tile {
+          glyph {
+            contents: geminiGlyph
+          }
+        }
+
+        action {
+          label {
+            contents: "Sign in"
+          }
+        }
+
+        words {
+          detail {
+            contents: "Its sign-in expired"
+          }
+
+          name {
+            contents: "Gemini"
+          }
+        }
+      }
+    }
+  }
+
+  defaults = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(model, after = .nil)],
+
+    model = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        glyph {
+          fill[0].color: c.color.text,
+          contents: deepseekGlyph,
+          display: .visible
+        }
+
+        label {
+          contents: "DeepSeek V4 Flash"
+        }
+
+        detail {
+          display: .visible
+        }
+      }
+
+      words {
+        detail {
+          contents: "With its reasoning effort"
+        }
+
+        name {
+          contents: "Model for new tasks"
+        }
+      }
+    }
+  }
+
+  claudeCode = frame : st.itemRow {
+    width: 100%,
+
+    state {
+      fill[0].color: c.color.done
+    }
+
+    tile {
+      glyph {
+        contents: claudeGlyph
+      }
+    }
+
+    words {
+      detail {
+        contents: "Signed in with your subscription"
+      }
+
+      name {
+        contents: "Claude Code"
+      }
+    }
+  }
+}
+
+export botsPage = frame {
+  left: 0px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, all, list, limits],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Bots"
+      }
+
+      detail {
+        contents: "They read your chats and suggest. Only you send."
+      }
+    }
+
+    action {
+      label {
+        contents: "New bot"
+      }
+    }
+  }
+
+  all = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(on, after = .nil), insert(reads, after = on)],
+
+    on = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Let bots work"
+        }
+
+        detail {
+          contents: "Off, every bot pauses and reads nothing"
+        }
+      }
+    }
+
+    reads = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        label {
+          contents: "All chats"
+        }
+      }
+
+      words {
+        detail {
+          contents: "You can narrow each one later"
+        }
+
+        name {
+          contents: "A new bot can read"
+        }
+      }
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(chief, after = .nil),
+      insert(reviewer, after = chief),
+      insert(watcher, after = reviewer),
+      insert(reporter, after = watcher)
+    ],
+
+    chief = frame : st.itemRow {
+      width: 100%,
+
+      state {
+        contents: "12 runs today"
+      }
+
+      words {
+        detail {
+          contents: "Comes with Circulo. You can pause it, not delete it."
+        }
+
+        name {
+          contents: "Chief"
+        }
+      }
+
+      tile {
+        overrides: [insert(chiefFace, after = .nil)],
+        fill[0]: .nil,
+
+        glyph {
+          display: .none
+        }
+      }
+
+      chiefFace = frame : bot.botAvatar {
+        width: 30px,
+        height: 30px,
+
+        glyph {
+          contents: circleShape
+        }
+      }
+    }
+
+    reviewer = frame : st.itemRow {
+      width: 100%,
+
+      state {
+        contents: "8 runs today"
+      }
+
+      words {
+        detail {
+          contents: "Reads circulo, after each turn"
+        }
+
+        name {
+          contents: "Reviewer"
+        }
+      }
+
+      tile {
+        overrides: [insert(reviewerFace, after = .nil)],
+        fill[0]: .nil,
+
+        glyph {
+          display: .none
+        }
+      }
+
+      reviewerFace = frame : bot.botAvatar {
+        width: 30px,
+        height: 30px
+      }
+    }
+
+    watcher = frame : st.itemRow {
+      width: 100%,
+
+      state {
+        contents: "31 runs today"
+      }
+
+      words {
+        detail {
+          contents: "Reads all chats, while they run"
+        }
+
+        name {
+          contents: "Watcher"
+        }
+      }
+
+      tile {
+        overrides: [insert(watcherFace, after = .nil)],
+        fill[0]: .nil,
+
+        glyph {
+          display: .none
+        }
+      }
+
+      watcherFace = frame : bot.botAvatar {
+        width: 30px,
+        height: 30px,
+
+        glyph {
+          contents: triangleShape
+        }
+      }
+    }
+
+    reporter = frame : st.itemRow {
+      width: 100%,
+      border[0]: .nil,
+
+      @with-variant(ctl.toggle)
+      switch {}
+
+      state {
+        contents: "Paused"
+      }
+
+      words {
+        detail {
+          contents: "Reads all chats, weekdays at 18:00"
+        }
+
+        name {
+          contents: "Reporter"
+        }
+      }
+
+      tile {
+        overrides: [insert(reporterFace, after = .nil)],
+        fill[0]: .nil,
+
+        glyph {
+          display: .none
+        }
+      }
+
+      reporterFace = frame : bot.botAvatar {
+        width: 30px,
+        height: 30px,
+        opacity: 0.45,
+
+        glyph {
+          contents: flowerShape
+        }
+      }
+    }
+  }
+
+  limits = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(runs, after = .nil), insert(money, after = runs)],
+
+    runs = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Runs a day, for each bot"
+        }
+
+        detail {
+          contents: "Writing to a bot does not count"
+        }
+      }
+
+      choice {
+        label {
+          contents: "50"
+        }
+      }
+    }
+
+    money = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        label {
+          contents: "$2.00"
+        }
+      }
+
+      words {
+        detail {
+          contents: "$0.38 today. At the limit they pause until tomorrow."
+        }
+
+        name {
+          contents: "Spend a day, for all bots"
+        }
+      }
+    }
+  }
+}
+
+export skillsPage = frame {
+  left: 700px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, mine, project],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Skills"
+      }
+
+      detail {
+        contents: "Instructions an agent or a bot opens when a task calls for them"
+      }
+    }
+
+    action {
+      label {
+        contents: "Add skill"
+      }
+    }
+  }
+
+  mine = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Yours, in every project"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(notes, after = .nil),
+        insert(review, after = notes),
+        insert(spanish, after = review)
+      ],
+
+      notes = frame : st.itemRow {
+        width: 100%,
+
+        tile {
+          glyph {
+            contents: skillGlyph
+          }
+        }
+
+        words {
+          name {
+            contents: "Release notes"
+          }
+
+          detail {
+            contents: "Writes them from the commits since the last tag"
+          }
+        }
+
+        state {
+          contents: "Agents and bots"
+        }
+      }
+
+      review = frame : st.itemRow {
+        width: 100%,
+
+        tile {
+          glyph {
+            contents: skillGlyph
+          }
+        }
+
+        words {
+          name {
+            contents: "Rust review"
+          }
+
+          detail {
+            contents: "What to look for in a diff before it lands"
+          }
+        }
+
+        state {
+          contents: "Reviewer only"
+        }
+      }
+
+      spanish = frame : st.itemRow {
+        width: 100%,
+        border[0]: .nil,
+
+        @with-variant(ctl.toggle)
+        switch {}
+
+        tile {
+          glyph {
+            contents: skillGlyph
+          }
+        }
+
+        state {
+          contents: "Off"
+        }
+
+        words {
+          detail {
+            contents: "One change per commit, type(scope): summary"
+          }
+
+          name {
+            contents: "Commit style"
+          }
+        }
+      }
+    }
+  }
+
+  project = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "In circulo, shared through its repository"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(gpui, after = .nil)],
+
+      gpui = frame : st.itemRow {
+        width: 100%,
+        border[0]: .nil,
+
+        tile {
+          glyph {
+            contents: skillGlyph
+          }
+        }
+
+        state {
+          contents: "Agents and bots"
+        }
+
+        words {
+          detail {
+            contents: "The rules for rows, lists and text that wrap"
+          }
+
+          name {
+            contents: "GPUI layout"
+          }
+        }
+      }
+    }
+  }
+}
+
+export serversPage = frame {
+  left: 1400px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, list, safety],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "MCP servers"
+      }
+
+      detail {
+        contents: "Tools and data that agents can reach outside the project"
+      }
+    }
+
+    action {
+      label {
+        contents: "Add server"
+      }
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(github, after = .nil),
+      insert(sentry, after = github),
+      insert(browser, after = sentry)
+    ],
+
+    github = frame : st.itemRow {
+      width: 100%,
+
+      state {
+        fill[0].color: c.color.done,
+        contents: "Connected"
+      }
+
+      tile {
+        glyph {
+          contents: githubGlyph
+        }
+      }
+
+      words {
+        detail {
+          contents: "28 tools, every project"
+        }
+
+        name {
+          contents: "GitHub"
+        }
+      }
+    }
+
+    sentry = frame : st.actionItemRow {
+      width: 100%,
+
+      state {
+        fill[0].color: c.color.waiting,
+        contents: "Needs you"
+      }
+
+      tile {
+        glyph {
+          contents: sentryGlyph
+        }
+      }
+
+      action {
+        label {
+          contents: "Sign in"
+        }
+      }
+
+      words {
+        detail {
+          contents: "Its sign-in expired"
+        }
+
+        name {
+          contents: "Sentry"
+        }
+      }
+    }
+
+    browser = frame : st.actionItemRow {
+      width: 100%,
+      border[0]: .nil,
+
+      state {
+        fill[0].color: c.color.failed,
+        contents: "Failed"
+      }
+
+      tile {
+        glyph {
+          contents: browserGlyph
+        }
+      }
+
+      action {
+        label {
+          contents: "See the log"
+        }
+      }
+
+      words {
+        detail {
+          contents: "npx @playwright/mcp@latest closed with code 1"
+        }
+
+        name {
+          contents: "Playwright"
+        }
+      }
+    }
+  }
+
+  safety = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(ask, after = .nil), insert(bots, after = ask)],
+
+    ask = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Before a tool runs"
+        }
+
+        detail {
+          contents: "Reading only means the server marks the tool as such"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Ask unless reading only"
+        }
+      }
+    }
+
+    bots = frame : st.switchRow {
+      width: 100%,
+      border[0]: .nil,
+
+      @with-variant(ctl.toggle)
+      switch {}
+
+      words {
+        detail {
+          contents: "Only the tools that read"
+        }
+
+        name {
+          contents: "Let bots use them"
+        }
+      }
+    }
+  }
+}
+
+export permissionsPage = frame {
+  left: 2100px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, rules, allowed],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Permissions"
+      }
+
+      detail {
+        contents: "What an agent has to ask you first"
+      }
+    }
+  }
+
+  rules = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(run, after = .nil),
+      insert(edit, after = run),
+      insert(outside, after = edit),
+      insert(net, after = outside)
+    ],
+
+    run = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Run a command"
+        }
+
+        detail {
+          contents: "Except the ones you always allow, below"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Ask"
+        }
+      }
+    }
+
+    edit = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Edit files in the project"
+        }
+
+        detail {
+          contents: "In a Git project you can rewind them"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Allow"
+        }
+      }
+    }
+
+    outside = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Touch files outside the project"
+        }
+
+        detail {
+          contents: "Reading them counts too"
+        }
+      }
+
+      choice {
+        label {
+          contents: "Ask"
+        }
+      }
+    }
+
+    net = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        label {
+          contents: "Ask"
+        }
+      }
+
+      words {
+        detail {
+          contents: "Downloads, requests and installs"
+        }
+
+        name {
+          contents: "Use the network"
+        }
+      }
+    }
+  }
+
+  allowed = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list, note],
+
+    caption = text : st.groupTitle {
+      contents: "Commands you always allow"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(test, after = .nil), insert(status, after = test)],
+
+      test = frame {
+        height: 44px,
+        layout: {
+          grid: {
+            columns: [1fr, .auto, 14px],
+            rows: 1fr,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        border: {color: c.color.hairline, sides: .bottom},
+        padding: [0px, 16px],
+        children: [command, place, drop],
+
+        command = text : t.code {
+          contents: "cargo test"
+        }
+
+        place = text : t.meta {
+          contents: "circulo"
+        }
+
+        drop = asset : i.xmark {
+          width: 14px,
+          height: 14px,
+          fill[0].color: c.color.text-faint
+        }
+      }
+
+      status = frame {
+        height: 44px,
+        layout: {
+          grid: {
+            columns: [1fr, .auto, 14px],
+            rows: 1fr,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        padding: [0px, 16px],
+        children: [command, place, drop],
+
+        command = text : t.code {
+          contents: "git status"
+        }
+
+        place = text : t.meta {
+          contents: "Every project"
+        }
+
+        drop = asset : i.xmark {
+          width: 14px,
+          height: 14px,
+          fill[0].color: c.color.text-faint
+        }
+      }
+    }
+
+    note = text : t.meta {
+      width: 100%,
+      contents: "Circulo passes these to the agent. One that never asks, such as OpenCode in some modes, decides by itself."
+    }
+  }
+}
+
+export projectsPage = frame {
+  left: 0px,
+  top: 1800px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, list, git],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Projects"
+      }
+
+      detail {
+        contents: "Folders your chats can work in"
+      }
+    }
+
+    action {
+      label {
+        contents: "Add a folder…"
+      }
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(circulo, after = .nil), insert(landing, after = circulo)],
+
+    circulo = frame : st.actionItemRow {
+      width: 100%,
+
+      tile {
+        glyph {
+          contents: folderGlyph
+        }
+      }
+
+      action {
+        label {
+          contents: "Remove"
+        }
+      }
+
+      state {
+        contents: "Work, 4 chats"
+      }
+
+      words {
+        detail {
+          contents: "~/Projects/circulo, on main"
+        }
+
+        name {
+          contents: "circulo"
+        }
+      }
+    }
+
+    landing = frame : st.actionItemRow {
+      width: 100%,
+      border[0]: .nil,
+
+      tile {
+        glyph {
+          contents: folderGlyph
+        }
+      }
+
+      action {
+        label {
+          contents: "Remove"
+        }
+      }
+
+      state {
+        contents: "Work, 1 chat"
+      }
+
+      words {
+        detail {
+          contents: "~/Projects/landing, not a Git repository"
+        }
+
+        name {
+          contents: "landing"
+        }
+      }
+    }
+  }
+
+  git = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [rules, note],
+
+    rules = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(save, after = .nil), insert(keep, after = save)],
+
+      save = frame : st.switchRow {
+        width: 100%,
+
+        words {
+          name {
+            contents: "Save a checkpoint around each turn"
+          }
+
+          detail {
+            contents: "What Rewind goes back to. Git projects only."
+          }
+        }
+      }
+
+      keep = frame : st.pickRow {
+        width: 100%,
+        border[0]: .nil,
+
+        choice {
+          label {
+            contents: "30 days"
+          }
+        }
+
+        words {
+          detail {
+            contents: "Older ones are cleared"
+          }
+
+          name {
+            contents: "Keep checkpoints"
+          }
+        }
+      }
+    }
+
+    note = text : t.meta {
+      width: 100%,
+      contents: "Removing a project never touches its folder or its chats."
+    }
+  }
+}
+
+export aboutPage = frame {
+  left: 700px,
+  top: 1800px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 24px}},
+  children: [who, state, links],
+
+  who = frame {
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 14px}},
+    padding: [28px, 0px, 8px],
+    children: [mark, words, check],
+
+    mark = asset : i.mark {
+      width: 64px,
+      height: 64px
+    }
+
+    words = frame {
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 2px}},
+      children: [name, version],
+
+      name = text : t.display {
+        contents: "Circulo"
+      }
+
+      version = text : t.body {
+        contents: "Version 0.4.0",
+        fill[0].color: c.color.text-muted
+      }
+    }
+
+    check = frame : ctl.quietButton {
+      label {
+        contents: "Check for updates"
+      }
+    }
+  }
+
+  state = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(daemon, after = .nil), insert(store, after = daemon)],
+
+    daemon = frame : st.actionItemRow {
+      width: 100%,
+
+      state {
+        fill[0].color: c.color.done,
+        contents: "Running"
+      }
+
+      action {
+        label {
+          contents: "Restart"
+        }
+      }
+
+      words {
+        detail {
+          contents: "Runs the agents and keeps your chats"
+        }
+
+        name {
+          contents: "Daemon"
+        }
+      }
+    }
+
+    store = frame : st.actionItemRow {
+      width: 100%,
+      border[0]: .nil,
+
+      tile {
+        glyph {
+          contents: folderGlyph
+        }
+      }
+
+      action {
+        label {
+          contents: "Show in Finder"
+        }
+      }
+
+      words {
+        detail {
+          contents: "~/.circulo, on this Mac only"
+        }
+
+        name {
+          contents: "Your data"
+        }
+      }
+    }
+  }
+
+  links = text : t.meta {
+    width: 100%,
+    contents: "Icons by Iconoir (MIT). Provider marks from Simple Icons.",
+    align: .center
+  }
+}
+
+// The sections, in three groups: the app, what works in it, and where. A screen marks its own.
+export sectionsNav = frame {
+  left: 2100px,
+  top: 1800px,
+  width: s.space.sidebar,
+  height: s.space.window-height,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+  padding: [56px, 8px, 10px],
+  children: [
+    lights,
+    back,
+    appLabel,
+    general,
+    appearance,
+    notifications,
+    workLabel,
+    providers,
+    orchestration,
+    bots,
+    skills,
+    servers,
+    permissions,
+    placeLabel,
+    projects,
+    about
+  ],
+
+  lights = frame : rows.trafficLights {
+    left: 18px,
+    top: 19px,
+    ignore-stack: .true
+  }
+
+  back = frame : rows.navRow {
+    glyph {
+      contents: backGlyph
+    }
+
+    hint {
+      contents: "esc"
+    }
+
+    label {
+      contents: "Back to work"
+    }
+  }
+
+  appLabel = frame : rows.groupLabel {
+    height: 36px,
+
+    label {
+      contents: "Circulo"
+    }
+  }
+
+  general = frame : rows.navRow {
+    glyph {
+      contents: generalGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "General"
+    }
+  }
+
+  appearance = frame : rows.navRow {
+    glyph {
+      contents: paletteGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Appearance"
+    }
+  }
+
+  notifications = frame : rows.navRow {
+    glyph {
+      contents: bellGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Notifications"
+    }
+  }
+
+  workLabel = frame : rows.groupLabel {
+    height: 36px,
+
+    label {
+      contents: "Agents"
+    }
+  }
+
+  providers = frame : rows.navRow {
+    glyph {
+      contents: providerGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Providers"
+    }
+  }
+
+  bots = frame : rows.navRow {
+    glyph {
+      contents: botsGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Bots"
+    }
+  }
+
+  skills = frame : rows.navRow {
+    glyph {
+      contents: skillGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Skills"
+    }
+  }
+
+  servers = frame : rows.navRow {
+    glyph {
+      contents: serverGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "MCP servers"
+    }
+  }
+
+  permissions = frame : rows.navRow {
+    glyph {
+      contents: shieldGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Permissions"
+    }
+  }
+
+  placeLabel = frame : rows.groupLabel {
+    height: 36px,
+
+    label {
+      contents: "This Mac"
+    }
+  }
+
+  projects = frame : rows.navRow {
+    glyph {
+      contents: folderGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Projects"
+    }
+  }
+
+  about = frame : rows.navRow {
+    glyph {
+      contents: infoGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "About"
+    }
+  }
+
+  orchestration = frame : rows.navRow {
+    glyph {
+      contents: networkGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Orchestration"
+    }
+  }
+}
+
+// The window with settings in place of the sidebar and the chat. A screen inserts its page into column.
+export settingsWindow = frame : window.appWindow {
+  left: 0px,
+  top: 2800px,
+  overrides: [insert(sections, after = window.appWindow.nav)],
+
+  body {
+    main {
+      conversation {
+        column {
+          max-width: 640px
+        }
+
+        layout.stack.justify-content: .start,
+        padding-top: 40px
+      }
+
+      dock {
+        display: .none
+      }
+
+      header {
+        display: .none
+      }
+
+      layout.grid.rows: 1fr
+    }
+  }
+
+  nav {
+    display: .none
+  }
+
+  sections = frame : sectionsNav {}
+}
+
+export orchestrationPage = frame {
+  left: 1400px,
+  top: 1800px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, start, team, limits],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Orchestration"
+      }
+
+      detail {
+        contents: "An agent can hand part of its work to others, each in its own chat"
+      }
+    }
+
+    action {
+      label {
+        contents: "New role"
+      }
+    }
+  }
+
+  start = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(on, after = .nil), insert(ask, after = on)],
+
+    on = frame : st.switchRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Let agents call other agents"
+        }
+
+        detail {
+          contents: "Off, they don't get the tool at all"
+        }
+      }
+    }
+
+    ask = frame : st.pickRow {
+      width: 100%,
+      border[0]: .nil,
+
+      choice {
+        label {
+          contents: "Ask once per chat"
+        }
+      }
+
+      words {
+        detail {
+          contents: "You see the jobs and their models first"
+        }
+
+        name {
+          contents: "Before they start"
+        }
+      }
+    }
+  }
+
+  team = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Who does what. The agent picks a role, you pick its model."
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(explore, after = .nil),
+        insert(build, after = explore),
+        insert(check, after = build),
+        insert(other, after = check)
+      ],
+
+      explore = frame : st.pickRow {
+        width: 100%,
+
+        choice {
+          glyph {
+            fill[0].color: c.color.text,
+            contents: deepseekGlyph,
+            display: .visible
+          }
+
+          detail {
+            contents: "Low",
+            display: .visible
+          }
+
+          label {
+            contents: "DeepSeek V4 Flash"
+          }
+        }
+
+        words {
+          detail {
+            contents: "Reads and searches, never edits"
+          }
+
+          name {
+            contents: "Explore"
+          }
+        }
+      }
+
+      build = frame : st.pickRow {
+        width: 100%,
+
+        choice {
+          glyph {
+            fill[0].color: c.color.text,
+            contents: claudeGlyph,
+            display: .visible
+          }
+
+          label {
+            contents: "Claude Opus 4.7"
+          }
+
+          detail {
+            display: .visible
+          }
+        }
+
+        words {
+          detail {
+            contents: "Edits in its own worktree"
+          }
+
+          name {
+            contents: "Build"
+          }
+        }
+      }
+
+      check = frame : st.pickRow {
+        width: 100%,
+
+        choice {
+          glyph {
+            fill[0].color: c.color.text,
+            contents: geminiGlyph,
+            display: .visible
+          }
+
+          detail {
+            contents: "Medium",
+            display: .visible
+          }
+
+          label {
+            contents: "Gemini 3 Pro"
+          }
+        }
+
+        words {
+          detail {
+            contents: "Checks the work before it comes back"
+          }
+
+          name {
+            contents: "Review"
+          }
+        }
+      }
+
+      other = frame : st.pickRow {
+        width: 100%,
+        border[0]: .nil,
+
+        choice {
+          label {
+            contents: "Same as the chat"
+          }
+        }
+
+        words {
+          detail {
+            contents: "A job that fits no role"
+          }
+
+          name {
+            contents: "Anything else"
+          }
+        }
+      }
+    }
+  }
+
+  limits = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(many, after = .nil),
+      insert(money, after = many),
+      insert(deep, after = money)
+    ],
+
+    many = frame : st.pickRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "At the same time"
+        }
+
+        detail {
+          contents: "The rest wait in line"
+        }
+      }
+
+      choice {
+        label {
+          contents: "3 agents"
+        }
+      }
+    }
+
+    money = frame : st.pickRow {
+      width: 100%,
+
+      choice {
+        label {
+          contents: "$1.00"
+        }
+      }
+
+      words {
+        detail {
+          contents: "For models you pay by use. Subscriptions have their own limits."
+        }
+
+        name {
+          contents: "Spend per turn"
+        }
+      }
+    }
+
+    deep = frame : st.switchRow {
+      width: 100%,
+      border[0]: .nil,
+
+      @with-variant(ctl.toggle)
+      switch {}
+
+      words {
+        detail {
+          contents: "Costs grow fast. Off is safer."
+        }
+
+        name {
+          contents: "A called agent can call others"
+        }
+      }
+    }
+  }
+}

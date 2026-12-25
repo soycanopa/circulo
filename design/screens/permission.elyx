@@ -1,53 +1,71 @@
-import "design/blocks/composer.elyx" as input
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/cards.elyx" as cards
+import "design/tokens/color.elyx" as c
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
+import "design/blocks/card.elyx" as cards
+import "design/blocks/conversation.elyx" as talk
 
 export permission = frame : window.appWindow {
-  doc: "The agent asks before it runs a tool, and the turn waits. The card takes the keyboard: Enter allows, Escape rejects.",
+  doc: "The agent asks before it runs a command, shown whole. Coral marks one thing in the app: this needs you. Return allows once, Escape rejects.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      overrides: [insert(card, after = .nil)],
+  body {
+    main {
+      dock {
+        overrides: [insert(card, after = .nil)],
+        layout.stack.item-gap: 10px,
 
-      @with-variant(input.runningComposer)
-      composer {
-        footer {
-          status {
-            usage {
-              display: .none
+        @with-variant(comp.runningComposer)
+        composer {}
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            count {
+              removed {
+                contents: "−8"
+              }
+
+              added {
+                contents: "+42"
+              }
             }
           }
         }
       }
     }
-
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
-      }
-    }
   }
 
-  sidebar {
+  nav {
     sessions {
       first {
-        details {
-          time {
-            contents: "Working 8s"
-          }
+        time {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        state {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
         }
       }
     }
   }
 
-  turn = frame : transcript.waitingTurn {
+  turn = frame : talk.waitingTurn {
     width: 100%
   }
 
   card = frame : cards.permissionCard {
-    width: 100%
+    width: 100%,
+    max-width: 720px
   }
 }

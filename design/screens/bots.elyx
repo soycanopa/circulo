@@ -1,0 +1,123 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/blocks/window.elyx" as window
+import "design/blocks/bot.elyx" as bot
+
+export bots = frame : window.appWindow {
+  doc: "Your bots, Chief first. Messages waiting for your approval come before the list. Each bot says what it reads, when it works and what it is doing now.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        display: .none
+      }
+
+      layout.grid.rows: 1fr,
+
+      conversation {
+        layout.stack.justify-content: .start,
+        padding-top: 44px,
+
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+
+      header {
+        display: .none
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      botsTitle {
+        label {
+          fill[0].color: c.color.text,
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+
+  page = frame : bot.botsPage {
+    width: 100%
+  }
+}
+
+export firstBot = frame : window.appWindow {
+  doc: "The first time. Chief comes with the app, so the section is never empty. Three roles build a team around it.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        display: .none
+      }
+
+      layout.grid.rows: 1fr,
+
+      conversation {
+        layout.stack.justify-content: .center,
+
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+
+      header {
+        display: .none
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      botsTitle {
+        label {
+          fill[0].color: c.color.text,
+          font-style: "Medium"
+        }
+      }
+
+      team {
+        reporter {
+          display: .none
+        }
+
+        watcher {
+          display: .none
+        }
+
+        reviewer {
+          display: .none
+        }
+      }
+    }
+  }
+
+  page = frame : bot.noBots {
+    width: 100%
+  }
+}
