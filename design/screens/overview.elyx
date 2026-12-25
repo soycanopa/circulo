@@ -1,20 +1,39 @@
+import "design/screens/commands.elyx" as commandsScreen
 import "design/screens/session.elyx" as sessionScreen
-import "design/screens/first-run.elyx" as firstRunScreen
-import "design/screens/new-session.elyx" as newSessionScreen
-import "design/screens/working.elyx" as workingScreen
+import "design/screens/agents.elyx" as agentsScreen
 import "design/screens/queue.elyx" as queueScreen
 import "design/screens/permission.elyx" as permissionScreen
+import "design/screens/settings-all.elyx" as settingsAll
+import "design/screens/bot-mention.elyx" as botMentionScreen
+import "design/screens/settings.elyx" as settingsScreen
+import "design/screens/tasks.elyx" as tasksScreen
+import "design/screens/palette.elyx" as paletteScreen
+import "design/screens/panel-files.elyx" as panelFiles
+import "design/screens/panel-terminal.elyx" as panelTerminal
+import "design/screens/solid.elyx" as solidScreen
+import "design/screens/steps.elyx" as stepsScreen
+import "design/screens/changes.elyx" as changesScreen
+import "design/screens/bots.elyx" as botsScreen
+import "design/screens/bot-new.elyx" as botNewScreen
+import "design/screens/bot-chat.elyx" as botChatScreen
+import "design/screens/home.elyx" as homeScreen
+import "design/screens/working.elyx" as workingScreen
 import "design/screens/question.elyx" as questionScreen
-import "design/screens/rewind.elyx" as rewindScreen
 import "design/screens/disconnected.elyx" as disconnectedScreen
 import "design/screens/error.elyx" as errorScreen
-import "design/screens/scrolled.elyx" as scrolledScreen
+import "design/screens/rewind.elyx" as rewindScreen
 import "design/screens/formatting.elyx" as formattingScreen
 import "design/screens/model-menu.elyx" as modelMenuScreen
 import "design/screens/mode-menu.elyx" as modeMenuScreen
 import "design/screens/project-menu.elyx" as projectMenuScreen
+import "design/screens/first-run.elyx" as firstRunScreen
 import "design/screens/keyboard.elyx" as keyboardScreen
 import "design/screens/collapsed.elyx" as collapsedScreen
+import "design/screens/bot-chief.elyx" as botChiefScreen
+import "design/screens/context.elyx" as contextScreen
+import "design/screens/bots-hidden.elyx" as botsHiddenScreen
+import "design/screens/workspaces.elyx" as workspacesScreen
+import "design/screens/join.elyx" as joinScreen
 
 file {
   draw-connections: .true
@@ -22,32 +41,39 @@ file {
 
 firstRun = frame : firstRunScreen.firstRun {
   left: 0px,
-  top: 2000px,
-  connections[0].label: "Pick a project",
-  connections[0].target: newSession
+  top: 2160px,
+  connections[0].label: "Choose a folder",
+  connections[0].target: newTask
 }
 
-newSession = frame : newSessionScreen.newSession {
-  left: 1500px,
-  top: 2000px,
+newTask = frame : homeScreen.newTask {
+  left: 1800px,
+  top: 2160px,
   connections[0].label: "Send",
-  connections[0].target: working
+  connections[0].target: working,
+  connections[1].label: "Project",
+  connections[1].target: projectPicker
+}
+
+projectPicker = frame : projectMenuScreen.projectPicker {
+  left: 1800px,
+  top: 3240px
 }
 
 working = frame : workingScreen.working {
-  left: 3000px,
-  top: 2000px,
-  connections[0].label: "Agent asks to run a tool",
+  left: 3600px,
+  top: 2160px,
+  connections[0].label: "Asks to run something",
   connections[0].label-position: 0.8,
   connections[0].route: [{x: 0px}],
   connections[0].target: permission,
-  connections[1].label: "Agent asks a question",
+  connections[1].label: "Asks a question",
   connections[1].label-position: 0.65,
   connections[1].route: [{x: 0px}],
   connections[1].target: question,
-  connections[2].label: "Turn ends",
+  connections[2].label: "Finishes",
   connections[2].target: session,
-  connections[3].label: "Enter, with a draft",
+  connections[3].label: "Return, with a draft",
   connections[3].label-position: 0.65,
   connections[3].route: [{x: 0px}],
   connections[3].target: queue,
@@ -62,89 +88,344 @@ working = frame : workingScreen.working {
 }
 
 permission = frame : permissionScreen.permission {
-  left: 4500px,
+  left: 5400px,
   top: 0px
 }
 
 question = frame : questionScreen.question {
-  left: 4500px,
-  top: 1000px
+  left: 5400px,
+  top: 1080px
 }
 
 session = frame : sessionScreen.session {
-  left: 4500px,
-  top: 2000px,
-  connections[0].label: "Model",
+  left: 5400px,
+  top: 2160px,
+  connections[0].label: "Review",
   connections[0].label-position: 0.8,
   connections[0].route: [{x: 0px}],
-  connections[0].target: modelPicker,
-  connections[1].label: "Mode",
+  connections[0].target: changes,
+  connections[1].label: "Open the work",
   connections[1].label-position: 0.65,
   connections[1].route: [{x: 0px}],
-  connections[1].target: modePicker,
-  connections[2].label: "Project",
-  connections[2].target: projectPicker,
-  connections[3].label: "Rewind",
+  connections[1].target: steps,
+  connections[2].label: "Model",
+  connections[2].target: modelPicker,
+  connections[3].label: "Mode",
   connections[3].label-position: 0.65,
   connections[3].route: [{x: 0px}],
-  connections[3].target: rewind,
-  connections[4].label: "Scroll up",
-  connections[4].label-position: 0.8,
+  connections[3].target: modePicker,
+  connections[4].label: "Rewind",
+  connections[4].label-position: 0.75,
   connections[4].route: [{x: 0px}],
-  connections[4].target: scrolled
+  connections[4].target: rewind,
+  connections[5].label: "⌘K",
+  connections[5].label-position: 0.85,
+  connections[5].route: [{x: 0px}],
+  connections[5].target: search,
+  connections[6].label: "Terminal",
+  connections[6].label-position: 0.75,
+  connections[6].route: [{x: -900px}, {y: 0px}, {x: 900px}],
+  connections[6].target: terminal
 }
 
 queue = frame : queueScreen.queue {
-  left: 4500px,
-  top: 3000px
+  left: 5400px,
+  top: 3240px
 }
 
 failed = frame : errorScreen.failed {
-  left: 4500px,
-  top: 4000px
+  left: 5400px,
+  top: 4320px
 }
 
 disconnected = frame : disconnectedScreen.disconnected {
-  left: 4500px,
-  top: 5000px
+  left: 5400px,
+  top: 5400px
+}
+
+changes = frame : changesScreen.changes {
+  left: 7200px,
+  top: 0px,
+  connections[0].label: "Files",
+  connections[0].target: files
+}
+
+steps = frame : stepsScreen.steps {
+  left: 7200px,
+  top: 1080px
 }
 
 modelPicker = frame : modelMenuScreen.modelPicker {
-  left: 6000px,
-  top: 0px
+  left: 7200px,
+  top: 2160px
 }
 
 modePicker = frame : modeMenuScreen.modePicker {
-  left: 6000px,
-  top: 1000px
-}
-
-projectPicker = frame : projectMenuScreen.projectPicker {
-  left: 6000px,
-  top: 2000px
+  left: 7200px,
+  top: 3240px
 }
 
 rewind = frame : rewindScreen.rewind {
-  left: 6000px,
-  top: 3000px
+  left: 7200px,
+  top: 4320px
 }
 
-scrolled = frame : scrolledScreen.scrolled {
-  left: 6000px,
-  top: 4000px
+search = frame : paletteScreen.search {
+  left: 7200px,
+  top: 5400px
+}
+
+files = frame : panelFiles.files {
+  left: 9000px,
+  top: 0px
+}
+
+terminal = frame : panelTerminal.terminal {
+  left: 9000px,
+  top: 1080px
+}
+
+settings = frame : settingsScreen.settings {
+  left: 0px,
+  top: 8940px
 }
 
 keyboard = frame : keyboardScreen.keyboard {
-  left: 7500px,
-  top: 1000px
+  left: 9000px,
+  top: 3240px
 }
 
 collapsed = frame : collapsedScreen.collapsed {
-  left: 7500px,
-  top: 2000px
+  left: 9000px,
+  top: 4320px
 }
 
 formatting = frame : formattingScreen.formatting {
-  left: 7500px,
-  top: 3000px
+  left: 9000px,
+  top: 5400px
+}
+
+solid = frame : solidScreen.solid {
+  left: 0px,
+  top: 3240px
+}
+
+firstBot = frame : botsScreen.firstBot {
+  left: 0px,
+  top: 6600px,
+  connections[0].label: "Pick a role",
+  connections[0].target: newBot
+}
+
+newBot = frame : botNewScreen.newBot {
+  left: 1800px,
+  top: 6600px,
+  connections[0].label: "Create bot",
+  connections[0].target: bots
+}
+
+bots = frame : botsScreen.bots {
+  left: 3600px,
+  top: 6600px,
+  connections[0].label: "Open a bot",
+  connections[0].target: botChat,
+  connections[1].label: "Open Chief",
+  connections[1].target: chief
+}
+
+botChat = frame : botChatScreen.botChat {
+  left: 5400px,
+  top: 6600px
+}
+
+mentionBot = frame : botMentionScreen.mentionBot {
+  left: 7200px,
+  top: 6600px,
+  connections[0].label: "Ask it",
+  connections[0].target: botInChat
+}
+
+botInChat = frame : botMentionScreen.botInChat {
+  left: 9000px,
+  top: 6600px
+}
+
+chief = frame : botChiefScreen.chief {
+  left: 3600px,
+  top: 7680px
+}
+
+contextHover = frame : contextScreen.contextHover {
+  left: 5400px,
+  top: 7680px
+}
+
+contextFull = frame : contextScreen.contextFull {
+  left: 7200px,
+  top: 7680px
+}
+
+botsHidden = frame : botsHiddenScreen.botsHidden {
+  left: 1800px,
+  top: 7680px
+}
+
+botModel = frame : botNewScreen.botModel {
+  left: 0px,
+  top: 7680px
+}
+
+settingsAppearance = frame : settingsAll.settingsAppearance {
+  left: 1800px,
+  top: 8940px
+}
+
+settingsNotifications = frame : settingsAll.settingsNotifications {
+  left: 3600px,
+  top: 8940px
+}
+
+settingsProviders = frame : settingsAll.settingsProviders {
+  left: 5400px,
+  top: 8940px
+}
+
+settingsBots = frame : settingsAll.settingsBots {
+  left: 7200px,
+  top: 8940px
+}
+
+settingsSkills = frame : settingsAll.settingsSkills {
+  left: 0px,
+  top: 10020px
+}
+
+settingsServers = frame : settingsAll.settingsServers {
+  left: 1800px,
+  top: 10020px
+}
+
+settingsPermissions = frame : settingsAll.settingsPermissions {
+  left: 3600px,
+  top: 10020px
+}
+
+settingsProjects = frame : settingsAll.settingsProjects {
+  left: 5400px,
+  top: 10020px
+}
+
+settingsAbout = frame : settingsAll.settingsAbout {
+  left: 7200px,
+  top: 10020px
+}
+
+queueDraft = frame : queueScreen.queueDraft {
+  left: 0px,
+  top: 11460px
+}
+
+queueEdit = frame : queueScreen.queueEdit {
+  left: 1800px,
+  top: 11460px
+}
+
+steered = frame : queueScreen.steered {
+  left: 3600px,
+  top: 11460px
+}
+
+tasks = frame : tasksScreen.tasks {
+  left: 5400px,
+  top: 11460px
+}
+
+tasksDone = frame : tasksScreen.tasksDone {
+  left: 7200px,
+  top: 11460px
+}
+
+workWorkspace = frame : workspacesScreen.workWorkspace {
+  left: 0px,
+  top: 12720px
+}
+
+personalWorkspace = frame : workspacesScreen.personalWorkspace {
+  left: 1800px,
+  top: 12720px
+}
+
+newWorkspace = frame : workspacesScreen.newWorkspace {
+  left: 3600px,
+  top: 12720px
+}
+
+moveProject = frame : workspacesScreen.moveProject {
+  left: 5400px,
+  top: 12720px
+}
+
+editWorkspace = frame : workspacesScreen.editWorkspace {
+  left: 7200px,
+  top: 12720px
+}
+
+oneWorkspace = frame : workspacesScreen.oneWorkspace {
+  left: 9000px,
+  top: 12720px
+}
+
+slashCommands = frame : commandsScreen.slashCommands {
+  left: 0px,
+  top: 13980px
+}
+
+atCommands = frame : commandsScreen.atCommands {
+  left: 1800px,
+  top: 13980px
+}
+
+references = frame : commandsScreen.references {
+  left: 3600px,
+  top: 13980px
+}
+
+agentsStart = frame : agentsScreen.agentsStart {
+  left: 5400px,
+  top: 13980px
+}
+
+agentsOpen = frame : agentsScreen.agentsOpen {
+  left: 7200px,
+  top: 13980px
+}
+
+agentChat = frame : agentsScreen.agentChat {
+  left: 9000px,
+  top: 13980px
+}
+
+settingsOrchestration = frame : settingsAll.settingsOrchestration {
+  left: 9000px,
+  top: 8940px
+}
+
+joinAsk = frame : joinScreen.joinAsk {
+  left: 0px,
+  top: 15240px
+}
+
+joinReview = frame : joinScreen.joinReview {
+  left: 1800px,
+  top: 15240px
+}
+
+joinOverlap = frame : joinScreen.joinOverlap {
+  left: 3600px,
+  top: 15240px
+}
+
+joined = frame : joinScreen.joined {
+  left: 5400px,
+  top: 15240px
 }
