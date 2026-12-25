@@ -1,0 +1,456 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/row.elyx" as rows
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/settings.svg" as settingsGlyph
+import "crates/ui/assets/icons/square-pen.svg" as penGlyph
+import "design/assets/icons/xmark.svg" as xmarkGlyph
+import "design/assets/icons/plus.svg" as plusGlyph
+import "design/assets/icons/open-new-window.svg" as openGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/menu.elyx" as menus
+import "design/assets/workspaces/dot.svg" as dotGlyph
+import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
+import "design/assets/workspaces/home.svg" as homeGlyph
+import "design/assets/workspaces/heart.svg" as heartGlyph
+import "design/assets/workspaces/flask.svg" as flaskGlyph
+import "design/assets/workspaces/book.svg" as bookGlyph
+import "design/assets/workspaces/planet.svg" as planetGlyph
+import "design/assets/workspaces/camera.svg" as cameraGlyph
+
+@with-context(appearance="light")
+file {}
+
+// One workspace in the switcher: a dot, or the filled icon you gave it. The mark on its corner says a chat in there needs you.
+@variants(currentSpace, waitingSpace)
+export space = frame {
+  left: 0px,
+  top: 0px,
+  width: 26px,
+  height: 22px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  children: [glyph, mark],
+
+  glyph = asset : i.check {
+    width: 15px,
+    height: 15px,
+    contents: homeGlyph,
+    fill[0].color: c.color.text-faint
+  }
+
+  mark = shape {
+    left: 18px,
+    top: 2px,
+    width: 6px,
+    height: 6px,
+    display: .none,
+    ignore-stack: .true,
+    fill: c.color.waiting,
+    type: .ellipse
+  }
+}
+
+export currentSpace = frame : space {
+  left: 100px,
+  top: 0px,
+
+  glyph {
+    fill[0].color: c.color.text,
+    contents: briefcaseGlyph
+  }
+}
+
+export waitingSpace = frame : space {
+  left: 220px,
+  top: 0px,
+
+  mark {
+    display: .visible
+  }
+}
+
+// Sits between Settings and New workspace. With a single workspace it is not there.
+export switcher = frame {
+  left: 0px,
+  top: 60px,
+  height: 28px,
+  layout: {stack: {align-items: .center}},
+  fill: c.color.selection,
+  corner-radius: r.radius.pill,
+  padding: [0px, 5px],
+  children: [first, second],
+
+  first = frame : currentSpace {}
+
+  second = frame : space {}
+}
+
+export sidebarFoot = frame {
+  left: 0px,
+  top: 120px,
+  width: 264px,
+  layout: {
+    grid: {
+      columns: [28px, 1fr, 28px],
+      justify-items: .center,
+      align-items: .center
+    }
+  },
+  padding: [8px, 12px, 10px],
+  children: [prefs, spaces, add],
+
+  prefs = frame : ctl.iconButton {
+    glyph {
+      contents: settingsGlyph
+    }
+  }
+
+  spaces = frame : switcher {}
+
+  add = frame : ctl.iconButton {
+    glyph {
+      contents: plusGlyph
+    }
+  }
+}
+
+export spaceTip = frame {
+  left: 0px,
+  top: 200px,
+  height: 30px,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 30%),
+      offset: point(0px, 6px),
+      blur-radius: 16px
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 10px],
+  children: [label, need, key],
+
+  label = text : t.meta {
+    contents: "Personal",
+    fill[0].color: c.color.text
+  }
+
+  need = text : t.meta {
+    display: .none,
+    contents: "1 needs you",
+    fill[0].color: c.color.waiting
+  }
+
+  key = text : t.meta {
+    contents: "⌃2"
+  }
+}
+
+@variants(onIconChoice)
+export iconChoice = frame {
+  left: 0px,
+  top: 260px,
+  width: 32px,
+  height: 32px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: r.radius.row,
+  children: glyph,
+
+  glyph = asset : i.check {
+    contents: dotGlyph,
+    fill[0].color: c.color.text-muted
+  }
+}
+
+export onIconChoice = frame : iconChoice {
+  left: 100px,
+  top: 260px,
+  border[0].color: c.color.border-strong,
+  fill[0].color: c.color.selection,
+
+  glyph {
+    fill[0].color: c.color.text
+  }
+}
+
+// Opens from the plus, over the switcher. A name is enough; the rest has a default.
+export newSpace = frame : menus.menuSurface {
+  left: 360px,
+  top: 0px,
+  width: 296px,
+  padding-top: 12px,
+  padding-left: 12px,
+  padding-bottom: 12px,
+  padding-right: 12px,
+  layout.stack.item-gap: 10px,
+  overrides: [
+    insert(heading, after = .nil),
+    insert(field, after = heading),
+    insert(icons, after = field),
+    insert(move, after = icons),
+    insert(actions, after = move)
+  ],
+
+  heading = text : t.bodyStrong {
+    contents: "New workspace"
+  }
+
+  field = frame {
+    height: 34px,
+    layout: {stack: {align-items: .center, item-gap: 1px}},
+    fill: c.color.surface,
+    border: c.color.border-strong,
+    corner-radius: r.radius.control,
+    padding: [0px, 10px],
+    children: [value, caret],
+
+    value = text : t.body {
+      contents: "Freelance"
+    }
+
+    caret = frame {
+      width: 1.5px,
+      height: 16px,
+      fill: c.color.text
+    }
+  }
+
+  icons = frame {
+    layout: {stack: {justify-content: .space-between}},
+    children: [a, b, d, e, f, g, h, k],
+
+    a = frame : iconChoice {}
+
+    b = frame : iconChoice {
+      glyph {
+        contents: briefcaseGlyph
+      }
+    }
+
+    d = frame : iconChoice {
+      glyph {
+        contents: homeGlyph
+      }
+    }
+
+    e = frame : iconChoice {
+      glyph {
+        contents: heartGlyph
+      }
+    }
+
+    f = frame : onIconChoice {
+      glyph {
+        contents: flaskGlyph
+      }
+    }
+
+    g = frame : iconChoice {
+      glyph {
+        contents: bookGlyph
+      }
+    }
+
+    h = frame : iconChoice {
+      glyph {
+        contents: planetGlyph
+      }
+    }
+
+    k = frame : iconChoice {
+      glyph {
+        contents: cameraGlyph
+      }
+    }
+  }
+
+  move = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+    children: [caption, one, two],
+
+    caption = text : t.meta {
+      contents: "Move here from Work"
+    }
+
+    one = frame : rows.menuRow {
+      width: 100%,
+      padding-top: 0px,
+      padding-left: 6px,
+      padding-bottom: 0px,
+      padding-right: 6px,
+
+      glyph {
+        contents: folderGlyph
+      }
+
+      label {
+        contents: "circulo"
+      }
+    }
+
+    two = frame : rows.menuRow {
+      width: 100%,
+      padding-top: 0px,
+      padding-left: 6px,
+      padding-bottom: 0px,
+      padding-right: 6px,
+
+      glyph {
+        contents: folderGlyph
+      }
+
+      label {
+        contents: "landing"
+      }
+
+      end {
+        opacity: 1
+      }
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .end, item-gap: 6px}},
+    children: [cancel, create],
+
+    cancel = frame : ctl.plainButton {
+      height: 30px,
+
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    create = frame : ctl.button {
+      height: 30px,
+
+      label {
+        contents: "Create"
+      }
+    }
+  }
+}
+
+// Right click on a project. It lives in one workspace, so choosing another moves it.
+export projectActions = frame : menus.menuSurface {
+  left: 700px,
+  top: 0px,
+  width: 236px,
+  overrides: [
+    insert(caption, after = .nil),
+    insert(work, after = caption),
+    insert(personal, after = work),
+    insert(fresh, after = personal),
+    insert(rule, after = fresh),
+    insert(show, after = rule),
+    insert(drop, after = show)
+  ],
+
+  caption = frame : rows.groupLabel {
+    height: 26px,
+
+    label {
+      contents: "Move to"
+    }
+  }
+
+  work = frame : rows.currentMenuRow {
+    width: 100%,
+
+    glyph {
+      contents: briefcaseGlyph
+    }
+
+    label {
+      contents: "Work"
+    }
+  }
+
+  personal = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: homeGlyph
+    }
+
+    label {
+      contents: "Personal"
+    }
+  }
+
+  fresh = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: plusGlyph
+    }
+
+    label {
+      contents: "New workspace…"
+    }
+  }
+
+  rule = frame : menus.menuRule {
+    width: 100%
+  }
+
+  show = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: openGlyph
+    }
+
+    label {
+      contents: "Show in Finder"
+    }
+  }
+
+  drop = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: xmarkGlyph
+    }
+
+    label {
+      contents: "Remove project"
+    }
+  }
+}
+
+// Right click on a workspace.
+export spaceActions = frame : menus.menuSurface {
+  left: 700px,
+  top: 320px,
+  width: 236px,
+  overrides: [insert(edit, after = .nil), insert(drop, after = edit)],
+
+  edit = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: penGlyph
+    }
+
+    label {
+      contents: "Name and icon…"
+    }
+  }
+
+  drop = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: xmarkGlyph
+    }
+
+    label {
+      contents: "Delete workspace…"
+    }
+  }
+}

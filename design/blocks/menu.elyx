@@ -1,0 +1,394 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder-plus.svg" as folderPlusGlyph
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/hammer.svg" as hammerGlyph
+import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
+import "crates/ui/assets/icons/star.svg" as starGlyph
+import "design/assets/icons/xmark.svg" as noneGlyph
+import "design/assets/icons/task-list.svg" as planGlyph
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/assets/providers/googlegemini.svg" as geminiGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/effort.elyx" as effort
+
+@with-context(appearance="light")
+file {}
+
+// Every popover's surface.
+export menuSurface = frame {
+  left: 0px,
+  top: 0px,
+  width: s.space.menu,
+  min-height: 40px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 38%),
+      offset: point(0px, 16px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: 7px
+}
+
+export menuSearch = frame {
+  left: 400px,
+  top: 0px,
+  width: 306px,
+  height: 36px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  padding: [0px, 10px],
+  children: [glyph, label],
+
+  glyph = asset : i.search {
+    fill[0].color: c.color.text-faint
+  }
+
+  label = text : t.body {
+    contents: "Search models",
+    fill[0].color: c.color.text-faint
+  }
+}
+
+export menuRule = frame {
+  left: 400px,
+  top: 70px,
+  width: 306px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  padding: [6px, 10px],
+  children: line,
+
+  line = frame {
+    height: 1px,
+    fill: c.color.hairline
+  }
+}
+
+export modeMenu = frame : menuSurface {
+  left: 400px,
+  top: 180px,
+  width: 240px,
+  overrides: [insert(build, after = .nil), insert(plan, after = build)],
+
+  build = frame : rows.currentMenuRow {
+    width: 226px,
+
+    glyph {
+      contents: hammerGlyph
+    }
+
+    label {
+      contents: "Build"
+    }
+  }
+
+  plan = frame : rows.menuRow {
+    width: 226px,
+
+    glyph {
+      contents: planGlyph
+    }
+
+    label {
+      contents: "Plan"
+    }
+  }
+}
+
+// Where a new task will run.
+export projectMenu = frame : menuSurface {
+  meta: {code: "crates/ui/src/composer.rs#project_menu"},
+  left: 400px,
+  top: 340px,
+  width: 280px,
+  overrides: [
+    insert(find, after = .nil),
+    insert(circulo, after = find),
+    insert(landing, after = circulo),
+    insert(rule, after = landing),
+    insert(add, after = rule),
+    insert(none, after = add)
+  ],
+
+  find = frame : menuSearch {
+    width: 266px,
+
+    label {
+      contents: "Search projects"
+    }
+  }
+
+  circulo = frame : rows.currentMenuRow {
+    width: 266px,
+
+    glyph {
+      contents: folderGlyph
+    }
+
+    label {
+      contents: "circulo"
+    }
+  }
+
+  landing = frame : rows.menuRow {
+    width: 266px,
+
+    glyph {
+      contents: folderGlyph
+    }
+
+    label {
+      contents: "landing"
+    }
+  }
+
+  rule = frame : menuRule {
+    width: 266px
+  }
+
+  add = frame : rows.menuRow {
+    width: 266px,
+
+    glyph {
+      contents: folderPlusGlyph
+    }
+
+    label {
+      contents: "Add a folder…"
+    }
+  }
+
+  none = frame : rows.menuRow {
+    width: 266px,
+
+    glyph {
+      contents: noneGlyph
+    }
+
+    label {
+      contents: "No project"
+    }
+  }
+}
+
+// One provider in the model menu. The open one says its name; the rest are their marks.
+@variants(openProviderTab)
+export providerTab = frame {
+  meta: {code: "crates/ui/src/composer.rs#tab_button"},
+  left: 800px,
+  top: 0px,
+  height: 32px,
+  layout: {stack: {align-items: .center, item-gap: 7px}},
+  corner-radius: r.radius.control,
+  padding: [0px, 9px],
+  children: [glyph, label],
+
+  glyph = asset : i.deepseek {
+    fill[0].color: c.color.text-faint
+  }
+
+  label = text : t.body {
+    display: .none,
+    contents: "DeepSeek"
+  }
+}
+
+export openProviderTab = frame : providerTab {
+  left: 900px,
+  top: 0px,
+  border[0].color: c.color.border,
+  fill[0].color: c.color.selection,
+
+  glyph {
+    fill[0].color: c.color.text
+  }
+
+  label {
+    display: .visible
+  }
+}
+
+// The first tab is what you starred, then one per provider the agent lists. More than fit scroll sideways.
+export providerTabs = frame {
+  left: 800px,
+  top: 70px,
+  width: 306px,
+  layout: {stack: {align-items: .center, item-gap: 2px}},
+  border: {color: c.color.hairline, sides: .bottom},
+  overflow: .clip,
+  padding: [0px, 0px, 7px],
+  children: [starred, deepseek, claude, gemini, opencode],
+
+  starred = frame : providerTab {
+    glyph {
+      contents: starGlyph
+    }
+
+    label {
+      contents: "Starred"
+    }
+  }
+
+  deepseek = frame : openProviderTab {}
+
+  claude = frame : providerTab {
+    glyph {
+      contents: claudeGlyph
+    }
+
+    label {
+      contents: "Claude"
+    }
+  }
+
+  gemini = frame : providerTab {
+    glyph {
+      contents: geminiGlyph
+    }
+
+    label {
+      contents: "Gemini"
+    }
+  }
+
+  opencode = frame : providerTab {
+    glyph {
+      contents: opencodeGlyph
+    }
+
+    label {
+      contents: "OpenCode"
+    }
+  }
+}
+
+// The starred tab mixes providers, so each row keeps its mark.
+export starredModelMenu = frame : menuSurface {
+  meta: {code: "crates/ui/src/composer.rs#menu_view"},
+  left: 0px,
+  top: 520px,
+  overrides: [
+    insert(tabs, after = .nil),
+    insert(find, after = tabs),
+    insert(flash, after = find),
+    insert(opus, after = flash),
+    insert(gemini, after = opus),
+    insert(rule, after = gemini),
+    insert(level, after = rule)
+  ],
+
+  tabs = frame : providerTabs {
+    @with-variant(providerTab)
+    deepseek {}
+
+    @with-variant(openProviderTab)
+    starred {}
+  }
+
+  find = frame : menuSearch {
+    label {
+      contents: "Search all models"
+    }
+  }
+
+  flash = frame : rows.menuRow {
+    label {
+      contents: "DeepSeek V4 Flash"
+    }
+  }
+
+  opus = frame : rows.currentMenuRow {
+    glyph {
+      contents: claudeGlyph
+    }
+
+    label {
+      contents: "Claude Opus 4.7"
+    }
+  }
+
+  gemini = frame : rows.menuRow {
+    glyph {
+      contents: geminiGlyph
+    }
+
+    label {
+      contents: "Gemini 3 Pro"
+    }
+  }
+
+  rule = frame : menuRule {}
+
+  level = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [2px, 3px, 5px],
+    children: slider,
+
+    slider = frame : effort.maxEffort {}
+  }
+}
+
+export providerModelMenu = frame {
+  meta: {code: "crates/ui/src/composer.rs#menu_view"},
+  left: 0px,
+  top: 120px,
+  width: s.space.menu,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 38%),
+      offset: point(0px, 16px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: 7px,
+  children: [tabs, find, current, pro, older, rule, level],
+
+  tabs = frame : providerTabs {}
+
+  find = frame : menuSearch {
+    label {
+      contents: "Search all models"
+    }
+  }
+
+  current = frame : rows.currentMenuRow {}
+
+  pro = frame : rows.menuRow {
+    fill[0].color: c.color.hover,
+
+    end {
+      fill[0].color: c.color.text-muted,
+      opacity: 1,
+      contents: starGlyph
+    }
+  }
+
+  older = frame : rows.menuRow {
+    label {
+      contents: "DeepSeek V3.2"
+    }
+  }
+
+  rule = frame : menuRule {}
+
+  level = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [2px, 3px, 5px],
+    children: slider,
+
+    slider = frame : effort.highEffort {}
+  }
+}

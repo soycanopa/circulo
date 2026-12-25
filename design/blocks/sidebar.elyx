@@ -1,13 +1,18 @@
-import "design/tokens/space.elyx" as s
 import "design/tokens/color.elyx" as c
-import "design/components/button.elyx" as buttons
-import "design/components/icon.elyx" as icons
-import "crates/ui/assets/icons/arrow-left.svg" as arrowLeftGlyph
-import "crates/ui/assets/icons/arrow-right.svg" as arrowRightGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/row.elyx" as rows
+import "crates/ui/assets/icons/arrow-left.svg" as backGlyph
+import "crates/ui/assets/icons/arrow-right.svg" as forwardGlyph
 import "crates/ui/assets/icons/search.svg" as searchGlyph
-import "design/components/sidebar-row.elyx" as rows
+import "design/components/control.elyx" as ctl
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/flower.svg" as flowerShape
+import "design/assets/bots/circle.svg" as circleShape
+import "design/blocks/workspace.elyx" as ws
 
-// Window controls, the two actions, sessions by day, and settings. The list takes the height the rest leaves and scrolls.
+@with-context(appearance="light")
+file {}
+
 export sidebar = frame {
   meta: {code: "crates/ui/src/sidebar.rs#sidebar"},
   left: 0px,
@@ -17,50 +22,51 @@ export sidebar = frame {
   layout: {
     grid: {
       columns: 1fr,
-      rows: [46px, .auto, 1fr, 40px],
+      rows: [52px, .auto, 1fr, .auto],
       justify-items: .stretch,
       align-items: .stretch
     }
   },
-  fill: c.color.sidebar,
-  children: [lights, controls, actions, sessions, footer],
+  children: [lights, controls, actions, sessions, strip],
 
   lights = frame : rows.trafficLights {
-    left: 16px,
-    top: 18px,
+    left: 18px,
+    top: 19px,
     ignore-stack: .true
   }
 
   controls = frame {
-    layout: {stack: {align-items: .center, item-gap: 2px}},
-    padding: [0px, 8px, 0px, 82px],
-    children: [toggle, back, forward],
+    layout: {
+      stack: {justify-content: .end, align-items: .center, item-gap: 2px}
+    },
+    padding: [0px, 8px],
+    children: [back, forward, hide],
 
-    toggle = frame : buttons.iconButton {}
-
-    back = frame : buttons.iconButton {
+    back = frame : ctl.iconButton {
       glyph {
         fill[0].color: c.color.text-faint,
-        contents: arrowLeftGlyph
+        contents: backGlyph
       }
     }
 
-    forward = frame : buttons.iconButton {
+    forward = frame : ctl.iconButton {
       glyph {
         fill[0].color: c.color.text-faint,
-        contents: arrowRightGlyph
+        contents: forwardGlyph
       }
     }
+
+    hide = frame : ctl.iconButton {}
   }
 
   actions = frame {
     layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
-    padding: [0px, 4px, 6px],
-    children: [newTask, search],
+    padding: [4px, 8px, 8px],
+    children: [newTask, search, air, botsTitle, team],
 
-    newTask = frame : rows.actionRow {}
+    newTask = frame : rows.navRow {}
 
-    search = frame : rows.actionRow {
+    search = frame : rows.navRow {
       glyph {
         contents: searchGlyph
       }
@@ -68,95 +74,137 @@ export sidebar = frame {
       label {
         contents: "Search"
       }
+
+      hint {
+        contents: "⌘K"
+      }
     }
   }
 
   sessions = frame {
-    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
     overflow: .clip,
-    padding: [2px, 4px, 0px],
-    children: [today, first, second, third, yesterday, fourth, month, fifth],
+    padding: [4px, 8px],
+    children: [
+      heading,
+      project,
+      first,
+      second,
+      third,
+      fourth,
+      otherProject,
+      fifth,
+      loose
+    ],
 
-    today = frame : rows.groupLabel {}
-
-    first = frame : rows.openTaskRow {
-      title {
-        contents: "Rewrite the permission card"
-      }
-
-      details {
-        time {
-          contents: "16m"
+    heading = frame : rows.sectionRow {
+      end {
+        hint {
+          contents: "Work"
         }
       }
-    }
 
-    second = frame : rows.taskRow {
-      title {
-        contents: "Add the usage gauge"
-      }
-
-      details {
-        time {
-          contents: "42m"
-        }
-      }
-    }
-
-    third = frame : rows.taskRow {
-      title {
-        contents: "Keyboard selection"
-      }
-
-      details {
-        time {
-          contents: "3h"
-        }
-      }
-    }
-
-    yesterday = frame : rows.groupLabel {
       label {
-        contents: "Yesterday"
+        contents: "Projects"
       }
     }
 
-    fourth = frame : rows.taskRow {
-      title {
+    project = frame : rows.projectRow {}
+
+    first = frame : rows.openSessionRow {
+      label {
+        contents: "Permission card"
+      }
+    }
+
+    second = frame : rows.workingSessionRow {
+      label {
+        contents: "Usage gauge"
+      }
+    }
+
+    third = frame : rows.sessionRow {}
+
+    fourth = frame : rows.sessionRow {
+      label {
         contents: "Checkpoint rewind"
       }
 
-      details {
-        time {
-          contents: "1d"
-        }
+      time {
+        contents: "1d"
       }
     }
 
-    month = frame : rows.groupLabel {
+    otherProject = frame : rows.projectRow {
       label {
-        contents: "This Month"
+        contents: "landing"
       }
     }
 
-    fifth = frame : rows.taskRow {
-      title {
-        contents: "OpenCode streaming"
+    fifth = frame : rows.sessionRow {
+      label {
+        contents: "Pricing copy"
       }
 
-      details {
-        time {
-          contents: "6d"
+      time {
+        contents: "6d"
+      }
+    }
+
+    loose = frame : rows.closedProjectRow {
+      label {
+        contents: "No project"
+      }
+    }
+  }
+
+  air = frame {
+    height: 6px
+  }
+
+  // The bots sit under their title, Chief first. The title opens the page with all of them.
+  team = frame {
+    layout: {
+      grid: {
+        columns: [1fr, 1fr, 1fr, 1fr, 1fr],
+        row-gap: 2px,
+        justify-items: .center
+      }
+    },
+    children: [chief, reviewer, watcher, reporter, addBot],
+
+    chief = frame : bot.botTile {
+      avatar {
+        glyph {
+          contents: circleShape
         }
       }
+
+      label {
+        contents: "Chief"
+      }
+    }
+
+    reviewer = frame : bot.waitingBotTile {}
+
+    watcher = frame : bot.readingBotTile {}
+
+    reporter = frame : bot.botTile {
+      avatar {
+        glyph {
+          contents: flowerShape
+        }
+      }
+
+      label {
+        contents: "Reporter"
+      }
     }
   }
 
-  footer = frame {
-    layout: {stack: {align-items: .center}},
-    padding: [0px, 20px, 6px],
-    children: glyph,
+  addBot = frame : bot.newBotTile {}
 
-    glyph = asset : icons.settings {}
-  }
+  botsTitle = frame : rows.sectionRow {}
+
+  strip = frame : ws.sidebarFoot {}
 }
