@@ -1,0 +1,28 @@
+import "design/components/sidebar-row.elyx" as rows
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/window.elyx" as window
+
+export keyboard = frame : window.appWindow {
+  doc: "Cmd-Up and Cmd-Down move a highlight through the sessions. Enter opens the highlighted one; Escape or typing leaves it.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      @with-variant(rows.keyboardTaskRow)
+      second {}
+    }
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+}

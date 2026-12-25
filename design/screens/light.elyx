@@ -1,0 +1,17 @@
+import "design/screens/session.elyx" as sessionScreen
+import "design/screens/permission.elyx" as permissionScreen
+
+@with-context(appearance="light")
+file {}
+
+lightSession = frame : sessionScreen.session {
+  doc: "The light palette from theme.rs. It is still an approximation: nobody has checked it against a live capture.",
+  left: 0px,
+  top: 0px
+}
+
+lightPermission = frame : permissionScreen.permission {
+  doc: "A card in light. The primary buttons turn dark.",
+  left: 1300px,
+  top: 0px
+}
