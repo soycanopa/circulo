@@ -1,0 +1,199 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/composer.elyx" as comp
+
+@with-context(appearance="light")
+file {}
+
+// A session to go back to, with what it is waiting for.
+export recentCard = frame {
+  left: 800px,
+  top: 0px,
+  width: 232px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 22px}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: [14px, 14px, 12px],
+  children: [state, about],
+
+  state = frame {
+    layout: {stack: {align-items: .center, item-gap: 7px}},
+    children: [glyph, label],
+
+    glyph = asset : i.stateIdle {}
+
+    label = text : t.meta {
+      contents: "16m ago"
+    }
+  }
+
+  about = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    children: [name, place],
+
+    name = text : t.bodyStrong {
+      contents: "Permission card"
+    }
+
+    place = text : t.meta {
+      contents: "circulo, 3 files changed"
+    }
+  }
+}
+
+// Where a task starts. The composer is the page.
+export home = frame {
+  left: 0px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 28px}},
+  children: [mark, title, composer, recent],
+
+  mark = asset : i.mark {
+    width: 40px,
+    height: 40px
+  }
+
+  title = text : t.display {
+    contents: "What should we work on?"
+  }
+
+  composer = frame : comp.startComposer {
+    width: 100%
+  }
+
+  recent = frame {
+    width: 100%,
+    layout: {
+      grid: {
+        columns: [1fr, 1fr, 1fr],
+        column-gap: 12px,
+        justify-items: .stretch
+      }
+    },
+    children: [one, two, three],
+
+    one = frame : recentCard {
+      width: 100%,
+
+      state {
+        label {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        glyph {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
+        }
+      }
+
+      about {
+        place {
+          contents: "circulo, asks to run a command"
+        }
+
+        name {
+          contents: "Checkpoint rewind"
+        }
+      }
+    }
+
+    two = frame : recentCard {
+      width: 100%,
+
+      state {
+        label {
+          fill[0].color: c.color.working,
+          contents: "Working, 1m 12s"
+        }
+
+        glyph {
+          fill[0].color: c.color.working,
+          contents: workingGlyph
+        }
+      }
+
+      about {
+        place {
+          contents: "circulo, running the tests"
+        }
+
+        name {
+          contents: "Usage gauge"
+        }
+      }
+    }
+
+    three = frame : recentCard {
+      width: 100%
+    }
+  }
+}
+
+// The first launch. One step, with a way around it.
+export welcome = frame {
+  left: 0px,
+  top: 560px,
+  width: 420px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 24px}},
+  children: [mark, words, actions, agent],
+
+  mark = asset : i.mark {
+    width: 56px,
+    height: 56px
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    children: [title, detail],
+
+    title = text : t.display {
+      contents: "Open a project to start"
+    }
+
+    detail = text : t.prose {
+      width: 100%,
+      contents: "Circulo runs your agent in a folder on this Mac. In a Git project you can rewind any turn.",
+      align: .center,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [choose, skip],
+
+    choose = frame : ctl.button {
+      label {
+        contents: "Choose a folder…"
+      }
+    }
+
+    skip = frame : ctl.quietButton {
+      label {
+        contents: "Start without one"
+      }
+    }
+  }
+
+  agent = frame {
+    layout: {stack: {align-items: .center, item-gap: 7px}},
+    children: [glyph, label],
+
+    glyph = asset : i.stateDone {}
+
+    label = text : t.meta {
+      contents: "OpenCode is installed and ready"
+    }
+  }
+}
