@@ -1,0 +1,485 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "design/assets/icons/task-list.svg" as commandGlyph
+import "design/assets/icons/page.svg" as pageGlyph
+import "design/assets/states/idle.svg" as idleGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/icons/magic-wand.svg" as skillGlyph
+import "design/components/row.elyx" as rows
+import "design/blocks/menu.elyx" as menus
+import "design/assets/providers/github.svg" as githubGlyph
+import "design/assets/providers/sentry.svg" as sentryGlyph
+import "design/assets/bots/hexagon.svg" as hexagonShape
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/assets/bots/flower.svg" as flowerShape
+
+@with-context(appearance="light")
+file {}
+
+// One thing to call or to point at: its name, what it is, and where it comes from.
+@variants(currentCommandRow)
+export commandRow = frame {
+  left: 0px,
+  top: 0px,
+  width: 466px,
+  height: 32px,
+  layout: {
+    grid: {
+      columns: [16px, .auto, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 10px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 10px],
+  children: [glyph, name, detail, end],
+
+  glyph = asset : i.check {
+    contents: skillGlyph,
+    fill[0].color: c.color.text-muted
+  }
+
+  name = text : t.body {
+    contents: "Release notes"
+  }
+
+  detail = text : t.meta {
+    contents: "From the commits since the last tag"
+  }
+
+  end = text : t.meta {
+    contents: ""
+  }
+}
+
+export currentCommandRow = frame : commandRow {
+  left: 0px,
+  top: 60px,
+  fill[0].color: c.color.selection,
+
+  glyph {
+    fill[0].color: c.color.text
+  }
+
+  end {
+    contents: "↵"
+  }
+}
+
+// Slash: what can act. Typing goes on filtering all the groups at once.
+export slashMenu = frame : menus.menuSurface {
+  left: 600px,
+  top: 0px,
+  width: 480px,
+  overrides: [
+    insert(skills, after = .nil),
+    insert(notes, after = skills),
+    insert(review, after = notes),
+    insert(tools, after = review),
+    insert(github, after = tools),
+    insert(sentry, after = github),
+    insert(bots, after = sentry),
+    insert(reviewer, after = bots),
+    insert(watcher, after = reviewer),
+    insert(own, after = watcher),
+    insert(compact, after = own)
+  ],
+
+  skills = frame : rows.groupLabel {
+    height: 26px,
+
+    label {
+      contents: "Skills"
+    }
+  }
+
+  notes = frame : currentCommandRow {
+    width: 100%
+  }
+
+  review = frame : commandRow {
+    width: 100%,
+
+    detail {
+      contents: "What to look for before it lands"
+    }
+
+    name {
+      contents: "Rust review"
+    }
+  }
+
+  tools = frame : rows.groupLabel {
+    label {
+      contents: "MCP servers"
+    }
+  }
+
+  github = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: githubGlyph
+    }
+
+    detail {
+      contents: "28 tools"
+    }
+
+    name {
+      contents: "GitHub"
+    }
+  }
+
+  sentry = frame : commandRow {
+    width: 100%,
+
+    end {
+      fill[0].color: c.color.waiting,
+      contents: "Sign in"
+    }
+
+    glyph {
+      contents: sentryGlyph
+    }
+
+    detail {
+      contents: "Its sign-in expired"
+    }
+
+    name {
+      contents: "Sentry"
+    }
+  }
+
+  bots = frame : rows.groupLabel {
+    label {
+      contents: "Bots"
+    }
+  }
+
+  reviewer = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: hexagonShape
+    }
+
+    detail {
+      contents: "Answers you, not the agent"
+    }
+
+    name {
+      contents: "Reviewer"
+    }
+  }
+
+  watcher = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: triangleShape
+    }
+
+    detail {
+      contents: "Answers you, not the agent"
+    }
+
+    name {
+      contents: "Watcher"
+    }
+  }
+
+  own = frame : rows.groupLabel {
+    label {
+      contents: "OpenCode"
+    }
+  }
+
+  compact = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: commandGlyph
+    }
+
+    detail {
+      contents: "Sums up the chat to free context"
+    }
+
+    name {
+      contents: "compact"
+    }
+  }
+}
+
+// The same menu once you type.
+export filteredSlashMenu = frame : menus.menuSurface {
+  left: 600px,
+  top: 500px,
+  width: 480px,
+  overrides: [
+    insert(bots, after = .nil),
+    insert(reviewer, after = bots),
+    insert(reporter, after = reviewer),
+    insert(skills, after = reporter),
+    insert(notes, after = skills)
+  ],
+
+  bots = frame : rows.groupLabel {
+    height: 26px,
+
+    label {
+      contents: "Bots"
+    }
+  }
+
+  reviewer = frame : currentCommandRow {
+    width: 100%,
+
+    glyph {
+      contents: hexagonShape
+    }
+
+    detail {
+      contents: "Answers you, not the agent"
+    }
+
+    name {
+      contents: "Reviewer"
+    }
+  }
+
+  reporter = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: flowerShape
+    }
+
+    detail {
+      contents: "Answers you, not the agent"
+    }
+
+    name {
+      contents: "Reporter"
+    }
+  }
+
+  skills = frame : rows.groupLabel {
+    label {
+      contents: "Skills"
+    }
+  }
+
+  notes = frame : commandRow {
+    width: 100%
+  }
+}
+
+// At: what the agent should read. Files of this project first, then chats.
+export atMenu = frame : menus.menuSurface {
+  left: 1140px,
+  top: 0px,
+  width: 480px,
+  overrides: [
+    insert(files, after = .nil),
+    insert(one, after = files),
+    insert(two, after = one),
+    insert(three, after = two),
+    insert(chats, after = three),
+    insert(four, after = chats),
+    insert(five, after = four),
+    insert(six, after = five)
+  ],
+
+  files = frame : rows.groupLabel {
+    height: 26px,
+
+    label {
+      contents: "Files"
+    }
+  }
+
+  one = frame : currentCommandRow {
+    width: 100%,
+
+    glyph {
+      contents: pageGlyph
+    }
+
+    detail {
+      contents: "crates/ui/src"
+    }
+
+    name {
+      contents: "permission.rs"
+    }
+  }
+
+  two = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: pageGlyph
+    }
+
+    detail {
+      contents: "docs"
+    }
+
+    name {
+      contents: "permissions.md"
+    }
+  }
+
+  three = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      contents: folderGlyph
+    }
+
+    detail {
+      contents: "crates/ui"
+    }
+
+    name {
+      contents: "src"
+    }
+  }
+
+  chats = frame : rows.groupLabel {
+    label {
+      contents: "Chats"
+    }
+  }
+
+  four = frame : commandRow {
+    width: 100%,
+
+    end {
+      fill[0].color: c.color.working,
+      contents: "1m 12s"
+    }
+
+    glyph {
+      fill[0].color: c.color.working,
+      contents: workingGlyph
+    }
+
+    detail {
+      contents: "circulo"
+    }
+
+    name {
+      contents: "Usage gauge"
+    }
+  }
+
+  five = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      fill[0].color: c.color.text-faint,
+      contents: idleGlyph
+    }
+
+    end {
+      contents: "1d"
+    }
+
+    detail {
+      contents: "circulo"
+    }
+
+    name {
+      contents: "Checkpoint rewind"
+    }
+  }
+
+  six = frame : commandRow {
+    width: 100%,
+
+    glyph {
+      fill[0].color: c.color.text-faint,
+      contents: idleGlyph
+    }
+
+    end {
+      contents: "6d"
+    }
+
+    detail {
+      contents: "landing"
+    }
+
+    name {
+      contents: "Pricing copy"
+    }
+  }
+}
+
+// What a slash or an at leaves in the text. It moves and deletes as one character.
+export refChip = frame {
+  left: 0px,
+  top: 120px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: 5px}},
+  fill: c.color.chip,
+  corner-radius: r.radius.tag,
+  padding: [0px, 7px, 0px, 6px],
+  children: [glyph, label],
+
+  glyph = asset : i.check {
+    width: 13px,
+    height: 13px,
+    contents: skillGlyph,
+    fill[0].color: c.color.text-muted
+  }
+
+  label = text : t.body {
+    contents: "Rust review"
+  }
+}
+
+export refLine = frame {
+  left: 0px,
+  top: 180px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  children: [skill, a, file, b, chat],
+
+  skill = frame : refChip {}
+
+  a = text : t.prose {
+    contents: "on"
+  }
+
+  file = frame : refChip {
+    glyph {
+      contents: pageGlyph
+    }
+
+    label {
+      contents: "permission.rs"
+    }
+  }
+
+  b = text : t.prose {
+    contents: "the way we did in"
+  }
+
+  chat = frame : refChip {
+    glyph {
+      contents: idleGlyph
+    }
+
+    label {
+      contents: "Keyboard selection"
+    }
+  }
+}
