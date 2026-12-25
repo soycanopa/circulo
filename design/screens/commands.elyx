@@ -1,0 +1,103 @@
+import "design/blocks/command.elyx" as cmd
+import "design/tokens/color.elyx" as c
+import "design/components/control.elyx" as ctl
+import "design/screens/session.elyx" as talk
+
+export slashCommands = frame : talk.session {
+  doc: "Slash calls something: a skill, an MCP server, a bot, or a command of the agent itself. It works anywhere in the text. Arrows move, Return or Tab adds it.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(menu, after = talk.window.appWindow.edge)],
+
+  body {
+    main {
+      dock {
+        composer {
+          field {
+            value {
+              fill[0].color: c.color.text,
+              contents: "/"
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+  }
+
+  menu = frame : cmd.slashMenu {
+    left: 418px,
+    bottom: 120px,
+    ignore-stack: .true
+  }
+}
+
+export atCommands = frame : talk.session {
+  doc: "At points to something to read: a file or folder of the project, or another chat. Without typing it offers what this chat touched and your latest chats.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(menu, after = talk.window.appWindow.edge)],
+
+  body {
+    main {
+      dock {
+        composer {
+          field {
+            value {
+              fill[0].color: c.color.text,
+              contents: "Do it like in @"
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+  }
+
+  menu = frame : cmd.atMenu {
+    left: 512px,
+    bottom: 120px,
+    ignore-stack: .true
+  }
+}
+
+export references = frame : talk.session {
+  doc: "What you pick stays in the sentence as a chip. Delete takes it out whole, and a click opens the file or the chat. A chat goes in as a summary, not in full.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        composer {
+          controls {
+            right {
+              @with-variant(ctl.readySend)
+              send {}
+            }
+          }
+
+          field {
+            overrides: [insert(line, after = .nil)],
+
+            value {
+              display: .none
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+  }
+
+  line = frame : cmd.refLine {}
+}

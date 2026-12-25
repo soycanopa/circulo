@@ -1,53 +1,225 @@
-import "design/blocks/composer.elyx" as input
-import "design/blocks/transcript.elyx" as transcript
-import "design/blocks/cards.elyx" as cards
 import "design/blocks/window.elyx" as window
+import "design/tokens/color.elyx" as c
+import "design/components/row.elyx" as rows
+import "design/components/text.elyx" as t
+import "design/assets/states/working.svg" as workingGlyph
+import "design/blocks/composer.elyx" as comp
+import "design/blocks/tray.elyx" as trays
+import "design/blocks/conversation.elyx" as talk
+import "design/blocks/turn.elyx" as turns
 
 export queue = frame : window.appWindow {
-  doc: "Follow-ups wait above the composer, oldest first, each with a way to drop it. Enter adds one while a turn runs; Cmd-Enter steers the turn instead.",
+  doc: "Messages wait in a pill over the composer. Open, it lists them in the order they will run: drag to reorder, click one to edit it, steer it now, or drop it.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      overrides: [insert(waiting, after = .nil)],
+  body {
+    main {
+      dock {
+        overrides: [insert(waiting, after = .nil)],
 
-      @with-variant(input.runningComposer)
-      composer {
-        footer {
-          status {
-            usage {
+        @with-variant(comp.runningComposer)
+        composer {}
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            count {
+              removed {
+                contents: "−8"
+              }
+
+              added {
+                contents: "+42"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      first {
+        time {
+          fill[0].color: c.color.working,
+          contents: "48s"
+        }
+
+        state {
+          fill[0].color: c.color.working,
+          contents: workingGlyph
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.workingTurn {
+    width: 100%
+  }
+
+  waiting = frame : trays.tray {
+    width: 100%,
+    max-width: 720px,
+    overrides: [insert(list, after = .nil)],
+
+    pills {
+      @with-variant(trays.openQueuePill)
+      queued {
+        state {
+          fill[0].opacity: .nil,
+          fill[0].mix-blend-mode: .nil
+        }
+      }
+    }
+  }
+
+  list = frame : trays.queueCard {
+    width: 100%
+  }
+}
+
+export queueEdit = frame : queue {
+  doc: "Editing happens in place. The message keeps its turn in the line, and is not sent until you save or cancel.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          list {
+            overrides: [insert(editing, after = .nil)],
+
+            first {
               display: .none
             }
           }
         }
       }
     }
+  }
 
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+  editing = frame : trays.editingItem {
+    width: 100%
+  }
+}
+
+export queueDraft = frame : queue {
+  doc: "Typing while the agent works gives you both ways to send. Queue waits for the turn to end. Steer reaches the agent now. Settings choose which one Return does.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        @with-variant(comp.followUpComposer)
+        composer {}
+
+        waiting {
+          pills {
+            @with-variant(trays.queuePill)
+            queued {}
+          }
+
+          list {
+            display: .none
+          }
+        }
       }
     }
   }
+}
 
-  sidebar {
-    sessions {
-      first {
-        details {
-          time {
-            contents: "Working 48s"
+export steered = frame : queue {
+  doc: "A steered message joins the turn where the agent read it, and the work goes on under it. It leaves the queue.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          pills {
+            @with-variant(trays.queuePill)
+            queued {
+              label {
+                contents: "1 queued"
+              }
+            }
+          }
+
+          list {
+            display: .none
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            overrides: [
+              insert(steer, after = talk.workingTurn.steps),
+              insert(next, after = steer)
+            ],
+
+            steps {
+              run {
+                display: .none
+              }
+            }
+
+            activity {
+              label {
+                contents: "Editing permission.rs"
+              }
+            }
           }
         }
       }
     }
   }
 
-  turn = frame : transcript.workingTurn {
-    width: 100%
+  steer = frame : turns.prompt {
+    width: 100%,
+    layout.stack.align-items: .end,
+    layout.stack.direction: .column,
+    layout.stack.item-gap: 6px,
+    layout.stack.justify-content: .start,
+    overrides: [insert(how, after = turns.prompt.bubble)],
+
+    bubble {
+      message {
+        contents: "Show the blocked path in full too"
+      }
+    }
   }
 
-  waiting = frame : cards.promptQueue {
-    width: 100%
+  next = frame : rows.runningStep {
+    width: 100%,
+
+    label {
+      contents: "Edit"
+    }
+
+    detail {
+      contents: "crates/ui/src/permission.rs"
+    }
+
+    end {
+      contents: "3s"
+    }
+  }
+
+  how = text : t.meta {
+    contents: "Steered"
   }
 }
