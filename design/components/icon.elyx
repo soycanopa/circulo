@@ -1,9 +1,8 @@
-import "design/tokens/color.elyx" as colorTokens
+import "design/tokens/color.elyx" as c
 import "crates/ui/assets/icons/alert.svg" as alertGlyph
 import "crates/ui/assets/icons/arrow-left.svg" as arrowLeftGlyph
 import "crates/ui/assets/icons/arrow-right.svg" as arrowRightGlyph
 import "crates/ui/assets/icons/arrow-up.svg" as arrowUpGlyph
-import "crates/ui/assets/icons/attachment.svg" as attachmentGlyph
 import "crates/ui/assets/icons/brain.svg" as brainGlyph
 import "crates/ui/assets/icons/chevron-down.svg" as chevronDownGlyph
 import "crates/ui/assets/icons/chevron-right.svg" as chevronRightGlyph
@@ -12,265 +11,515 @@ import "crates/ui/assets/icons/folder-plus.svg" as folderPlusGlyph
 import "crates/ui/assets/icons/folder.svg" as folderGlyph
 import "crates/ui/assets/icons/git-branch.svg" as gitBranchGlyph
 import "crates/ui/assets/icons/hammer.svg" as hammerGlyph
-import "crates/ui/assets/icons/layers.svg" as layersGlyph
-import "crates/ui/assets/icons/loader-circle.svg" as loaderGlyph
-import "crates/ui/assets/icons/lock.svg" as lockGlyph
-import "crates/ui/assets/icons/monitor.svg" as monitorGlyph
 import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
-import "crates/ui/assets/icons/panel-left.svg" as panelLeftGlyph
-import "crates/ui/assets/icons/panel-right.svg" as panelRightGlyph
 import "crates/ui/assets/icons/search.svg" as searchGlyph
 import "crates/ui/assets/icons/settings.svg" as settingsGlyph
 import "crates/ui/assets/icons/square-pen.svg" as squarePenGlyph
 import "crates/ui/assets/icons/star.svg" as starGlyph
 import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+import "design/assets/icons/check.svg" as checkGlyph
+import "design/assets/icons/xmark.svg" as xmarkGlyph
+import "design/assets/icons/plus.svg" as plusGlyph
+import "design/assets/icons/copy.svg" as copyGlyph
+import "design/assets/icons/git-compare.svg" as gitCompareGlyph
+import "design/assets/icons/shield.svg" as shieldGlyph
+import "design/assets/icons/cpu.svg" as cpuGlyph
+import "design/assets/icons/open-new-window.svg" as openGlyph
+import "design/assets/icons/palette.svg" as paletteGlyph
+import "design/assets/icons/undo-action.svg" as undoGlyph
+import "design/assets/icons/task-list.svg" as taskListGlyph
+import "design/assets/icons/info-circle.svg" as infoGlyph
+import "design/assets/icons/star-solid.svg" as starSolidGlyph
+import "design/assets/icons/app-window.svg" as appWindowGlyph
+import "design/assets/icons/page.svg" as pageGlyph
+import "design/assets/providers/deepseek.svg" as deepseekGlyph
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/assets/providers/googlegemini.svg" as geminiGlyph
+import "design/assets/mark.svg" as markGlyph
+import "design/assets/states/idle.svg" as idleGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/assets/states/queued.svg" as queuedGlyph
+import "design/assets/states/done.svg" as doneGlyph
+import "design/assets/states/failed.svg" as failedGlyph
+import "design/assets/states/stopped.svg" as stoppedGlyph
+import "design/assets/icons/panel-right.svg" as sidePanelGlyph
+import "design/assets/icons/panel-left.svg" as sidebarGlyph
+import "design/assets/icons/return.svg" as returnGlyph
 
+@with-context(appearance="light")
+file {}
+
+// Iconoir regular at a 1.75 stroke, 16 square, tinted by its fill.
 export alert = asset {
   left: 0px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: alertGlyph,
   sizing: .fit
 }
 
 export arrowLeft = asset {
-  left: 116px,
+  left: 120px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: arrowLeftGlyph,
   sizing: .fit
 }
 
 export arrowRight = asset {
-  left: 232px,
+  left: 240px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: arrowRightGlyph,
   sizing: .fit
 }
 
 export arrowUp = asset {
-  left: 348px,
+  left: 360px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: arrowUpGlyph,
   sizing: .fit
 }
 
-export attachment = asset {
-  left: 464px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: attachmentGlyph,
-  sizing: .fit
-}
-
 export brain = asset {
-  left: 580px,
+  left: 480px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: brainGlyph,
   sizing: .fit
 }
 
 export chevronDown = asset {
-  left: 696px,
+  left: 600px,
   top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
+  width: 12px,
+  height: 12px,
+  fill: c.color.text-faint,
   contents: chevronDownGlyph,
   sizing: .fit
 }
 
 export chevronRight = asset {
-  left: 812px,
+  left: 720px,
   top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
+  width: 12px,
+  height: 12px,
+  fill: c.color.text-faint,
   contents: chevronRightGlyph,
   sizing: .fit
 }
 
 export fileText = asset {
-  left: 928px,
+  left: 840px,
   top: 0px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: fileTextGlyph,
   sizing: .fit
 }
 
 export folderPlus = asset {
-  left: 1044px,
-  top: 0px,
+  left: 0px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: folderPlusGlyph,
   sizing: .fit
 }
 
 export folder = asset {
-  left: 1160px,
-  top: 0px,
+  left: 120px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: folderGlyph,
   sizing: .fit
 }
 
 export gitBranch = asset {
-  left: 1276px,
-  top: 0px,
+  left: 240px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: gitBranchGlyph,
   sizing: .fit
 }
 
 export hammer = asset {
-  left: 1392px,
-  top: 0px,
+  left: 360px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: hammerGlyph,
   sizing: .fit
 }
 
-export layers = asset {
-  left: 1508px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: layersGlyph,
-  sizing: .fit
-}
-
-export loader = asset {
-  left: 1624px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: loaderGlyph,
-  sizing: .fit
-}
-
-export lock = asset {
-  left: 1740px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: lockGlyph,
-  sizing: .fit
-}
-
-export monitor = asset {
-  left: 1856px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: monitorGlyph,
-  sizing: .fit
-}
-
-export opencode = asset {
-  left: 1972px,
-  top: 0px,
-  width: 16px,
-  height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: opencodeGlyph,
-  sizing: .fit
-}
-
 export panelLeft = asset {
-  left: 2088px,
-  top: 0px,
+  left: 480px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: panelLeftGlyph,
+  fill: c.color.text-muted,
+  contents: sidebarGlyph,
   sizing: .fit
 }
 
 export panelRight = asset {
-  left: 2204px,
-  top: 0px,
+  left: 600px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
-  contents: panelRightGlyph,
+  fill: c.color.text-muted,
+  contents: sidePanelGlyph,
   sizing: .fit
 }
 
 export search = asset {
-  left: 2320px,
-  top: 0px,
+  left: 720px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: searchGlyph,
   sizing: .fit
 }
 
 export settings = asset {
-  left: 2436px,
-  top: 0px,
+  left: 840px,
+  top: 70px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: settingsGlyph,
   sizing: .fit
 }
 
 export squarePen = asset {
-  left: 2552px,
-  top: 0px,
+  left: 0px,
+  top: 140px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-muted,
   contents: squarePenGlyph,
   sizing: .fit
 }
 
 export star = asset {
-  left: 2668px,
-  top: 0px,
+  left: 120px,
+  top: 140px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text-faint,
   contents: starGlyph,
   sizing: .fit
 }
 
-export terminal = asset {
-  left: 2784px,
-  top: 0px,
+export starSolid = asset {
+  left: 240px,
+  top: 140px,
   width: 16px,
   height: 16px,
-  fill: colorTokens.color.text-faint,
+  fill: c.color.text,
+  contents: starSolidGlyph,
+  sizing: .fit
+}
+
+export terminal = asset {
+  left: 360px,
+  top: 140px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
   contents: terminalGlyph,
+  sizing: .fit
+}
+
+export check = asset {
+  left: 480px,
+  top: 140px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text,
+  contents: checkGlyph,
+  sizing: .fit
+}
+
+export xmark = asset {
+  left: 600px,
+  top: 140px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: xmarkGlyph,
+  sizing: .fit
+}
+
+export plus = asset {
+  left: 720px,
+  top: 140px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: plusGlyph,
+  sizing: .fit
+}
+
+export copy = asset {
+  left: 840px,
+  top: 140px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: copyGlyph,
+  sizing: .fit
+}
+
+export gitCompare = asset {
+  left: 0px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: gitCompareGlyph,
+  sizing: .fit
+}
+
+export shield = asset {
+  left: 120px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: shieldGlyph,
+  sizing: .fit
+}
+
+export cpu = asset {
+  left: 240px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: cpuGlyph,
+  sizing: .fit
+}
+
+export open = asset {
+  left: 360px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: openGlyph,
+  sizing: .fit
+}
+
+export palette = asset {
+  left: 480px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: paletteGlyph,
+  sizing: .fit
+}
+
+export undo = asset {
+  left: 600px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: undoGlyph,
+  sizing: .fit
+}
+
+export taskList = asset {
+  left: 720px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: taskListGlyph,
+  sizing: .fit
+}
+
+export info = asset {
+  left: 840px,
+  top: 210px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: infoGlyph,
+  sizing: .fit
+}
+
+export appWindow = asset {
+  left: 0px,
+  top: 280px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: appWindowGlyph,
+  sizing: .fit
+}
+
+export page = asset {
+  left: 120px,
+  top: 280px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: pageGlyph,
+  sizing: .fit
+}
+
+// Provider marks, one tint. DeepSeek, Claude and Gemini come from Simple Icons.
+export opencode = asset {
+  left: 0px,
+  top: 380px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text,
+  contents: opencodeGlyph,
+  sizing: .fit
+}
+
+export deepseek = asset {
+  left: 120px,
+  top: 380px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text,
+  contents: deepseekGlyph,
+  sizing: .fit
+}
+
+export claude = asset {
+  left: 240px,
+  top: 380px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text,
+  contents: claudeGlyph,
+  sizing: .fit
+}
+
+export gemini = asset {
+  left: 360px,
+  top: 380px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text,
+  contents: geminiGlyph,
+  sizing: .fit
+}
+
+// Circulo's own mark: an open ring and the dot that travels it.
+export mark = asset {
+  left: 480px,
+  top: 380px,
+  width: 32px,
+  height: 32px,
+  fill: c.color.text,
+  contents: markGlyph,
+  sizing: .fit
+}
+
+// The ring again, saying what a session is doing. The shape changes with the colour, so neither is needed alone.
+export stateIdle = asset {
+  left: 0px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.text-faint,
+  contents: idleGlyph,
+  sizing: .fit
+}
+
+export stateWorking = asset {
+  left: 120px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.working,
+  contents: workingGlyph,
+  sizing: .fit
+}
+
+export stateWaiting = asset {
+  left: 240px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.waiting,
+  contents: waitingGlyph,
+  sizing: .fit
+}
+
+export stateQueued = asset {
+  left: 360px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.queued,
+  contents: queuedGlyph,
+  sizing: .fit
+}
+
+export stateDone = asset {
+  left: 480px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.done,
+  contents: doneGlyph,
+  sizing: .fit
+}
+
+export stateFailed = asset {
+  left: 600px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.failed,
+  contents: failedGlyph,
+  sizing: .fit
+}
+
+export stateStopped = asset {
+  left: 720px,
+  top: 480px,
+  width: 14px,
+  height: 14px,
+  fill: c.color.text-faint,
+  contents: stoppedGlyph,
+  sizing: .fit
+}
+
+export enter = asset {
+  left: 240px,
+  top: 280px,
+  width: 16px,
+  height: 16px,
+  fill: c.color.text-muted,
+  contents: returnGlyph,
   sizing: .fit
 }

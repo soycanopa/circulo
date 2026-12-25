@@ -1,0 +1,383 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/assets/states/queued.svg" as queuedGlyph
+import "design/assets/states/done.svg" as doneGlyph
+import "design/assets/states/failed.svg" as failedGlyph
+import "design/assets/states/stopped.svg" as stoppedGlyph
+
+@with-context(appearance="light")
+file {}
+
+// The one thing to do next. 32 high.
+@variants(quietButton, plainButton, offButton)
+export button = frame {
+  left: 0px,
+  top: 0px,
+  height: 32px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 8px}
+  },
+  fill: c.color.text,
+  corner-radius: r.radius.control,
+  padding: [0px, 14px],
+  children: label,
+
+  label = text : t.bodyStrong {
+    contents: "Allow once",
+    fill[0].color: c.color.canvas
+  }
+}
+
+export quietButton = frame : button {
+  left: 160px,
+  top: 0px,
+  border[0].color: c.color.border,
+  fill[0].color: c.color.hover,
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "Always allow"
+  }
+}
+
+export plainButton = frame : button {
+  left: 320px,
+  top: 0px,
+  padding-left: 10px,
+  padding-right: 10px,
+  fill[0]: .nil,
+
+  label {
+    fill[0].color: c.color.text-muted,
+    contents: "Reject"
+  }
+}
+
+export offButton = frame : button {
+  left: 480px,
+  top: 0px,
+  fill[0].color: c.color.chip,
+
+  label {
+    fill[0].color: c.color.text-faint,
+    contents: "Submit"
+  }
+}
+
+// A 28 square target around a 16 icon.
+@variants(activeIconButton)
+export iconButton = frame {
+  left: 0px,
+  top: 90px,
+  width: 28px,
+  height: 28px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: r.radius.row,
+  children: glyph,
+
+  glyph = asset : i.panelLeft {}
+}
+
+export activeIconButton = frame : iconButton {
+  left: 160px,
+  top: 90px,
+  fill[0].color: c.color.selection,
+
+  glyph {
+    fill[0].color: c.color.text
+  }
+}
+
+// A setting you can read at a glance and open: mode, model, project.
+@variants(openPicker)
+export picker = frame {
+  meta: {code: "crates/ui/src/composer.rs#picker"},
+  left: 0px,
+  top: 180px,
+  height: 30px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  corner-radius: r.radius.control,
+  padding: [0px, 8px],
+  children: [glyph, label, detail, chevron],
+
+  glyph = asset : i.hammer {
+    width: 15px,
+    height: 15px
+  }
+
+  label = text : t.body {
+    contents: "Build",
+    fill[0].color: c.color.text-muted
+  }
+
+  detail = text : t.body {
+    display: .none,
+    contents: "High",
+    fill[0].color: c.color.text-faint
+  }
+
+  chevron = asset : i.chevronDown {}
+}
+
+export openPicker = frame : picker {
+  left: 160px,
+  top: 180px,
+  fill[0].color: c.color.selection,
+
+  label {
+    fill[0].color: c.color.text
+  }
+}
+
+// Send fills in when there is a prompt, and turns into Stop while a turn runs.
+@variants(readySend, stopSend)
+export send = frame {
+  meta: {code: "crates/ui/src/composer.rs#send"},
+  left: 0px,
+  top: 270px,
+  width: 30px,
+  height: 30px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: c.color.chip,
+  corner-radius: r.radius.pill,
+  children: [arrow, square],
+
+  arrow = asset : i.arrowUp {
+    fill[0].color: c.color.text-faint
+  }
+
+  square = shape {
+    width: 10px,
+    height: 10px,
+    display: .none,
+    fill: c.color.canvas,
+    type: .rect,
+    corner-radius: 2.5px
+  }
+}
+
+export readySend = frame : send {
+  left: 160px,
+  top: 270px,
+  fill[0].color: c.color.text,
+
+  arrow {
+    fill[0].color: c.color.canvas
+  }
+}
+
+export stopSend = frame : send {
+  left: 320px,
+  top: 270px,
+  fill[0].color: c.color.text,
+
+  arrow {
+    display: .none
+  }
+
+  square {
+    display: .visible
+  }
+}
+
+// What a session is doing, in words.
+@variants(waitingChip, queuedChip, doneChip, failedChip, stoppedChip)
+export stateChip = frame {
+  left: 0px,
+  top: 360px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  fill: opacity(c.color.working, 14%),
+  corner-radius: r.radius.pill,
+  padding: [0px, 9px, 0px, 6px],
+  children: [glyph, label],
+
+  glyph = asset : i.stateWorking {}
+
+  label = text : t.tag {
+    contents: "Working",
+    fill[0].color: c.color.working
+  }
+}
+
+export waitingChip = frame : stateChip {
+  left: 160px,
+  top: 360px,
+  fill[0].color: opacity(c.color.waiting, 14%),
+
+  label {
+    fill[0].color: c.color.waiting,
+    contents: "Needs you"
+  }
+
+  glyph {
+    fill[0].color: c.color.waiting,
+    contents: waitingGlyph
+  }
+}
+
+export queuedChip = frame : stateChip {
+  left: 320px,
+  top: 360px,
+  fill[0].color: opacity(c.color.queued, 14%),
+
+  label {
+    fill[0].color: c.color.queued,
+    contents: "Queued"
+  }
+
+  glyph {
+    fill[0].color: c.color.queued,
+    contents: queuedGlyph
+  }
+}
+
+export doneChip = frame : stateChip {
+  left: 480px,
+  top: 360px,
+  fill[0].color: opacity(c.color.done, 14%),
+
+  label {
+    fill[0].color: c.color.done,
+    contents: "Done"
+  }
+
+  glyph {
+    fill[0].color: c.color.done,
+    contents: doneGlyph
+  }
+}
+
+export failedChip = frame : stateChip {
+  left: 0px,
+  top: 430px,
+  fill[0].color: opacity(c.color.failed, 14%),
+
+  label {
+    fill[0].color: c.color.failed,
+    contents: "Failed"
+  }
+
+  glyph {
+    fill[0].color: c.color.failed,
+    contents: failedGlyph
+  }
+}
+
+export stoppedChip = frame : stateChip {
+  left: 160px,
+  top: 430px,
+  fill[0].color: c.color.hover,
+
+  label {
+    fill[0].color: c.color.text-muted,
+    contents: "Stopped"
+  }
+
+  glyph {
+    fill[0].color: c.color.text-faint,
+    contents: stoppedGlyph
+  }
+}
+
+// A shortcut, as the keys you press.
+export keyHint = frame {
+  left: 0px,
+  top: 520px,
+  height: 20px,
+  min-width: 20px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: c.color.hover,
+  border: c.color.border,
+  corner-radius: r.radius.tag,
+  padding: [0px, 5px],
+  children: label,
+
+  label = text : t.tag {
+    contents: "⌘K",
+    fill[0].color: c.color.text-faint
+  }
+}
+
+// Lines added and removed.
+export diffCount = frame {
+  left: 160px,
+  top: 520px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  children: [added, removed],
+
+  added = text : t.mono {
+    contents: "+42",
+    fill[0].color: c.color.done
+  }
+
+  removed = text : t.mono {
+    contents: "−8",
+    fill[0].color: c.color.failed
+  }
+}
+
+// Two to four choices that all fit. One segment is on.
+@variants(onSegment)
+export segment = frame {
+  left: 0px,
+  top: 610px,
+  height: 26px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  corner-radius: r.radius.row,
+  padding: [0px, 12px],
+  children: label,
+
+  label = text : t.body {
+    contents: "Low",
+    fill[0].color: c.color.text-muted
+  }
+}
+
+export onSegment = frame : segment {
+  left: 160px,
+  top: 610px,
+  border[0].color: c.color.border,
+  fill[0].color: c.color.selection,
+
+  label {
+    fill[0].color: c.color.text,
+    contents: "High"
+  }
+}
+
+@variants(onToggle)
+export toggle = frame {
+  left: 320px,
+  top: 610px,
+  width: 36px,
+  height: 22px,
+  layout: {stack: {align-items: .center}},
+  fill: c.color.chip,
+  corner-radius: r.radius.pill,
+  padding: 3px,
+  children: knob,
+
+  knob = shape {
+    width: 16px,
+    height: 16px,
+    fill: c.color.text-faint,
+    type: .ellipse
+  }
+}
+
+export onToggle = frame : toggle {
+  left: 480px,
+  top: 610px,
+  fill[0].color: c.color.text,
+  layout.stack.justify-content: .end,
+
+  knob {
+    fill[0].color: c.color.canvas
+  }
+}

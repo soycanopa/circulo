@@ -1,0 +1,356 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as t
+import "design/assets/mark.svg" as markGlyph
+import "design/assets/effort/grain.svg" as grainGlyph
+import "design/assets/effort/one.svg" as oneGlyph
+import "design/assets/effort/two.svg" as twoGlyph
+import "design/assets/effort/three.svg" as threeGlyph
+import "design/assets/effort/drop.svg" as dropGlyph
+
+@with-context(appearance="light")
+file {}
+
+// How long the model thinks. The fill brightens with the level and the knob counts it. Neutral, because colour means state.
+@variants(mediumEffort, highEffort, maxEffort, movingEffort)
+export effortSlider = frame {
+  meta: {code: "crates/ui/src/composer.rs#effort_editor"},
+  left: 0px,
+  top: 0px,
+  width: 300px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  children: [head, track, names],
+
+  head = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 7px],
+    children: [label, level],
+
+    label = text : t.bodyStrong {
+      contents: "Reasoning effort"
+    }
+
+    level = text : t.body {
+      contents: "Low",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  track = frame {
+    height: 32px,
+    fill: c.color.chip,
+    corner-radius: r.radius.pill,
+    overflow: .clip,
+    children: [fillBar, stopLow, stopMedium, stopHigh, stopMax, knob],
+
+    fillBar = frame {
+      left: 0px,
+      top: 0px,
+      width: 32px,
+      height: 32px,
+      fill: opacity(c.color.text, 14%),
+      corner-radius: r.radius.pill,
+      overflow: .clip,
+      children: grain,
+
+      grain = asset {
+        top: 0px,
+        right: 14px,
+        width: 84px,
+        height: 32px,
+        fill: c.color.text,
+        contents: grainGlyph
+      }
+    }
+
+    stopLow = shape {
+      left: 14px,
+      top: 14px,
+      width: 4px,
+      height: 4px,
+      opacity: 0,
+      fill: c.color.text-faint,
+      type: .ellipse
+    }
+
+    stopMedium = shape {
+      left: 103px,
+      top: 14px,
+      width: 4px,
+      height: 4px,
+      fill: c.color.text-faint,
+      type: .ellipse
+    }
+
+    stopHigh = shape {
+      left: 193px,
+      top: 14px,
+      width: 4px,
+      height: 4px,
+      fill: c.color.text-faint,
+      type: .ellipse
+    }
+
+    stopMax = shape {
+      left: 282px,
+      top: 14px,
+      width: 4px,
+      height: 4px,
+      fill: c.color.text-faint,
+      type: .ellipse
+    }
+
+    knob = frame {
+      left: 3px,
+      top: 3px,
+      width: 26px,
+      height: 26px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: c.color.text,
+      shadow: {
+        drop-shadow: {
+          color: rgb(0%, 0%, 0%, 35%),
+          offset: point(0px, 1px),
+          blur-radius: 4px
+        }
+      },
+      corner-radius: r.radius.pill,
+      children: count,
+
+      count = asset {
+        width: 14px,
+        height: 14px,
+        fill: c.color.canvas,
+        contents: oneGlyph,
+        sizing: .fit
+      }
+    }
+  }
+
+  names = frame {
+    height: 16px,
+    children: [low, medium, high, maximum],
+
+    low = text : t.tag {
+      left: 7px,
+      top: 0px,
+      contents: "Low",
+      fill[0].color: c.color.text
+    }
+
+    medium = text : t.tag {
+      left: 65px,
+      top: 0px,
+      width: 80px,
+      contents: "Medium",
+      align: .center,
+      fill[0].color: c.color.text-faint
+    }
+
+    high = text : t.tag {
+      left: 155px,
+      top: 0px,
+      width: 80px,
+      contents: "High",
+      align: .center,
+      fill[0].color: c.color.text-faint
+    }
+
+    maximum = text : t.tag {
+      left: 213px,
+      top: 0px,
+      width: 80px,
+      contents: "Max",
+      align: .right,
+      fill[0].color: c.color.text-faint
+    }
+  }
+}
+
+export mediumEffort = frame : effortSlider {
+  left: 360px,
+  top: 0px,
+
+  names {
+    medium {
+      fill[0].color: c.color.text
+    }
+
+    low {
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  track {
+    fillBar {
+      fill[0].color: opacity(c.color.text, 20%),
+      width: 121px
+    }
+
+    knob {
+      left: 92px,
+
+      count {
+        contents: twoGlyph
+      }
+    }
+
+    stopMedium {
+      opacity: 0
+    }
+  }
+
+  head {
+    level {
+      contents: "Medium"
+    }
+  }
+}
+
+export highEffort = frame : effortSlider {
+  left: 0px,
+  top: 140px,
+
+  names {
+    high {
+      fill[0].color: c.color.text
+    }
+
+    low {
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  track {
+    fillBar {
+      fill[0].color: opacity(c.color.text, 28%),
+      width: 211px
+    }
+
+    knob {
+      left: 182px,
+
+      count {
+        contents: threeGlyph
+      }
+    }
+
+    stopHigh {
+      opacity: 0
+    }
+
+    stopMedium {
+      opacity: 0
+    }
+  }
+
+  head {
+    level {
+      contents: "High"
+    }
+  }
+}
+
+export maxEffort = frame : effortSlider {
+  left: 360px,
+  top: 140px,
+
+  names {
+    maximum {
+      fill[0].color: c.color.text
+    }
+
+    low {
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  track {
+    fillBar {
+      fill[0].color: opacity(c.color.text, 40%),
+      width: 300px
+    }
+
+    knob {
+      left: 271px,
+
+      count {
+        width: 16px,
+        height: 16px,
+        contents: markGlyph
+      }
+    }
+
+    stopMax {
+      opacity: 0
+    }
+
+    stopHigh {
+      opacity: 0
+    }
+
+    stopMedium {
+      opacity: 0
+    }
+  }
+
+  head {
+    level {
+      contents: "Max"
+    }
+  }
+}
+
+// Halfway from Medium to High: the knob stretches and its drop catches up.
+export movingEffort = frame : effortSlider {
+  left: 0px,
+  top: 280px,
+
+  names {
+    high {
+      fill[0].color: c.color.text
+    }
+
+    low {
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  track {
+    overrides: [insert(trail, after = effortSlider.track.stopMax)],
+
+    knob {
+      left: 143px,
+      shadow[0]: .nil,
+      fill[0]: .nil,
+
+      count {
+        contents: threeGlyph
+      }
+    }
+
+    fillBar {
+      fill[0].color: opacity(c.color.text, 24%),
+      width: 172px
+    }
+
+    stopMedium {
+      opacity: 0
+    }
+  }
+
+  head {
+    level {
+      contents: "High"
+    }
+  }
+
+  trail = asset {
+    left: 123px,
+    top: 3px,
+    width: 46px,
+    height: 26px,
+    fill: c.color.text,
+    contents: dropGlyph
+  }
+}
