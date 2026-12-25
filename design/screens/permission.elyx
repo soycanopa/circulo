@@ -1,0 +1,53 @@
+import "design/blocks/composer.elyx" as input
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/cards.elyx" as cards
+import "design/blocks/window.elyx" as window
+
+export permission = frame : window.appWindow {
+  doc: "The agent asks before it runs a tool, and the turn waits. The card takes the keyboard: Enter allows, Escape rejects.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    dock {
+      overrides: [insert(card, after = .nil)],
+
+      @with-variant(input.runningComposer)
+      composer {
+        footer {
+          status {
+            usage {
+              display: .none
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      first {
+        details {
+          time {
+            contents: "Working 8s"
+          }
+        }
+      }
+    }
+  }
+
+  turn = frame : transcript.waitingTurn {
+    width: 100%
+  }
+
+  card = frame : cards.permissionCard {
+    width: 100%
+  }
+}
