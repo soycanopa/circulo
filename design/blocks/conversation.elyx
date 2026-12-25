@@ -1,0 +1,100 @@
+import "design/tokens/space.elyx" as s
+import "design/blocks/turn.elyx" as turn
+
+@with-context(appearance="light")
+file {}
+
+// A finished turn, from prompt to actions. The answer leads; the work behind it stays on one line.
+export finishedTurn = frame {
+  left: 0px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 16px}},
+  children: [prompt, activity, answer, changes, actions],
+
+  prompt = frame : turn.prompt {
+    width: 100%
+  }
+
+  activity = frame : turn.activity {
+    width: 100%
+  }
+
+  answer = frame : turn.answer {
+    width: 100%
+  }
+
+  changes = frame : turn.changesCard {
+    width: 100%
+  }
+
+  actions = frame : turn.turnActions {
+    width: 100%
+  }
+}
+
+// Running: the steps stay open so you can follow, and fold into one line at the end.
+@variants(waitingTurn, stoppedTurn, failedTurn)
+export workingTurn = frame {
+  left: 800px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  children: [prompt, activity, steps],
+
+  prompt = frame : turn.prompt {
+    width: 100%
+  }
+
+  activity = frame : turn.workingActivity {
+    width: 100%
+  }
+
+  steps = frame : turn.steps {
+    width: 100%
+  }
+}
+
+export waitingTurn = frame : workingTurn {
+  left: 800px,
+  top: 320px,
+
+  steps {
+    run {
+      display: .none
+    }
+
+    edit {
+      link {
+        display: .none
+      }
+    }
+  }
+
+  @with-variant(turn.waitingActivity)
+  activity {}
+}
+
+export stoppedTurn = frame : workingTurn {
+  left: 1600px,
+  top: 0px,
+
+  steps {
+    display: .none
+  }
+
+  @with-variant(turn.stoppedActivity)
+  activity {}
+}
+
+export failedTurn = frame : workingTurn {
+  left: 1600px,
+  top: 320px,
+
+  steps {
+    display: .none
+  }
+
+  @with-variant(turn.failedActivity)
+  activity {}
+}

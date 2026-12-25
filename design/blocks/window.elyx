@@ -1,11 +1,11 @@
+import "design/tokens/color.elyx" as c
 import "design/tokens/radius.elyx" as r
 import "design/tokens/space.elyx" as s
-import "design/tokens/color.elyx" as c
 import "design/blocks/sidebar.elyx" as side
 import "design/blocks/header.elyx" as head
-import "design/blocks/composer.elyx" as input
+import "design/blocks/composer.elyx" as comp
 
-// The window at its default 1000 × 740. A screen inserts its turn into conversation, and any card, queue or banner into dock above the composer. The transcript clips at the top, as the app's bottom-anchored list does.
+// The window is translucent material; the work sits on an opaque panel inset in it. A screen inserts its turns into column, cards and trays into dock, and a side panel into body.
 export appWindow = frame {
   meta: {code: "crates/ui/src/shell.rs#Shell"},
   left: 0px,
@@ -20,63 +20,131 @@ export appWindow = frame {
       align-items: .stretch
     }
   },
-  fill: c.color.canvas,
+  fill: c.color.window,
   shadow: {
     drop-shadow: {
       color: rgb(0%, 0%, 0%, 35%),
-      offset: point(0px, 18px),
-      blur-radius: 40px
+      offset: point(0px, 24px),
+      blur-radius: 60px
     }
   },
   corner-radius: r.radius.window,
+  corner-smoothing: 0.6,
   overflow: .clip,
-  children: [sidebar, main],
+  children: [backdrop, tint, nav, body, edge],
 
-  sidebar = frame : side.sidebar {}
-
-  main = frame {
+  // Stands in for the desktop that macOS blurs behind the window. Hide it and the tint reads as the opaque fallback.
+  backdrop = frame {
+    left: 0px,
+    top: 0px,
     width: 100%,
-    layout: {
-      grid: {
-        columns: 1fr,
-        rows: [46px, 1fr, .auto],
-        justify-items: .stretch,
-        align-items: .stretch
-      }
-    },
-    children: [header, conversation, dock],
-
-    header = frame : head.header {
-      width: 100%
-    }
-
-    conversation = frame {
-      layout: {
-        grid: {
-          columns: 1fr,
-          rows: 1fr,
-          justify-items: .stretch,
-          align-items: .stretch
-        }
-      },
-      padding: [0px, s.space.transcript, 24px],
-      children: turns
-    }
-
-    dock = frame {
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: composer,
-
-      composer = frame : input.focusedComposer {
-        width: 100%
+    height: 100%,
+    ignore-stack: .true,
+    fill: {
+      mesh-gradient: {
+        columns: 3,
+        rows: 3,
+        points: [
+          {at: point(0%, 0%), color: rgb(43.1373%, 50.5882%, 57.6471%)},
+          {at: point(50%, 0%), color: rgb(49.8039%, 54.902%, 58.4314%)},
+          {at: point(100%, 0%), color: rgb(59.6078%, 62.7451%, 63.9216%)},
+          {at: point(0%, 45%), color: rgb(35.2941%, 41.5686%, 40%)},
+          {at: point(40%, 50%), color: rgb(41.9608%, 45.4902%, 40.7843%)},
+          {at: point(100%, 50%), color: rgb(48.6275%, 50.1961%, 47.0588%)},
+          {at: point(0%, 100%), color: rgb(23.5294%, 29.0196%, 25.098%)},
+          {at: point(50%, 100%), color: rgb(27.8431%, 31.3726%, 24.7059%)},
+          {at: point(100%, 100%), color: rgb(34.902%, 37.6471%, 30.1961%)}
+        ]
       }
     }
   }
 
-  turns = frame {
+  tint = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.window-tint
+  }
+
+  nav = frame : side.sidebar {}
+
+  body = frame {
     layout: {
-      stack: {direction: .column, justify-content: .end, align-items: .stretch}
+      grid: {
+        columns: 1fr,
+        rows: 1fr,
+        column-gap: s.space.inset,
+        justify-items: .stretch,
+        align-items: .stretch
+      }
     },
-    overflow: .clip
+    padding: [s.space.inset, s.space.inset, s.space.inset, 0px],
+    children: main,
+
+    main = frame {
+      layout: {
+        grid: {
+          columns: 1fr,
+          rows: [48px, 1fr, .auto],
+          justify-items: .stretch,
+          align-items: .stretch
+        }
+      },
+      fill: c.color.canvas,
+      border: c.color.border,
+      corner-radius: r.radius.panel,
+      corner-smoothing: 0.6,
+      overflow: .clip,
+      children: [header, conversation, dock],
+
+      header = frame : head.header {
+        width: 100%
+      }
+
+      conversation = frame {
+        layout: {
+          stack: {
+            direction: .column,
+            justify-content: .end,
+            align-items: .center
+          }
+        },
+        overflow: .clip,
+        padding: [0px, 24px, 28px],
+        children: column,
+
+        column = frame {
+          width: 100%,
+          max-width: s.space.reading,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+          }
+        }
+      }
+
+      dock = frame {
+        layout: {stack: {direction: .column, align-items: .center}},
+        padding: [0px, 24px, 16px],
+        children: composer,
+
+        composer = frame : comp.composer {
+          width: 100%,
+          max-width: s.space.reading
+        }
+      }
+    }
+  }
+
+  edge = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    border: c.color.border-strong,
+    corner-radius: r.radius.window,
+    corner-smoothing: 0.6
   }
 }

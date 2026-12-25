@@ -1,0 +1,273 @@
+import "design/tokens/color.elyx" as c
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
+
+@with-context(appearance="light")
+file {}
+
+// The agent asks before it runs something. Its own options are the buttons.
+export permissionCard = frame {
+  meta: {code: "crates/ui/src/permission.rs#permission_card"},
+  left: 0px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, command, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    padding: [2px, 4px, 0px],
+    children: [state, title],
+
+    state = asset : i.stateWaiting {
+      width: 16px,
+      height: 16px
+    }
+
+    title = text : t.bodyStrong {
+      contents: "Run this command?"
+    }
+  }
+
+  command = frame {
+    layout: {stack: {}},
+    fill: c.color.canvas,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [10px, 14px],
+    children: source,
+
+    source = text : t.code {
+      width: 100%,
+      contents: "cargo test --workspace -- --include-ignored permission"
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [reject, allow],
+
+    reject = frame : ctl.plainButton {}
+
+    allow = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [session, once],
+
+      session = frame : ctl.quietButton {
+        label {
+          contents: "Allow for session"
+        }
+      }
+
+      once = frame : ctl.button {}
+    }
+  }
+}
+
+// The agent needs a decision. Submit waits for the required answer.
+export questionCard = frame {
+  meta: {code: "crates/ui/src/question.rs#question_card"},
+  left: 0px,
+  top: 240px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, options, note, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    padding: [2px, 4px, 0px],
+    children: [state, title],
+
+    state = asset : i.stateWaiting {
+      width: 16px,
+      height: 16px
+    }
+
+    title = text : t.bodyStrong {
+      contents: "How far should I take the permission card?"
+    }
+  }
+
+  options = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [one, two, three],
+
+    one = frame : rows.optionRow {
+      width: 100%,
+
+      label {
+        contents: "Only the buttons"
+      }
+    }
+
+    two = frame : rows.chosenOptionRow {
+      width: 100%,
+
+      number {
+        label {
+          contents: "2"
+        }
+      }
+
+      label {
+        contents: "Buttons and command"
+      }
+    }
+
+    three = frame : rows.optionRow {
+      width: 100%,
+
+      number {
+        label {
+          contents: "3"
+        }
+      }
+
+      label {
+        contents: "The question card too"
+      }
+    }
+  }
+
+  note = frame {
+    height: 40px,
+    layout: {stack: {align-items: .center}},
+    fill: c.color.canvas,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [0px, 14px],
+    children: value,
+
+    value = text : t.body {
+      contents: "Add a note (optional)",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [cancel, answer],
+
+    cancel = frame : ctl.plainButton {
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    answer = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [decline, submit],
+
+      decline = frame : ctl.quietButton {
+        label {
+          contents: "Decline"
+        }
+      }
+
+      submit = frame : ctl.button {
+        label {
+          contents: "Submit"
+        }
+      }
+    }
+  }
+}
+
+// Rewinding throws work away, so the card says what goes. Return and Escape both cancel.
+export rewindCard = frame {
+  meta: {code: "crates/ui/src/rewind.rs#rewind_card"},
+  left: 0px,
+  top: 620px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 14px,
+  children: [head, detail, targets, cancelRow],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    padding: [2px, 4px, 0px],
+    children: [glyph, title],
+
+    glyph = asset : i.undo {}
+
+    title = text : t.bodyStrong {
+      contents: "Rewind to where?"
+    }
+  }
+
+  detail = frame {
+    layout: {stack: {}},
+    padding: [0px, 4px],
+    children: label,
+
+    label = text : t.body {
+      width: 100%,
+      contents: "Files go back to the checkpoint, and turns after it are removed. New files that Git does not track are deleted. The agent starts a fresh conversation.",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  targets = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [before, after],
+
+    before = frame : rows.optionRow {
+      width: 100%,
+
+      label {
+        contents: "Before this turn"
+      }
+
+      detail {
+        contents: "Undoes 3 files and this prompt"
+      }
+    }
+
+    after = frame : rows.optionRow {
+      width: 100%,
+
+      number {
+        label {
+          contents: "2"
+        }
+      }
+
+      label {
+        contents: "After this turn"
+      }
+
+      detail {
+        contents: "Keeps this turn, drops later ones"
+      }
+    }
+  }
+
+  cancelRow = frame {
+    layout: {stack: {justify-content: .end}},
+    children: cancel,
+
+    cancel = frame : ctl.button {
+      label {
+        contents: "Cancel"
+      }
+    }
+  }
+}
