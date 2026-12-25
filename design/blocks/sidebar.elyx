@@ -1,0 +1,162 @@
+import "design/tokens/space.elyx" as s
+import "design/tokens/color.elyx" as c
+import "design/components/button.elyx" as buttons
+import "design/components/icon.elyx" as icons
+import "crates/ui/assets/icons/arrow-left.svg" as arrowLeftGlyph
+import "crates/ui/assets/icons/arrow-right.svg" as arrowRightGlyph
+import "crates/ui/assets/icons/search.svg" as searchGlyph
+import "design/components/sidebar-row.elyx" as rows
+
+// Window controls, the two actions, sessions by day, and settings. The list takes the height the rest leaves and scrolls.
+export sidebar = frame {
+  meta: {code: "crates/ui/src/sidebar.rs#sidebar"},
+  left: 0px,
+  top: 0px,
+  width: s.space.sidebar,
+  height: s.space.window-height,
+  layout: {
+    grid: {
+      columns: 1fr,
+      rows: [46px, .auto, 1fr, 40px],
+      justify-items: .stretch,
+      align-items: .stretch
+    }
+  },
+  fill: c.color.sidebar,
+  children: [lights, controls, actions, sessions, footer],
+
+  lights = frame : rows.trafficLights {
+    left: 16px,
+    top: 18px,
+    ignore-stack: .true
+  }
+
+  controls = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    padding: [0px, 8px, 0px, 82px],
+    children: [toggle, back, forward],
+
+    toggle = frame : buttons.iconButton {}
+
+    back = frame : buttons.iconButton {
+      glyph {
+        fill[0].color: c.color.text-faint,
+        contents: arrowLeftGlyph
+      }
+    }
+
+    forward = frame : buttons.iconButton {
+      glyph {
+        fill[0].color: c.color.text-faint,
+        contents: arrowRightGlyph
+      }
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    padding: [0px, 4px, 6px],
+    children: [newTask, search],
+
+    newTask = frame : rows.actionRow {}
+
+    search = frame : rows.actionRow {
+      glyph {
+        contents: searchGlyph
+      }
+
+      label {
+        contents: "Search"
+      }
+    }
+  }
+
+  sessions = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 1px}},
+    overflow: .clip,
+    padding: [2px, 4px, 0px],
+    children: [today, first, second, third, yesterday, fourth, month, fifth],
+
+    today = frame : rows.groupLabel {}
+
+    first = frame : rows.openTaskRow {
+      title {
+        contents: "Rewrite the permission card"
+      }
+
+      details {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    second = frame : rows.taskRow {
+      title {
+        contents: "Add the usage gauge"
+      }
+
+      details {
+        time {
+          contents: "42m"
+        }
+      }
+    }
+
+    third = frame : rows.taskRow {
+      title {
+        contents: "Keyboard selection"
+      }
+
+      details {
+        time {
+          contents: "3h"
+        }
+      }
+    }
+
+    yesterday = frame : rows.groupLabel {
+      label {
+        contents: "Yesterday"
+      }
+    }
+
+    fourth = frame : rows.taskRow {
+      title {
+        contents: "Checkpoint rewind"
+      }
+
+      details {
+        time {
+          contents: "1d"
+        }
+      }
+    }
+
+    month = frame : rows.groupLabel {
+      label {
+        contents: "This Month"
+      }
+    }
+
+    fifth = frame : rows.taskRow {
+      title {
+        contents: "OpenCode streaming"
+      }
+
+      details {
+        time {
+          contents: "6d"
+        }
+      }
+    }
+  }
+
+  footer = frame {
+    layout: {stack: {align-items: .center}},
+    padding: [0px, 20px, 6px],
+    children: glyph,
+
+    glyph = asset : icons.settings {}
+  }
+}

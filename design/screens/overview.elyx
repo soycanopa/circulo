@@ -1,0 +1,150 @@
+import "design/screens/session.elyx" as sessionScreen
+import "design/screens/first-run.elyx" as firstRunScreen
+import "design/screens/new-session.elyx" as newSessionScreen
+import "design/screens/working.elyx" as workingScreen
+import "design/screens/queue.elyx" as queueScreen
+import "design/screens/permission.elyx" as permissionScreen
+import "design/screens/question.elyx" as questionScreen
+import "design/screens/rewind.elyx" as rewindScreen
+import "design/screens/disconnected.elyx" as disconnectedScreen
+import "design/screens/error.elyx" as errorScreen
+import "design/screens/scrolled.elyx" as scrolledScreen
+import "design/screens/formatting.elyx" as formattingScreen
+import "design/screens/model-menu.elyx" as modelMenuScreen
+import "design/screens/mode-menu.elyx" as modeMenuScreen
+import "design/screens/project-menu.elyx" as projectMenuScreen
+import "design/screens/keyboard.elyx" as keyboardScreen
+import "design/screens/collapsed.elyx" as collapsedScreen
+
+file {
+  draw-connections: .true
+}
+
+firstRun = frame : firstRunScreen.firstRun {
+  left: 0px,
+  top: 2000px,
+  connections[0].label: "Pick a project",
+  connections[0].target: newSession
+}
+
+newSession = frame : newSessionScreen.newSession {
+  left: 1500px,
+  top: 2000px,
+  connections[0].label: "Send",
+  connections[0].target: working
+}
+
+working = frame : workingScreen.working {
+  left: 3000px,
+  top: 2000px,
+  connections[0].label: "Agent asks to run a tool",
+  connections[0].label-position: 0.8,
+  connections[0].route: [{x: 0px}],
+  connections[0].target: permission,
+  connections[1].label: "Agent asks a question",
+  connections[1].label-position: 0.65,
+  connections[1].route: [{x: 0px}],
+  connections[1].target: question,
+  connections[2].label: "Turn ends",
+  connections[2].target: session,
+  connections[3].label: "Enter, with a draft",
+  connections[3].label-position: 0.65,
+  connections[3].route: [{x: 0px}],
+  connections[3].target: queue,
+  connections[4].label: "Provider fails",
+  connections[4].label-position: 0.75,
+  connections[4].route: [{x: 0px}],
+  connections[4].target: failed,
+  connections[5].label: "Daemon stops",
+  connections[5].label-position: 0.85,
+  connections[5].route: [{x: 0px}],
+  connections[5].target: disconnected
+}
+
+permission = frame : permissionScreen.permission {
+  left: 4500px,
+  top: 0px
+}
+
+question = frame : questionScreen.question {
+  left: 4500px,
+  top: 1000px
+}
+
+session = frame : sessionScreen.session {
+  left: 4500px,
+  top: 2000px,
+  connections[0].label: "Model",
+  connections[0].label-position: 0.8,
+  connections[0].route: [{x: 0px}],
+  connections[0].target: modelPicker,
+  connections[1].label: "Mode",
+  connections[1].label-position: 0.65,
+  connections[1].route: [{x: 0px}],
+  connections[1].target: modePicker,
+  connections[2].label: "Project",
+  connections[2].target: projectPicker,
+  connections[3].label: "Rewind",
+  connections[3].label-position: 0.65,
+  connections[3].route: [{x: 0px}],
+  connections[3].target: rewind,
+  connections[4].label: "Scroll up",
+  connections[4].label-position: 0.8,
+  connections[4].route: [{x: 0px}],
+  connections[4].target: scrolled
+}
+
+queue = frame : queueScreen.queue {
+  left: 4500px,
+  top: 3000px
+}
+
+failed = frame : errorScreen.failed {
+  left: 4500px,
+  top: 4000px
+}
+
+disconnected = frame : disconnectedScreen.disconnected {
+  left: 4500px,
+  top: 5000px
+}
+
+modelPicker = frame : modelMenuScreen.modelPicker {
+  left: 6000px,
+  top: 0px
+}
+
+modePicker = frame : modeMenuScreen.modePicker {
+  left: 6000px,
+  top: 1000px
+}
+
+projectPicker = frame : projectMenuScreen.projectPicker {
+  left: 6000px,
+  top: 2000px
+}
+
+rewind = frame : rewindScreen.rewind {
+  left: 6000px,
+  top: 3000px
+}
+
+scrolled = frame : scrolledScreen.scrolled {
+  left: 6000px,
+  top: 4000px
+}
+
+keyboard = frame : keyboardScreen.keyboard {
+  left: 7500px,
+  top: 1000px
+}
+
+collapsed = frame : collapsedScreen.collapsed {
+  left: 7500px,
+  top: 2000px
+}
+
+formatting = frame : formattingScreen.formatting {
+  left: 7500px,
+  top: 3000px
+}

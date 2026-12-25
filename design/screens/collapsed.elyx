@@ -1,0 +1,29 @@
+import "design/blocks/header.elyx" as head
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/window.elyx" as window
+
+export collapsed = frame : window.appWindow {
+  doc: "Cmd-B hides the sidebar. The transcript takes the whole window and the header makes room for the traffic lights.",
+  left: 0px,
+  top: 0px,
+  layout.grid.columns: 1fr,
+
+  main {
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+
+    @with-variant(head.wideHeader)
+    header {}
+  }
+
+  sidebar {
+    display: .none
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+}

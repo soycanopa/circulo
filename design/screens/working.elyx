@@ -1,0 +1,46 @@
+import "design/blocks/composer.elyx" as input
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/window.elyx" as window
+
+export working = frame : window.appWindow {
+  doc: "A turn is running. Its row in the sidebar counts the seconds, the divider and the open tool spin, and the round button stops the turn, as Escape does.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    dock {
+      @with-variant(input.runningComposer)
+      composer {
+        footer {
+          status {
+            usage {
+              display: .none
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      first {
+        details {
+          time {
+            contents: "Working 12s"
+          }
+        }
+      }
+    }
+  }
+
+  turn = frame : transcript.workingTurn {
+    width: 100%
+  }
+}

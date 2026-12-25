@@ -1,0 +1,53 @@
+import "design/blocks/composer.elyx" as input
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/cards.elyx" as cards
+import "design/blocks/window.elyx" as window
+
+export queue = frame : window.appWindow {
+  doc: "Follow-ups wait above the composer, oldest first, each with a way to drop it. Enter adds one while a turn runs; Cmd-Enter steers the turn instead.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    dock {
+      overrides: [insert(waiting, after = .nil)],
+
+      @with-variant(input.runningComposer)
+      composer {
+        footer {
+          status {
+            usage {
+              display: .none
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      first {
+        details {
+          time {
+            contents: "Working 48s"
+          }
+        }
+      }
+    }
+  }
+
+  turn = frame : transcript.workingTurn {
+    width: 100%
+  }
+
+  waiting = frame : cards.promptQueue {
+    width: 100%
+  }
+}

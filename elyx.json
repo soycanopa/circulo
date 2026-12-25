@@ -1,0 +1,13 @@
+{
+  "name": "Circulo",
+  "baseAppearance": "dark",
+  "assets": {
+    "include": [
+      "design/assets",
+      "crates/ui/assets"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

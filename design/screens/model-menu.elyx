@@ -1,0 +1,95 @@
+import "design/components/picker.elyx" as pickers
+import "design/components/menu.elyx" as menu
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/menus.elyx" as menus
+import "design/blocks/window.elyx" as window
+
+export modelPicker = frame : window.appWindow {
+  doc: "The model menu opens above its chip. Hovering a row shows Edit, which floats the effort choices beside the menu; picking one applies the model with it.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(models, after = window.appWindow.main),
+    insert(efforts, after = models)
+  ],
+
+  main {
+    dock {
+      composer {
+        box {
+          controls {
+            tools {
+              @with-variant(pickers.openModelPicker)
+              model {}
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+
+  models = frame : menus.modelMenu {
+    left: 316px,
+    bottom: 91px,
+    ignore-stack: .true,
+
+    rows {
+      @with-variant(menu.editingModelRow)
+      pro {}
+    }
+  }
+
+  efforts = frame : menus.effortEditor {
+    left: 684px,
+    top: 523px,
+    ignore-stack: .true
+  }
+}
+
+export favoriteModels = frame : window.appWindow {
+  doc: "Once a model is starred, its tab leads the menu.",
+  left: 1300px,
+  top: 0px,
+  overrides: [insert(models, after = window.appWindow.main)],
+
+  main {
+    dock {
+      composer {
+        box {
+          controls {
+            tools {
+              @with-variant(pickers.openModelPicker)
+              model {}
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+
+  models = frame : menus.favoritesMenu {
+    left: 316px,
+    bottom: 91px,
+    ignore-stack: .true
+  }
+}

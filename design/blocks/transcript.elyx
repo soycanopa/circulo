@@ -1,0 +1,358 @@
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/turn-row.elyx" as rows
+import "design/components/markdown.elyx" as md
+import "design/assets/equation.png" as equationImage
+
+@with-context(appearance="light")
+file {}
+
+// A finished turn: the prompt, the divider, collapsed activity and the answer.
+@variants(openOutputTurn, workingTurn, hoverTurn)
+export finishedTurn = frame {
+  meta: {code: "crates/ui/src/transcript.rs#rows"},
+  left: 0px,
+  top: 0px,
+  width: 680px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [prompt, divider, reasoning, read, bash, output, answer],
+
+  prompt = frame : rows.prompt {
+    width: 100%,
+
+    bubble {
+      message {
+        contents: "Show the permission card the way the reference does: the command in full, and Allow once as the primary button."
+      }
+
+      files {
+        display: .visible
+      }
+    }
+  }
+
+  divider = frame : rows.turnDivider {
+    width: 100%
+  }
+
+  reasoning = frame : rows.reasoningRow {
+    width: 100%
+  }
+
+  read = frame : rows.readRow {
+    width: 100%
+  }
+
+  bash = frame : rows.bashRow {
+    width: 100%
+  }
+
+  output = frame : rows.toolOutput {
+    width: 100%,
+    display: .none
+  }
+
+  answer = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 9px}},
+    padding: [7px, 0px],
+    children: [heading, paragraph, list, command],
+
+    heading = text : styles.h2 {
+      contents: "Permission card"
+    }
+
+    paragraph = frame {
+      layout: {stack: {}},
+      children: [before, code, after],
+
+      before = text : styles.prose {
+        contents: "It never invents an option. "
+      }
+
+      code = frame : md.inlineCode {}
+
+      after = text : styles.prose {
+        contents: " is primary. Reject stays quiet."
+      }
+    }
+
+    list = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      children: [first, second, third],
+
+      first = frame : md.listItem {
+        width: 100%
+      }
+
+      second = frame : md.listItem {
+        width: 100%,
+
+        body {
+          contents: "Never invent an option the agent did not offer."
+        }
+      }
+
+      third = frame : md.nestedListItem {
+        width: 100%
+      }
+    }
+
+    command = frame : md.codeBlock {
+      width: 100%
+    }
+  }
+}
+
+// The same turn with the shell row open on what the command printed.
+export openOutputTurn = frame : finishedTurn {
+  left: 760px,
+  top: 0px,
+
+  output {
+    display: .visible
+  }
+
+  @with-variant(rows.openBashRow)
+  bash {}
+}
+
+// Still running: the last tool spins and no answer has arrived.
+@variants(stoppedTurn)
+export workingTurn = frame : finishedTurn {
+  left: 0px,
+  top: 640px,
+
+  answer {
+    display: .none
+  }
+
+  @with-variant(rows.runningBashRow)
+  bash {}
+
+  @with-variant(rows.workingTurnDivider)
+  divider {}
+}
+
+// The daemon left, or Escape stopped the agent, before the tool finished.
+export stoppedTurn = frame : workingTurn {
+  left: 760px,
+  top: 640px,
+
+  @with-variant(rows.stoppedTurnDivider)
+  divider {}
+}
+
+// The pointer is over the divider, so Rewind shows.
+export hoverTurn = frame : finishedTurn {
+  left: 1520px,
+  top: 0px,
+
+  @with-variant(rows.hoverTurnDivider)
+  divider {}
+}
+
+// The agent is waiting on a card, so the turn is still open.
+export waitingTurn = frame {
+  meta: {code: "crates/ui/src/transcript.rs#rows"},
+  left: 1520px,
+  top: 640px,
+  width: 680px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [prompt, divider, read, answer],
+
+  prompt = frame : rows.prompt {
+    width: 100%
+  }
+
+  divider = frame : rows.workingTurnDivider {
+    width: 100%
+  }
+
+  read = frame : rows.readRow {
+    width: 100%
+  }
+
+  answer = frame {
+    layout: {stack: {}},
+    padding: [7px, 0px],
+    children: body,
+
+    body = text : styles.prose {
+      width: 100%,
+      contents: "I'll run the suite first, then put the command on the card in full."
+    }
+  }
+}
+
+// A turn the provider could not finish.
+export failedTurn = frame {
+  meta: {code: "crates/ui/src/transcript.rs#rows"},
+  left: 0px,
+  top: 1000px,
+  width: 680px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [prompt, divider, reasoning, error],
+
+  prompt = frame : rows.prompt {
+    width: 100%
+  }
+
+  divider = frame : rows.turnDivider {
+    width: 100%
+  }
+
+  reasoning = frame : rows.reasoningRow {
+    width: 100%,
+
+    detail {
+      contents: "The suite has to pass before the card changes."
+    }
+  }
+
+  error = frame : rows.errorRow {
+    width: 100%
+  }
+}
+
+// Every markdown block the renderer knows, in one answer.
+export markdownTurn = frame {
+  meta: {code: "crates/ui/src/markdown.rs#markdown"},
+  left: 760px,
+  top: 1000px,
+  width: 680px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [divider, answer],
+
+  divider = frame : rows.turnDivider {
+    width: 100%
+  }
+
+  answer = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 9px}},
+    padding: [7px, 0px],
+    children: [title, inline, list, quote, table, math, source, rule, note],
+
+    title = text : styles.h1 {
+      contents: "What the transcript renders"
+    }
+
+    inline = text : styles.prose {
+      width: 100%,
+      contents: "Bold, italic and struck text, a link and a footnote¹.",
+      subrange[0].font-style: "Bold",
+      subrange[0].range: [0, 4],
+      subrange[1].font-style: "Regular Italic",
+      subrange[1].range: [6, 12],
+      subrange[2].range: [17, 23],
+      subrange[2].strikethrough: .single,
+      subrange[3].fill[0].color: c.color.accent,
+      subrange[3].range: [32, 36],
+      subrange[3].underline: .single,
+      subrange[4].fill[0].color: c.color.accent,
+      subrange[4].range: [51, 52]
+    }
+
+    list = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      children: [first, second, third],
+
+      first = frame : md.listItem {
+        width: 100%,
+
+        body {
+          contents: "Lists keep an 18 wide marker column."
+        }
+
+        marker {
+          contents: "1."
+        }
+      }
+
+      second = frame : md.listItem {
+        width: 100%,
+
+        body {
+          contents: "☑ Task items carry their box in the text."
+        }
+
+        marker {
+          contents: "2."
+        }
+      }
+
+      third = frame : md.nestedListItem {
+        width: 100%,
+
+        body {
+          contents: "A nested level indents once more."
+        }
+      }
+    }
+
+    quote = frame : md.quote {
+      width: 100%
+    }
+
+    table = frame {
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [head, codeRow, mathRow],
+
+      head = frame : md.tableHead {
+        width: 100%
+      }
+
+      codeRow = frame : md.tableRow {
+        width: 100%
+      }
+
+      mathRow = frame : md.tableRow {
+        width: 100%,
+
+        second {
+          label {
+            contents: "An image when it stands on its own"
+          }
+        }
+
+        first {
+          label {
+            contents: "Math"
+          }
+        }
+      }
+    }
+
+    math = frame {
+      layout: {stack: {justify-content: .center}},
+      padding: [6px, 0px],
+      children: equation,
+
+      equation = asset {
+        width: 114px,
+        height: 53px,
+        contents: equationImage,
+        sizing: .fit
+      }
+    }
+
+    source = frame : md.codeBlock {
+      width: 100%,
+
+      source {
+        contents: "let part = Part::Text { delta };\nemit(part);"
+      }
+    }
+
+    rule = frame : md.rule {
+      width: 100%
+    }
+
+    note = frame : md.footnote {
+      width: 100%
+    }
+  }
+}

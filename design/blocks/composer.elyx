@@ -1,0 +1,232 @@
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/button.elyx" as buttons
+import "design/components/picker.elyx" as pickers
+import "design/components/icon.elyx" as icons
+import "crates/ui/assets/icons/git-branch.svg" as branchGlyph
+import "design/components/chip.elyx" as chips
+
+// The field, its controls and the footer. Here it is idle and something else has the keyboard, so the placeholder shows.
+@variants(focusedComposer, draftComposer, runningComposer, readOnlyComposer)
+export composer = frame {
+  meta: {code: "crates/ui/src/composer.rs#composer"},
+  left: 0px,
+  top: 0px,
+  width: 748px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: c.color.canvas,
+  padding: [0px, s.space.gutter, 10px],
+  children: [box, footer],
+
+  box = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.composer,
+    padding: 14px,
+    children: [files, field, controls],
+
+    files = frame {
+      display: .none,
+      layout: {stack: {item-gap: 4px, wrap: .true, line-gap: 4px}},
+      children: [firstFile, secondFile],
+
+      firstFile = frame : chips.attachmentChip {
+        name {
+          contents: "card-before.png"
+        }
+      }
+
+      secondFile = frame : chips.attachmentChip {
+        name {
+          contents: "test-run.log"
+        }
+      }
+    }
+
+    field = frame {
+      layout: {stack: {align-items: .end}},
+      children: [value, caret],
+
+      value = text : styles.body {
+        contents: "Do anything...",
+        fill[0].color: c.color.text-faint
+      }
+
+      caret = frame {
+        width: 4px,
+        height: 21px,
+        display: .none,
+        fill: c.color.accent
+      }
+    }
+
+    controls = frame {
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [tools, send],
+
+      tools = frame {
+        layout: {stack: {align-items: .center, item-gap: 4px}},
+        children: [attach, model, access, mode],
+
+        attach = frame {
+          width: 22px,
+          height: 22px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          corner-radius: r.radius.control,
+          children: glyph,
+
+          glyph = asset : icons.attachment {
+            width: 13px,
+            height: 13px
+          }
+        }
+
+        model = frame : pickers.modelPicker {}
+
+        access = frame : pickers.accessPicker {}
+
+        mode = frame : pickers.picker {}
+      }
+
+      send = frame : buttons.sendButton {}
+    }
+  }
+
+  footer = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [10px, 4px, 0px],
+    children: [place, status],
+
+    place = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [project, machine, branch],
+
+      project = frame : chips.projectChip {}
+
+      machine = frame : chips.metaItem {}
+
+      branch = frame : chips.metaItem {
+        glyph {
+          contents: branchGlyph
+        }
+
+        label {
+          contents: "main"
+        }
+      }
+    }
+
+    status = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [usage, spinner],
+
+      usage = text : styles.meta {
+        contents: "12.4k / 200k · $0.04"
+      }
+
+      spinner = asset : icons.loader {
+        width: 12px,
+        height: 12px,
+        display: .none
+      }
+    }
+  }
+}
+
+// The app's resting state: the field has the keyboard, so an empty one shows only its thin caret.
+export focusedComposer = frame : composer {
+  left: 848px,
+  top: 0px,
+
+  box {
+    field {
+      caret {
+        fill[0].color: c.color.text,
+        width: 1.5px,
+        height: 17px,
+        display: .visible
+      }
+
+      value {
+        display: .none
+      }
+    }
+  }
+}
+
+// Something to send: the arrow lights up and the caret is a block after the last character.
+export draftComposer = frame : composer {
+  left: 0px,
+  top: 220px,
+
+  box {
+    controls {
+      @with-variant(buttons.readySend)
+      send {}
+    }
+
+    field {
+      value {
+        fill[0].color: c.color.text,
+        contents: "Compare the card with these two before you change it."
+      }
+
+      caret {
+        display: .visible
+      }
+    }
+
+    files {
+      display: .visible
+    }
+  }
+}
+
+// A turn is running: Enter queues, the circle stops, and the footer spins.
+export runningComposer = frame : composer {
+  left: 848px,
+  top: 220px,
+
+  footer {
+    status {
+      spinner {
+        display: .visible
+      }
+    }
+  }
+
+  box {
+    controls {
+      @with-variant(buttons.stopSend)
+      send {}
+    }
+
+    field {
+      value {
+        contents: "Queue a follow-up..."
+      }
+    }
+  }
+}
+
+// The daemon is gone: the draft stays, and nothing can be sent.
+export readOnlyComposer = frame : composer {
+  left: 0px,
+  top: 440px,
+
+  box {
+    field {
+      value {
+        fill[0].color: c.color.text,
+        contents: "Try that again once it is back."
+      }
+
+      caret {
+        display: .visible
+      }
+    }
+  }
+}

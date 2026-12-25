@@ -1,0 +1,64 @@
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/icon.elyx" as icons
+import "design/components/sidebar-row.elyx" as rows
+
+// The open session's title between the two panel toggles. The right panel does not exist yet.
+@variants(wideHeader)
+export header = frame {
+  meta: {code: "crates/ui/src/transcript.rs#header"},
+  left: 0px,
+  top: 0px,
+  width: 748px,
+  height: s.space.header,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: c.color.canvas,
+  padding: [0px, s.space.gutter],
+  children: [lead, panel],
+
+  lead = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [toggle, title],
+
+    toggle = frame {
+      width: 24px,
+      height: 24px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      corner-radius: r.radius.control,
+      children: glyph,
+
+      glyph = asset : icons.panelLeft {}
+    }
+
+    title = text : styles.bodyStrong {
+      contents: "Rewrite the permission card"
+    }
+  }
+
+  panel = asset : icons.panelRight {}
+}
+
+// With the sidebar hidden the header owns the window's left edge and clears the traffic lights.
+export wideHeader = frame : header {
+  left: 0px,
+  top: 100px,
+  width: s.space.window-width,
+  padding-left: 96px,
+  overrides: [insert(lights, after = .nil)],
+
+  lead {
+    toggle {
+      glyph {
+        fill[0].color: c.color.text-muted
+      }
+    }
+  }
+
+  lights = frame : rows.trafficLights {
+    left: 16px,
+    top: 18px,
+    ignore-stack: .true
+  }
+}

@@ -1,0 +1,276 @@
+import "design/tokens/color.elyx" as colorTokens
+import "crates/ui/assets/icons/alert.svg" as alertGlyph
+import "crates/ui/assets/icons/arrow-left.svg" as arrowLeftGlyph
+import "crates/ui/assets/icons/arrow-right.svg" as arrowRightGlyph
+import "crates/ui/assets/icons/arrow-up.svg" as arrowUpGlyph
+import "crates/ui/assets/icons/attachment.svg" as attachmentGlyph
+import "crates/ui/assets/icons/brain.svg" as brainGlyph
+import "crates/ui/assets/icons/chevron-down.svg" as chevronDownGlyph
+import "crates/ui/assets/icons/chevron-right.svg" as chevronRightGlyph
+import "crates/ui/assets/icons/file-text.svg" as fileTextGlyph
+import "crates/ui/assets/icons/folder-plus.svg" as folderPlusGlyph
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/git-branch.svg" as gitBranchGlyph
+import "crates/ui/assets/icons/hammer.svg" as hammerGlyph
+import "crates/ui/assets/icons/layers.svg" as layersGlyph
+import "crates/ui/assets/icons/loader-circle.svg" as loaderGlyph
+import "crates/ui/assets/icons/lock.svg" as lockGlyph
+import "crates/ui/assets/icons/monitor.svg" as monitorGlyph
+import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
+import "crates/ui/assets/icons/panel-left.svg" as panelLeftGlyph
+import "crates/ui/assets/icons/panel-right.svg" as panelRightGlyph
+import "crates/ui/assets/icons/search.svg" as searchGlyph
+import "crates/ui/assets/icons/settings.svg" as settingsGlyph
+import "crates/ui/assets/icons/square-pen.svg" as squarePenGlyph
+import "crates/ui/assets/icons/star.svg" as starGlyph
+import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+
+export alert = asset {
+  left: 0px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: alertGlyph,
+  sizing: .fit
+}
+
+export arrowLeft = asset {
+  left: 116px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: arrowLeftGlyph,
+  sizing: .fit
+}
+
+export arrowRight = asset {
+  left: 232px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: arrowRightGlyph,
+  sizing: .fit
+}
+
+export arrowUp = asset {
+  left: 348px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: arrowUpGlyph,
+  sizing: .fit
+}
+
+export attachment = asset {
+  left: 464px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: attachmentGlyph,
+  sizing: .fit
+}
+
+export brain = asset {
+  left: 580px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: brainGlyph,
+  sizing: .fit
+}
+
+export chevronDown = asset {
+  left: 696px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: chevronDownGlyph,
+  sizing: .fit
+}
+
+export chevronRight = asset {
+  left: 812px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: chevronRightGlyph,
+  sizing: .fit
+}
+
+export fileText = asset {
+  left: 928px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: fileTextGlyph,
+  sizing: .fit
+}
+
+export folderPlus = asset {
+  left: 1044px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: folderPlusGlyph,
+  sizing: .fit
+}
+
+export folder = asset {
+  left: 1160px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: folderGlyph,
+  sizing: .fit
+}
+
+export gitBranch = asset {
+  left: 1276px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: gitBranchGlyph,
+  sizing: .fit
+}
+
+export hammer = asset {
+  left: 1392px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: hammerGlyph,
+  sizing: .fit
+}
+
+export layers = asset {
+  left: 1508px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: layersGlyph,
+  sizing: .fit
+}
+
+export loader = asset {
+  left: 1624px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: loaderGlyph,
+  sizing: .fit
+}
+
+export lock = asset {
+  left: 1740px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: lockGlyph,
+  sizing: .fit
+}
+
+export monitor = asset {
+  left: 1856px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: monitorGlyph,
+  sizing: .fit
+}
+
+export opencode = asset {
+  left: 1972px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: opencodeGlyph,
+  sizing: .fit
+}
+
+export panelLeft = asset {
+  left: 2088px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: panelLeftGlyph,
+  sizing: .fit
+}
+
+export panelRight = asset {
+  left: 2204px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: panelRightGlyph,
+  sizing: .fit
+}
+
+export search = asset {
+  left: 2320px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: searchGlyph,
+  sizing: .fit
+}
+
+export settings = asset {
+  left: 2436px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: settingsGlyph,
+  sizing: .fit
+}
+
+export squarePen = asset {
+  left: 2552px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: squarePenGlyph,
+  sizing: .fit
+}
+
+export star = asset {
+  left: 2668px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: starGlyph,
+  sizing: .fit
+}
+
+export terminal = asset {
+  left: 2784px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: colorTokens.color.text-faint,
+  contents: terminalGlyph,
+  sizing: .fit
+}

@@ -1,0 +1,43 @@
+import "design/tokens/color.elyx" as c
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/menus.elyx" as menus
+import "design/blocks/window.elyx" as window
+
+export modePicker = frame : window.appWindow {
+  doc: "The agent's own modes, in a menu without tabs. Full access beside it is still a fixed label: no agent reports an access mode yet.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(modes, after = window.appWindow.main)],
+
+  main {
+    dock {
+      composer {
+        box {
+          controls {
+            tools {
+              mode {
+                fill[0].color: c.color.hover
+              }
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+
+  modes = frame : menus.modeMenu {
+    left: 610px,
+    bottom: 91px,
+    ignore-stack: .true
+  }
+}

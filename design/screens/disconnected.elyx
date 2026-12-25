@@ -1,0 +1,41 @@
+import "design/blocks/composer.elyx" as input
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/cards.elyx" as cards
+import "design/blocks/window.elyx" as window
+
+export disconnected = frame : window.appWindow {
+  doc: "The daemon stopped. The running turn closes as Stopped, the draft stays, and nothing can be sent until Reconnect works.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    dock {
+      overrides: [insert(banner, after = .nil)],
+
+      @with-variant(input.readOnlyComposer)
+      composer {
+        footer {
+          status {
+            usage {
+              display: .none
+            }
+          }
+        }
+      }
+    }
+
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  turn = frame : transcript.stoppedTurn {
+    width: 100%
+  }
+
+  banner = frame : cards.connectionBanner {
+    width: 100%
+  }
+}

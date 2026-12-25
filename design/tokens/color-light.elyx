@@ -1,0 +1,20 @@
+import "./color.elyx" as base
+
+@context(appearance="light")
+file {}
+
+// Not captured from the live app yet. These follow docs/ui.md and theme.rs.
+export lightColor = tokens : base.color {
+  canvas: .whitesmoke,
+  sidebar: rgb(92.549%, 92.549%, 92.549%),
+  selection: rgb(0%, 0%, 0%, 3.9216%),
+  hover: rgb(0%, 0%, 0%, 2.3529%),
+  surface: .white,
+  border: rgb(0%, 0%, 0%, 7.8431%),
+  chip: rgb(91.3726%, 91.3726%, 91.3726%),
+  text: rgb(10.5882%, 10.5882%, 10.5882%),
+  text-muted: rgb(43.5294%, 43.5294%, 43.5294%),
+  text-faint: rgb(60.3922%, 60.3922%, 60.3922%),
+  accent: rgb(85.098%, 40%, 24.7059%),
+  hairline: rgb(0%, 0%, 0%, 7.8431%)
+}

@@ -1,0 +1,215 @@
+import "design/tokens/type.elyx" as t
+import "design/tokens/color.elyx" as c
+
+@with-context(appearance="light")
+file {}
+
+// Titles in the header, the user's prompt and the composer. 13 / 21.
+export body = text {
+  left: 0px,
+  top: 0px,
+  fill: c.color.text,
+  contents: "Body 13 / 21",
+  font-size: t.font.body,
+  font-family: t.family.ui,
+  line-height: 1.6154
+}
+
+export bodyStrong = text {
+  left: 0px,
+  top: 60px,
+  fill: c.color.text,
+  contents: "Body strong 13 / 21",
+  font-size: t.font.body,
+  font-family: t.family.ui,
+  font-style: "Semibold",
+  line-height: 1.6154
+}
+
+export rowTitle = text {
+  left: 0px,
+  top: 120px,
+  fill: c.color.text,
+  contents: "Row title 13 / 17",
+  font-size: t.font.body,
+  font-family: t.family.ui,
+  line-height: 1.3077
+}
+
+export rowMeta = text {
+  left: 0px,
+  top: 180px,
+  fill: c.color.text-faint,
+  contents: "Row meta 11.5 / 15",
+  font-size: t.font.meta,
+  font-family: t.family.ui,
+  line-height: 1.3044
+}
+
+export small = text {
+  left: 0px,
+  top: 240px,
+  fill: c.color.text-muted,
+  contents: "Small 12.5 / 20",
+  font-size: t.font.small,
+  font-family: t.family.ui,
+  line-height: 1.6
+}
+
+export button = text {
+  left: 0px,
+  top: 300px,
+  fill: c.color.text,
+  contents: "Button 12.5 / 20",
+  font-size: t.font.small,
+  font-family: t.family.ui,
+  font-style: "Semibold",
+  line-height: 1.6
+}
+
+// Card titles and the banner's reason. 12.5 / 17.
+export notice = text {
+  left: 0px,
+  top: 360px,
+  fill: c.color.text,
+  contents: "Notice 12.5 / 17",
+  font-size: t.font.small,
+  font-family: t.family.ui,
+  line-height: 1.36
+}
+
+export control = text {
+  left: 0px,
+  top: 420px,
+  fill: c.color.text-muted,
+  contents: "Control 12 / 19",
+  font-size: t.font.control,
+  font-family: t.family.ui,
+  line-height: 1.5833
+}
+
+export meta = text {
+  left: 0px,
+  top: 480px,
+  fill: c.color.text-faint,
+  contents: "Meta 11.5 / 19",
+  font-size: t.font.meta,
+  font-family: t.family.ui,
+  line-height: 1.6522
+}
+
+export chip = text {
+  left: 0px,
+  top: 540px,
+  fill: c.color.text-muted,
+  contents: "Chip 11 / 18",
+  font-size: t.font.chip,
+  font-family: t.family.ui,
+  line-height: 1.6364
+}
+
+export tag = text {
+  left: 0px,
+  top: 600px,
+  fill: c.color.text-muted,
+  contents: "Tag 10.5 / 17",
+  font-size: t.font.tag,
+  font-family: t.family.ui,
+  line-height: 1.6191
+}
+
+// Agent text. 13 / 20.
+export prose = text {
+  left: 240px,
+  top: 0px,
+  fill: c.color.text,
+  contents: "Prose 13 / 20",
+  font-size: t.font.body,
+  font-family: t.family.ui,
+  line-height: 1.5385
+}
+
+export h1 = text {
+  left: 240px,
+  top: 60px,
+  fill: c.color.text,
+  contents: "Heading 1, 17 / 24",
+  font-size: t.font.h1,
+  font-family: t.family.ui,
+  font-style: "Semibold",
+  line-height: 1.4118
+}
+
+export h2 = text {
+  left: 240px,
+  top: 120px,
+  fill: c.color.text,
+  contents: "Heading 2, 15.5 / 22",
+  font-size: t.font.h2,
+  font-family: t.family.ui,
+  font-style: "Semibold",
+  line-height: 1.4194
+}
+
+export h3 = text {
+  left: 240px,
+  top: 180px,
+  fill: c.color.text,
+  contents: "Heading 3, 14 / 21",
+  font-size: t.font.h3,
+  font-family: t.family.ui,
+  font-style: "Semibold",
+  line-height: 1.5
+}
+
+export cell = text {
+  left: 240px,
+  top: 240px,
+  fill: c.color.text,
+  contents: "Table cell 12.5 / 18",
+  font-size: t.font.small,
+  font-family: t.family.ui,
+  line-height: 1.44
+}
+
+export note = text {
+  left: 240px,
+  top: 300px,
+  fill: c.color.text-muted,
+  contents: "Footnote 12 / 20",
+  font-size: t.font.control,
+  font-family: t.family.ui,
+  line-height: 1.6667
+}
+
+export code = text {
+  left: 240px,
+  top: 360px,
+  fill: c.color.text,
+  contents: "Fenced code 12 / 18",
+  font-size: t.font.control,
+  font-family: t.family.mono,
+  line-height: 1.5
+}
+
+// The command or path on a permission card. 12 / 16.
+export command = text {
+  left: 240px,
+  top: 420px,
+  fill: c.color.text-muted,
+  contents: "Command 12 / 16",
+  font-size: t.font.control,
+  font-family: t.family.mono,
+  line-height: 1.3333
+}
+
+// What a tool printed. 11.5 / 17.
+export output = text {
+  left: 240px,
+  top: 480px,
+  fill: c.color.text-muted,
+  contents: "Tool output 11.5 / 17",
+  font-size: t.font.meta,
+  font-family: t.family.mono,
+  line-height: 1.4783
+}
