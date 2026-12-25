@@ -1,0 +1,204 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/blocks/agents.elyx" as ag
+import "design/blocks/tray.elyx" as trays
+import "design/assets/icons/network.svg" as networkGlyph
+import "design/screens/queue.elyx" as q
+import "design/screens/permission.elyx" as ask
+
+export agentsStart = frame : ask.permission {
+  doc: "The agent wants help. You see each job and its model, and can change the model before it starts. Settings decide the defaults and whether it asks at all.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(plan, after = .nil)],
+
+        card {
+          display: .none
+        }
+      }
+    }
+  }
+
+  plan = frame : ag.agentsAsk {
+    width: 100%,
+    max-width: 720px
+  }
+}
+
+export agentsOpen = frame : q.queue {
+  doc: "The third pill holds the agents this chat called. One that needs you comes first and turns coral here and in the sidebar. A click opens its chat.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          overrides: [insert(called, after = .nil)],
+
+          pills {
+            overrides: [insert(agents, after = trays.tray.pills.tasks)],
+
+            @with-variant(trays.queuePill)
+            queued {}
+          }
+
+          list {
+            display: .none
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            steps {
+              run {
+                glyph {
+                  contents: networkGlyph
+                }
+
+                end {
+                  contents: "41s"
+                }
+
+                detail {
+                  contents: "4 agents"
+                }
+
+                label {
+                  contents: "Call"
+                }
+              }
+            }
+
+            activity {
+              label {
+                contents: "Waiting for 3 agents"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      first {
+        time {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        state {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
+        }
+      }
+    }
+  }
+
+  called = frame : ag.agentsCard {
+    width: 100%
+  }
+
+  agents = frame : ag.openAgentsPill {}
+}
+
+export agentChat = frame : q.queue {
+  doc: "A called agent is a normal chat with a way back to its caller. The first message came from that agent. You can steer it, and its result goes back when it ends.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          display: .none
+        }
+
+        composer {
+          controls {
+            right {
+              model {
+                glyph {
+                  contents: claudeGlyph
+                }
+
+                label {
+                  contents: "Claude Opus 4.7"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            steps {
+              run {
+                display: .none
+              }
+            }
+
+            activity {
+              time {
+                contents: "41s"
+              }
+
+              label {
+                contents: "Editing permission.rs"
+              }
+            }
+
+            prompt {
+              overrides: [insert(from, after = q.turns.prompt.bubble)],
+              layout.stack.direction: .column,
+              layout.stack.align-items: .end,
+              layout.stack.item-gap: 6px,
+
+              bubble {
+                message {
+                  contents: "Show the whole command on the permission card, on as many lines as it needs. Do not touch the buttons. Report the files you changed."
+                }
+              }
+
+              layout.stack.justify-content: .start
+            }
+          }
+        }
+      }
+
+      header {
+        lead {
+          overrides: [insert(parent, after = .nil)],
+
+          place {
+            label {
+              contents: "own worktree"
+            }
+          }
+
+          title {
+            contents: "Wrap the command on the card"
+          }
+        }
+      }
+    }
+  }
+
+  parent = frame : ag.parentLink {}
+
+  from = text : t.meta {
+    contents: "From the agent in Permission card"
+  }
+}

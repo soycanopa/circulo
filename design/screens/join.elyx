@@ -1,0 +1,274 @@
+import "design/tokens/color.elyx" as c
+import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+import "design/assets/states/done.svg" as doneGlyph
+import "design/components/control.elyx" as ctl
+import "design/screens/session.elyx" as finished
+import "design/blocks/agents.elyx" as ag
+import "design/blocks/tray.elyx" as trays
+import "design/assets/icons/network.svg" as networkGlyph
+import "design/screens/permission.elyx" as ask
+import "design/blocks/join.elyx" as jo
+
+export joinAsk = frame : ask.permission {
+  doc: "The orchestrator reads each agent's work, sends back what falls short, and tries the rest together in a copy. Then it asks. Your folder is still untouched.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(union, after = .nil)],
+
+        card {
+          display: .none
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            steps {
+              thought {
+                label {
+                  fill[0].color: c.color.text,
+                  contents: "Call"
+                }
+
+                glyph {
+                  contents: networkGlyph
+                }
+
+                end {
+                  contents: "2m 20s"
+                }
+
+                detail {
+                  contents: "4 agents"
+                }
+              }
+
+              edit {
+                glyph {
+                  contents: terminalGlyph
+                }
+
+                end {
+                  contents: "19s"
+                }
+
+                detail {
+                  contents: "cargo test --workspace, both together"
+                }
+
+                label {
+                  contents: "Run"
+                }
+              }
+
+              read {
+                glyph {
+                  contents: networkGlyph
+                }
+
+                end {
+                  contents: "31s"
+                }
+
+                detail {
+                  contents: "Wrap the command: the copy button is gone"
+                }
+
+                label {
+                  contents: "Send back"
+                }
+              }
+            }
+
+            activity {
+              time {
+                contents: "3m 10s"
+              }
+            }
+          }
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  union = frame : jo.joinCard {
+    width: 100%,
+    max-width: 720px
+  }
+}
+
+export joinReview = frame : joinAsk {
+  doc: "Review changes opens the panel with each file under the agent that changed it. Uncheck an agent to leave its work out, or write what to fix and it goes back.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    overrides: [insert(panel, after = ask.window.appWindow.body.main)],
+
+    main {
+      conversation {
+        column {
+          turn {
+            prompt {
+              bubble {
+                message {
+                  max-width: 420px
+                }
+              }
+            }
+          }
+        }
+      }
+
+      dock {
+        union {
+          actions {
+            go {
+              review {
+                display: .none
+              }
+            }
+          }
+        }
+      }
+
+      header {
+        tools {
+          @with-variant(ctl.activeIconButton)
+          panel {}
+        }
+      }
+    }
+
+    layout.grid.columns: [1fr, 440px]
+  }
+
+  panel = frame : jo.joinPanel {
+    width: 100%,
+    height: 784px
+  }
+}
+
+export joinOverlap = frame : joinAsk {
+  doc: "Overlaps are the orchestrator's job. It asks only when the choice is yours to make, says which it would keep, and shows both.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(settle, after = .nil)],
+
+        union {
+          display: .none
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            steps {
+              edit {
+                glyph {
+                  contents: networkGlyph
+                }
+
+                end {
+                  contents: "2s"
+                }
+
+                detail {
+                  contents: "2 agents, 1 overlap"
+                }
+
+                label {
+                  contents: "Try together"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  settle = frame : jo.overlapCard {
+    width: 100%,
+    max-width: 720px
+  }
+}
+
+export joined = frame : finished.session {
+  doc: "Brought in. The changes are in your folder like any other turn, not committed, and Rewind takes them out. The agents' copies are gone; their chats stay in the pill.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(waiting, after = .nil)]
+      }
+
+      conversation {
+        column {
+          turn {
+            activity {
+              time {
+                contents: "3m 24s"
+              }
+
+              label {
+                contents: "Called 4 agents, brought in the work of 2"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  waiting = frame : trays.tray {
+    width: 100%,
+    max-width: 720px,
+
+    pills {
+      overrides: [insert(agents, after = trays.tray.pills.queued)],
+
+      queued {
+        display: .none
+      }
+
+      tasks {
+        display: .none
+      }
+    }
+  }
+
+  agents = frame : ag.agentsPill {
+    label {
+      fill[0].color: c.color.text-muted,
+      contents: "4 agents done"
+    }
+
+    state {
+      fill[0].color: c.color.done,
+      contents: doneGlyph
+    }
+
+    count {
+      display: .none
+    }
+  }
+}
