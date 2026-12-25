@@ -1,0 +1,18 @@
+// Sizes in points.
+export font = tokens {
+  h1: 17,
+  h2: 15.5,
+  h3: 14,
+  body: 13,
+  small: 12.5,
+  control: 12,
+  meta: 11.5,
+  chip: 11,
+  tag: 10.5
+}
+
+// GPUI paints with .SystemUIFont, which is SF Pro Text at these sizes, and Menlo.
+export family = tokens {
+  ui: "SF Pro Text",
+  mono: "Menlo"
+}

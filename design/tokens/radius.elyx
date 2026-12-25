@@ -1,0 +1,13 @@
+// Corner radii, as the GPUI views draw them. The window's comes from macOS.
+export radius = tokens {
+  window: 16,
+  composer: 14,
+  bubble: 12,
+  card: 12,
+  menu: 10,
+  row: 8,
+  block: 8,
+  button: 7,
+  control: 6,
+  tag: 4
+}
