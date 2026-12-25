@@ -1,0 +1,16 @@
+import "design/tokens/color.elyx" as c
+import "design/screens/session.elyx" as sessionScreen
+
+export solid = frame : sessionScreen.session {
+  doc: "The same window without translucency: the fallback when macOS blur is off, or if GPUI cannot show it.",
+  left: 0px,
+  top: 0px,
+
+  tint {
+    fill[0].color: c.color.window
+  }
+
+  backdrop {
+    display: .none
+  }
+}
