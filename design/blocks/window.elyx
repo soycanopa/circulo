@@ -1,0 +1,82 @@
+import "design/tokens/radius.elyx" as r
+import "design/tokens/space.elyx" as s
+import "design/tokens/color.elyx" as c
+import "design/blocks/sidebar.elyx" as side
+import "design/blocks/header.elyx" as head
+import "design/blocks/composer.elyx" as input
+
+// The window at its default 1000 × 740. A screen inserts its turn into conversation, and any card, queue or banner into dock above the composer. The transcript clips at the top, as the app's bottom-anchored list does.
+export appWindow = frame {
+  meta: {code: "crates/ui/src/shell.rs#Shell"},
+  left: 0px,
+  top: 0px,
+  width: s.space.window-width,
+  height: s.space.window-height,
+  layout: {
+    grid: {
+      columns: [.auto, 1fr],
+      rows: 1fr,
+      justify-items: .stretch,
+      align-items: .stretch
+    }
+  },
+  fill: c.color.canvas,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 35%),
+      offset: point(0px, 18px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: r.radius.window,
+  overflow: .clip,
+  children: [sidebar, main],
+
+  sidebar = frame : side.sidebar {}
+
+  main = frame {
+    width: 100%,
+    layout: {
+      grid: {
+        columns: 1fr,
+        rows: [46px, 1fr, .auto],
+        justify-items: .stretch,
+        align-items: .stretch
+      }
+    },
+    children: [header, conversation, dock],
+
+    header = frame : head.header {
+      width: 100%
+    }
+
+    conversation = frame {
+      layout: {
+        grid: {
+          columns: 1fr,
+          rows: 1fr,
+          justify-items: .stretch,
+          align-items: .stretch
+        }
+      },
+      padding: [0px, s.space.transcript, 24px],
+      children: turns
+    }
+
+    dock = frame {
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: composer,
+
+      composer = frame : input.focusedComposer {
+        width: 100%
+      }
+    }
+  }
+
+  turns = frame {
+    layout: {
+      stack: {direction: .column, justify-content: .end, align-items: .stretch}
+    },
+    overflow: .clip
+  }
+}
