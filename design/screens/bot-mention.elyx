@@ -1,0 +1,152 @@
+import "design/blocks/command.elyx" as cmd
+import "design/tokens/color.elyx" as c
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/blocks/window.elyx" as window
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/circle.svg" as circleShape
+import "design/blocks/conversation.elyx" as talk
+import "design/blocks/turn.elyx" as turn
+
+export mentionBot = frame : window.appWindow {
+  doc: "Slash and the start of a name finds a bot. Only the ones allowed to read this chat are there.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(menu, after = window.appWindow.body)],
+
+  body {
+    main {
+      dock {
+        composer {
+          field {
+            value {
+              fill[0].color: c.color.text,
+              contents: "/re"
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          overrides: [insert(finished, after = .nil)]
+        }
+      }
+    }
+  }
+
+  finished = frame : talk.finishedTurn {
+    width: 100%
+  }
+
+  menu = frame : cmd.filteredSlashMenu {
+    left: 418px,
+    bottom: 120px,
+    ignore-stack: .true
+  }
+}
+
+export botInChat = frame : window.appWindow {
+  doc: "The bot answers inside the chat, set apart by a rule. The agent does not see it. The faces in the header are the bots that can read this chat.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [
+            insert(answer, after = .nil),
+            insert(actions, after = answer),
+            insert(ask, after = actions),
+            insert(reply, after = ask),
+            insert(offer, after = reply)
+          ],
+          layout.stack.item-gap: 16px
+        }
+      }
+
+      header {
+        tools {
+          overrides: [insert(readers, after = .nil)]
+        }
+      }
+    }
+  }
+
+  answer = frame : turn.answer {
+    width: 100%
+  }
+
+  actions = frame : turn.turnActions {
+    width: 100%
+  }
+
+  ask = frame : turn.prompt {
+    width: 100%,
+
+    bubble {
+      message {
+        subrange[0].range: [0, 9],
+        subrange[0].font-style: "Semibold",
+        contents: "/Reviewer anything wrong with this?"
+      }
+    }
+  }
+
+  reply = frame : bot.botReply {
+    width: 100%
+  }
+
+  offer = frame : bot.proposalCard {
+    width: 100%,
+
+    head {
+      target {
+        display: .none
+      }
+
+      label {
+        contents: "Send this to the agent"
+      }
+    }
+
+    message {
+      body {
+        contents: "Escape should close an open menu first, and only reject when none is open. Add a test for both."
+      }
+    }
+  }
+
+  readers = frame {
+    layout: {stack: {align-items: .center, item-gap: 4px}},
+    padding: [0px, 6px, 0px, 0px],
+    children: [chiefFace, reviewerFace, watcherFace],
+
+    chiefFace = frame : bot.botAvatar {
+      width: 22px,
+      height: 22px,
+
+      glyph {
+        contents: circleShape
+      }
+    }
+
+    reviewerFace = frame : bot.botAvatar {
+      width: 22px,
+      height: 22px
+    }
+
+    watcherFace = frame : bot.botAvatar {
+      width: 22px,
+      height: 22px,
+
+      glyph {
+        contents: triangleShape
+      }
+    }
+  }
+}

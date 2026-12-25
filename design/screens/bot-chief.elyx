@@ -1,0 +1,241 @@
+import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/turn.elyx" as turn
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/circle.svg" as circleShape
+
+export chief = frame : window.appWindow {
+  doc: "Chief, the bot Circulo makes for you. It opens with what comes first across every chat, links each one, and suggests a bot when it sees the same job twice.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        composer {
+          controls {
+            right {
+              model {
+                display: .none
+              }
+
+              gauge {
+                display: .none
+              }
+            }
+
+            left {
+              mode {
+                display: .none
+              }
+            }
+          }
+
+          field {
+            value {
+              contents: "Ask Chief about any chat or bot"
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          overrides: [
+            insert(work, after = .nil),
+            insert(hello, after = work),
+            insert(points, after = hello),
+            insert(ask, after = points),
+            insert(reply, after = ask),
+            insert(hire, after = reply)
+          ],
+          layout.stack.item-gap: 14px
+        }
+      }
+
+      header {
+        tools {
+          overrides: [insert(edit, after = .nil)],
+
+          panel {
+            display: .none
+          }
+
+          shell {
+            display: .none
+          }
+
+          changes {
+            display: .none
+          }
+        }
+
+        lead {
+          overrides: [insert(face, after = .nil)],
+
+          place {
+            glyph {
+              display: .none
+            }
+
+            label {
+              contents: "Reads all chats"
+            }
+          }
+
+          title {
+            contents: "Chief"
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.waitingSessionRow)
+      fourth {
+        time {
+          contents: "Needs you"
+        }
+      }
+
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+
+    actions {
+      team {
+        chief {
+          fill[0].color: c.color.selection,
+          border[0].color: c.color.border,
+
+          label {
+            fill[0].color: c.color.text
+          }
+        }
+
+        watcher {
+          display: .none
+        }
+      }
+    }
+  }
+
+  face = frame : bot.botAvatar {
+    width: 24px,
+    height: 24px,
+
+    glyph {
+      contents: circleShape
+    }
+  }
+
+  edit = frame : ctl.quietButton {
+    height: 28px,
+
+    label {
+      contents: "Edit bot"
+    }
+  }
+
+  work = frame : turn.activity {
+    width: 100%,
+
+    time {
+      contents: "8:30"
+    }
+
+    label {
+      contents: "Read 5 chats and 2 bots"
+    }
+  }
+
+  hello = text : t.prose {
+    width: 100%,
+    contents: "Good morning. One chat is stopped until you answer, and one is still running."
+  }
+
+  points = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [one, two, three],
+
+    one = frame {
+      layout: {
+        grid: {columns: [152px, 1fr], column-gap: 12px, align-items: .center}
+      },
+      children: [chat, says],
+
+      chat = frame : bot.chatRef {
+        state {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
+        }
+
+        label {
+          contents: "Checkpoint rewind"
+        }
+      }
+
+      says = text : t.body {
+        width: 100%,
+        contents: "Asks to delete two untracked files before it can go on"
+      }
+    }
+
+    two = frame {
+      layout: {
+        grid: {columns: [152px, 1fr], column-gap: 12px, align-items: .center}
+      },
+      children: [chat, says],
+
+      chat = frame : bot.workingChatRef {}
+
+      says = text : t.body {
+        width: 100%,
+        contents: "Running its tests. Reviewer has a fix for you to approve"
+      }
+    }
+
+    three = frame {
+      layout: {
+        grid: {columns: [152px, 1fr], column-gap: 12px, align-items: .center}
+      },
+      children: [chat, says],
+
+      chat = frame : bot.chatRef {}
+
+      says = text : t.body {
+        width: 100%,
+        contents: "Finished. 3 files changed, all tests pass"
+      }
+    }
+  }
+
+  ask = frame : turn.prompt {
+    width: 100%,
+
+    bubble {
+      message {
+        contents: "Do any of these step on each other?"
+      }
+    }
+  }
+
+  reply = text : t.prose {
+    width: 100%,
+    contents: "Not today. Twice last week, though, two chats edited shell.rs at once and you merged them by hand. A bot could watch for that."
+  }
+
+  hire = frame : bot.hireCard {
+    width: 100%
+  }
+}
