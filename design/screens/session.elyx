@@ -1,0 +1,20 @@
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/window.elyx" as window
+
+export session = frame : window.appWindow {
+  doc: "A finished turn. The composer has the keyboard, so an empty field shows only its caret. The footer reads the context used and the cost after each turn.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+  }
+
+  turn = frame : transcript.finishedTurn {
+    width: 100%
+  }
+}

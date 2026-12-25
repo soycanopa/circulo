@@ -1,0 +1,87 @@
+import "design/blocks/window.elyx" as window
+
+export firstRun = frame : window.appWindow {
+  doc: "First launch: one blank session with no project, so no branch. The centred project picker from the spec is not built yet.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    dock {
+      composer {
+        footer {
+          status {
+            usage {
+              display: .none
+            }
+          }
+
+          place {
+            branch {
+              display: .none
+            }
+
+            project {
+              label {
+                contents: "No project"
+              }
+            }
+          }
+        }
+      }
+    }
+
+    header {
+      lead {
+        title {
+          contents: "New session"
+        }
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      fifth {
+        display: .none
+      }
+
+      month {
+        display: .none
+      }
+
+      fourth {
+        display: .none
+      }
+
+      yesterday {
+        display: .none
+      }
+
+      third {
+        display: .none
+      }
+
+      second {
+        display: .none
+      }
+
+      first {
+        details {
+          time {
+            contents: "now"
+          }
+
+          project {
+            name {
+              contents: "No project"
+            }
+          }
+        }
+
+        title {
+          contents: "New session"
+        }
+      }
+    }
+  }
+}

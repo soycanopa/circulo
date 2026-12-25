@@ -1,0 +1,39 @@
+import "design/components/sidebar-row.elyx" as rows
+import "design/blocks/transcript.elyx" as transcript
+import "design/blocks/window.elyx" as window
+
+export formatting = frame : window.appWindow {
+  doc: "Every markdown block an agent can send. Links open in the browser, notes gather at the end, and a display equation is drawn as an image.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    conversation {
+      turns {
+        overrides: [insert(turn, after = .nil)]
+      }
+    }
+
+    header {
+      lead {
+        title {
+          contents: "OpenCode streaming"
+        }
+      }
+    }
+  }
+
+  sidebar {
+    sessions {
+      @with-variant(rows.openTaskRow)
+      fifth {}
+
+      @with-variant(rows.taskRow)
+      first {}
+    }
+  }
+
+  turn = frame : transcript.markdownTurn {
+    width: 100%
+  }
+}
