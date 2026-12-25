@@ -1,13 +1,13 @@
-// Corner radii, as the GPUI views draw them. The window's comes from macOS.
+// Nested corners step down by the padding between them: the composer's 20 holds controls at 14.
 export radius = tokens {
   window: 16,
-  composer: 14,
-  bubble: 12,
-  card: 12,
-  menu: 10,
+  panel: 12,
+  composer: 20,
+  card: 18,
+  menu: 16,
+  block: 12,
+  control: 10,
   row: 8,
-  block: 8,
-  button: 7,
-  control: 6,
-  tag: 4
+  tag: 6,
+  pill: 999
 }

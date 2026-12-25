@@ -1,18 +1,25 @@
 import "./color-light.elyx" as light
 
-// Dark is the measured palette and the context-free value. Light is registered on appearance.
 @variants(light.lightColor)
 export color = tokens {
-  canvas: rgb(10.1961%, 10.1961%, 10.1961%),
-  sidebar: rgb(14.5098%, 14.5098%, 14.5098%),
-  selection: rgb(100%, 100%, 100%, 3.9216%),
-  hover: rgb(100%, 100%, 100%, 3.1373%),
-  surface: rgb(12.1569%, 12.1569%, 12.1569%),
-  border: rgb(100%, 100%, 100%, 7.8431%),
-  chip: rgb(16.4706%, 16.4706%, 16.4706%),
-  text: rgb(88.6274%, 88.6274%, 88.6274%),
-  text-muted: rgb(63.9216%, 63.9216%, 63.9216%),
-  text-faint: rgb(45.4902%, 45.4902%, 45.4902%),
-  accent: rgb(88.6274%, 47.451%, 35.6863%),
-  hairline: rgb(100%, 100%, 100%, 10.1961%)
+  window: rgb(9%, 9%, 9.8%),
+  window-tint: rgb(8%, 8%, 9%, 78%),
+  canvas: rgb(8.6275%, 8.6275%, 9.0196%),
+  surface: rgb(11.7647%, 11.7647%, 12.549%),
+  raised: rgb(14.902%, 14.902%, 16.0784%),
+  chip: rgb(16.4706%, 16.4706%, 17.6471%),
+  selection: rgb(100%, 100%, 100%, 8%),
+  hover: rgb(100%, 100%, 100%, 5%),
+  border: rgb(100%, 100%, 100%, 8%),
+  border-strong: rgb(100%, 100%, 100%, 15%),
+  hairline: rgb(100%, 100%, 100%, 7%),
+  text: rgb(92.9412%, 92.9412%, 93.7255%),
+  text-muted: rgb(65.8824%, 65.8824%, 68.2353%),
+  text-faint: rgb(50.1961%, 50.1961%, 52.9412%),
+  scrim: rgb(0%, 0%, 0%, 45%),
+  working: rgb(94.902%, 69.4118%, 20.3922%),
+  waiting: rgb(94.1176%, 50.1961%, 36.8627%),
+  queued: rgb(65.098%, 56.4706%, 96.0784%),
+  done: rgb(27.0588%, 76.8627%, 54.1176%),
+  failed: rgb(95.6863%, 37.6471%, 42.3529%)
 }
