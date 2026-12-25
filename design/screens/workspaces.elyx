@@ -1,0 +1,289 @@
+import "design/tokens/color.elyx" as c
+import "design/components/row.elyx" as rows
+import "design/assets/states/idle.svg" as idleGlyph
+import "design/screens/session.elyx" as talk
+import "design/screens/home.elyx" as start
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
+import "design/assets/workspaces/home.svg" as homeGlyph
+
+export workWorkspace = frame : talk.session {
+  doc: "Workspaces sit in the middle of the sidebar's foot. Click one, press Control and its number, or swipe the sidebar sideways. Hovering one says its name.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(tip, after = start.window.appWindow.edge)],
+
+  tip = frame : ws.spaceTip {
+    left: 100px,
+    top: 724px,
+    ignore-stack: .true
+  }
+}
+
+export personalWorkspace = frame : start.newTask {
+  doc: "Switching changes the projects, their chats and what New task offers. Bots stay. A coral mark says a chat in the other workspace needs you.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(tip, after = start.window.appWindow.edge)],
+
+  body {
+    main {
+      conversation {
+        column {
+          page {
+            recent {
+              two {
+                state {
+                  label {
+                    fill[0].color: c.color.text-faint,
+                    contents: "1d ago"
+                  }
+
+                  glyph {
+                    fill[0].color: c.color.text-faint,
+                    contents: idleGlyph
+                  }
+                }
+
+                about {
+                  place {
+                    contents: "blog, 4 files changed"
+                  }
+
+                  name {
+                    contents: "Newsletter page"
+                  }
+                }
+              }
+
+              one {
+                state {
+                  label {
+                    fill[0].color: c.color.text-faint,
+                    contents: "2h ago"
+                  }
+
+                  glyph {
+                    fill[0].color: c.color.text-faint,
+                    contents: idleGlyph
+                  }
+                }
+
+                about {
+                  place {
+                    contents: "blog, 2 files changed"
+                  }
+
+                  name {
+                    contents: "Dark theme"
+                  }
+                }
+              }
+
+              three {
+                about {
+                  place {
+                    contents: "blog, 1 file changed"
+                  }
+
+                  name {
+                    contents: "Fix the RSS feed"
+                  }
+                }
+
+                state {
+                  label {
+                    contents: "4d ago"
+                  }
+                }
+              }
+            }
+
+            composer {
+              controls {
+                left {
+                  project {
+                    label {
+                      contents: "blog"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    strip {
+      spaces {
+        @with-variant(ws.currentSpace)
+        second {
+          glyph {
+            contents: homeGlyph,
+            fill[0].opacity: .nil,
+            fill[0].mix-blend-mode: .nil
+          }
+        }
+
+        @with-variant(ws.waitingSpace)
+        first {
+          glyph {
+            contents: briefcaseGlyph
+          }
+        }
+      }
+    }
+
+    sessions {
+      fifth {
+        time {
+          contents: "2w"
+        }
+
+        label {
+          contents: "Clean up zshrc"
+        }
+      }
+
+      otherProject {
+        label {
+          contents: "dotfiles"
+        }
+      }
+
+      @with-variant(rows.sessionRow)
+      fourth {
+        display: .none
+      }
+
+      third {
+        time {
+          contents: "4d"
+        }
+
+        label {
+          contents: "Fix the RSS feed"
+        }
+      }
+
+      @with-variant(rows.sessionRow)
+      second {
+        time {
+          contents: "1d"
+        }
+
+        label {
+          contents: "Newsletter page"
+        }
+      }
+
+      first {
+        time {
+          contents: "2h"
+        }
+
+        label {
+          contents: "Dark theme"
+        }
+      }
+
+      project {
+        label {
+          contents: "blog"
+        }
+      }
+
+      heading {
+        end {
+          hint {
+            contents: "Personal"
+          }
+        }
+      }
+    }
+  }
+
+  tip = frame : ws.spaceTip {
+    left: 52px,
+    top: 724px,
+    ignore-stack: .true,
+
+    key {
+      contents: "⌃1"
+    }
+
+    label {
+      contents: "Work"
+    }
+
+    need {
+      display: .visible
+    }
+  }
+}
+
+export newWorkspace = frame : start.newTask {
+  doc: "The plus opens this over the foot. The name is all it needs. Without an icon it is a dot. Projects you check move in with their chats, and you land in it.",
+  left: 0px,
+  top: 1000px,
+  overrides: [insert(form, after = start.window.appWindow.edge)],
+
+  form = frame : ws.newSpace {
+    left: 8px,
+    bottom: 52px,
+    ignore-stack: .true
+  }
+}
+
+export moveProject = frame : talk.session {
+  doc: "A right click on a project moves it. So does dragging it onto a workspace. Its chats go along and keep running; the folder on disk is not touched.",
+  left: 1620px,
+  top: 1000px,
+  overrides: [insert(menu, after = start.window.appWindow.edge)],
+
+  menu = frame : ws.projectActions {
+    left: 96px,
+    top: 456px,
+    ignore-stack: .true
+  }
+}
+
+export editWorkspace = frame : talk.session {
+  doc: "A right click on a workspace. Drag to reorder. Deleting one asks where its projects go, so no chat is lost. The last one can't be deleted.",
+  left: 0px,
+  top: 2000px,
+  overrides: [insert(menu, after = start.window.appWindow.edge)],
+
+  menu = frame : ws.spaceActions {
+    left: 100px,
+    bottom: 52px,
+    ignore-stack: .true
+  }
+}
+
+export oneWorkspace = frame : start.newTask {
+  doc: "With one workspace there is nothing to switch: no pill and no name, only the plus.",
+  left: 1620px,
+  top: 2000px,
+
+  nav {
+    strip {
+      spaces {
+        opacity: 0
+      }
+    }
+
+    sessions {
+      heading {
+        end {
+          hint {
+            contents: ""
+          }
+        }
+      }
+    }
+  }
+}
