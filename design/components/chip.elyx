@@ -1,0 +1,106 @@
+import "design/tokens/radius.elyx" as r
+import "design/components/text.elyx" as styles
+import "design/tokens/color.elyx" as c
+import "design/components/icon.elyx" as icons
+
+@with-context(appearance="light")
+file {}
+
+// A picked file above the composer's field, with a way to drop it. Names clip at 180.
+export attachmentChip = frame {
+  meta: {code: "crates/ui/src/composer.rs#attachments_row"},
+  left: 0px,
+  top: 0px,
+  height: 22px,
+  layout: {stack: {align-items: .center, item-gap: 4px}},
+  fill: c.color.chip,
+  corner-radius: r.radius.control,
+  padding: [0px, 6px],
+  children: [glyph, name, remove],
+
+  glyph = asset : icons.fileText {
+    width: 11px,
+    height: 11px
+  }
+
+  name = text : styles.meta {
+    contents: "permissions.md",
+    fill[0].color: c.color.text-muted
+  }
+
+  remove = text : styles.meta {
+    contents: "×"
+  }
+}
+
+// The same file inside the sent prompt.
+export sentChip = frame {
+  meta: {code: "crates/ui/src/transcript.rs#message_attachments"},
+  left: 200px,
+  top: 0px,
+  height: 20px,
+  layout: {stack: {align-items: .center, item-gap: 4px}},
+  fill: c.color.selection,
+  corner-radius: r.radius.control,
+  padding: [0px, 6px],
+  children: [glyph, name],
+
+  glyph = asset : icons.fileText {
+    width: 11px,
+    height: 11px
+  }
+
+  name = text : styles.chip {
+    contents: "permissions.md"
+  }
+}
+
+// Where the task lives, under the composer. The project's opens the project menu.
+export metaItem = frame {
+  meta: {code: "crates/ui/src/composer.rs#meta"},
+  left: 0px,
+  top: 88px,
+  layout: {stack: {align-items: .center, item-gap: 5px}},
+  children: [glyph, label],
+
+  glyph = asset : icons.monitor {
+    width: 12px,
+    height: 12px
+  }
+
+  label = text : styles.meta {
+    contents: "Local"
+  }
+}
+
+@variants(openProjectChip)
+export projectChip = frame {
+  meta: {code: "crates/ui/src/composer.rs#project_chip"},
+  left: 200px,
+  top: 88px,
+  height: 22px,
+  layout: {stack: {align-items: .center, item-gap: 5px}},
+  corner-radius: r.radius.control,
+  padding: [0px, 4px, 0px, 9px],
+  children: [glyph, label, chevron],
+
+  glyph = asset : icons.folder {
+    width: 12px,
+    height: 12px
+  }
+
+  label = text : styles.meta {
+    contents: "circulo"
+  }
+
+  chevron = asset : icons.chevronDown {
+    width: 10px,
+    height: 10px
+  }
+}
+
+export openProjectChip = frame : projectChip {
+  left: 400px,
+  top: 88px,
+  fill[0].color: c.color.hover
+}
