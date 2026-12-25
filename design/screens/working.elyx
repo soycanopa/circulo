@@ -1,46 +1,62 @@
-import "design/blocks/composer.elyx" as input
-import "design/blocks/transcript.elyx" as transcript
+import "design/tokens/color.elyx" as c
+import "design/assets/states/working.svg" as workingGlyph
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
 
 export working = frame : window.appWindow {
-  doc: "A turn is running. Its row in the sidebar counts the seconds, the divider and the open tool spin, and the round button stops the turn, as Escape does.",
+  doc: "A turn is running. Steps arrive one under another, joined by a line. The sidebar shows the same amber ring, so you can leave and still know.",
   left: 0px,
   top: 0px,
 
-  main {
-    dock {
-      @with-variant(input.runningComposer)
-      composer {
-        footer {
-          status {
-            usage {
-              display: .none
+  body {
+    main {
+      dock {
+        @with-variant(comp.runningComposer)
+        composer {}
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            count {
+              removed {
+                contents: "−8"
+              }
+
+              added {
+                contents: "+42"
+              }
             }
           }
         }
       }
     }
-
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
-      }
-    }
   }
 
-  sidebar {
+  nav {
     sessions {
       first {
-        details {
-          time {
-            contents: "Working 12s"
-          }
+        time {
+          fill[0].color: c.color.working,
+          contents: "48s"
+        }
+
+        state {
+          fill[0].color: c.color.working,
+          contents: workingGlyph
         }
       }
     }
   }
 
-  turn = frame : transcript.workingTurn {
+  turn = frame : talk.workingTurn {
     width: 100%
   }
 }

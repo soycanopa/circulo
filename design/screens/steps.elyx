@@ -1,0 +1,87 @@
+import "design/tokens/color.elyx" as c
+import "crates/ui/assets/icons/chevron-down.svg" as downGlyph
+import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/turn.elyx" as turn
+
+export steps = frame : window.appWindow {
+  doc: "A finished turn, opened. The command shows what it printed. The reader has scrolled up, so a round button leads back to the end.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        overrides: [
+          insert(jump, after = window.appWindow.body.main.conversation.column)
+        ],
+        layout.stack.justify-content: .start,
+        padding-top: 24px,
+
+        column {
+          overrides: [
+            insert(prompt, after = .nil),
+            insert(activity, after = prompt),
+            insert(work, after = activity),
+            insert(printed, after = work),
+            insert(answer, after = printed),
+            insert(changed, after = answer)
+          ],
+          layout.stack.item-gap: 16px
+        }
+      }
+    }
+  }
+
+  prompt = frame : turn.prompt {
+    width: 100%
+  }
+
+  activity = frame : turn.openActivity {
+    width: 100%
+  }
+
+  work = frame : turn.steps {
+    width: 100%,
+
+    run {
+      end {
+        fill[0].color: c.color.text-faint,
+        contents: "31s"
+      }
+
+      glyph {
+        fill[0].color: c.color.text-muted,
+        contents: terminalGlyph
+      }
+    }
+  }
+
+  printed = frame : turn.output {
+    width: 100%
+  }
+
+  answer = frame : turn.answer {
+    width: 100%
+  }
+
+  changed = frame : turn.changesCard {
+    width: 100%
+  }
+
+  jump = frame : ctl.iconButton {
+    left: 488px,
+    bottom: 12px,
+    width: 32px,
+    height: 32px,
+    ignore-stack: .true,
+    corner-radius: 16px,
+    border[0].color: c.color.border-strong,
+    fill[0].color: c.color.raised,
+
+    glyph {
+      contents: downGlyph
+    }
+  }
+}

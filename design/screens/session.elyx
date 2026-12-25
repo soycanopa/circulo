@@ -1,20 +1,22 @@
-import "design/blocks/transcript.elyx" as transcript
 import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
 
 export session = frame : window.appWindow {
-  doc: "A finished turn. The composer has the keyboard, so an empty field shows only its caret. The footer reads the context used and the cost after each turn.",
+  doc: "A finished turn. The work folds into one line, the answer leads, and the files it changed sit under it, ready to review.",
   left: 0px,
   top: 0px,
 
-  main {
-    conversation {
-      turns {
-        overrides: [insert(turn, after = .nil)]
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
       }
     }
   }
 
-  turn = frame : transcript.finishedTurn {
+  turn = frame : talk.finishedTurn {
     width: 100%
   }
 }
