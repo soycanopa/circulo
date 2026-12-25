@@ -1,0 +1,98 @@
+import "design/components/control.elyx" as ctl
+import "design/blocks/window.elyx" as window
+import "design/blocks/side-panel.elyx" as side
+import "design/blocks/conversation.elyx" as talk
+import "design/blocks/terminal.elyx" as shell
+
+export terminal = frame : window.appWindow {
+  doc: "The terminal opens under the conversation, with one tab per shell. The ring marks a tab still running something. New: the app has no terminal yet.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    overrides: [insert(console, after = window.appWindow.body.main)],
+    layout.grid.rows: [1fr, 260px],
+    layout.grid.row-gap: 8px,
+
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          @with-variant(ctl.activeIconButton)
+          shell {}
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%
+  }
+
+  console = frame : shell.terminalPanel {
+    width: 100%
+  }
+}
+
+export terminalWithChanges = frame : window.appWindow {
+  doc: "With the side panel open too, the terminal keeps to the conversation's width and the side panel keeps its full height.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(review, after = window.appWindow.body)],
+
+  body {
+    overrides: [insert(console, after = window.appWindow.body.main)],
+    layout.grid.rows: [1fr, 260px],
+    layout.grid.row-gap: 8px,
+    padding-right: 456px,
+
+    main {
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+
+      header {
+        tools {
+          @with-variant(ctl.activeIconButton)
+          panel {}
+
+          @with-variant(ctl.activeIconButton)
+          shell {}
+
+          changes {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%,
+
+    prompt {
+      bubble {
+        message {
+          max-width: 420px
+        }
+      }
+    }
+  }
+
+  console = frame : shell.terminalPanel {
+    width: 100%
+  }
+
+  review = frame : side.changesPanel {
+    left: 832px,
+    top: 8px,
+    ignore-stack: .true
+  }
+}

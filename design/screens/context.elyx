@@ -1,0 +1,79 @@
+import "design/blocks/window.elyx" as window
+import "design/blocks/conversation.elyx" as talk
+import "design/components/context.elyx" as ctx
+
+export contextHover = frame : window.appWindow {
+  doc: "The context ring in the composer, hovered. The popover opens above it with the provider's own numbers.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(details, after = window.appWindow.body)],
+
+  body {
+    main {
+      dock {
+        composer {
+          controls {
+            right {
+              @with-variant(ctx.hoverContextRing)
+              gauge {}
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%
+  }
+
+  details = frame : ctx.contextPopover {
+    left: 740px,
+    bottom: 73px,
+    ignore-stack: .true
+  }
+}
+
+export contextFull = frame : window.appWindow {
+  doc: "Past 80% the ring turns coral on its own, before any hover, and the popover says what to do about it.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(details, after = window.appWindow.body)],
+
+  body {
+    main {
+      dock {
+        composer {
+          controls {
+            right {
+              @with-variant(ctx.fullContextRing)
+              gauge {}
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          overrides: [insert(turn, after = .nil)]
+        }
+      }
+    }
+  }
+
+  turn = frame : talk.finishedTurn {
+    width: 100%
+  }
+
+  details = frame : ctx.fullContextPopover {
+    left: 740px,
+    bottom: 73px,
+    ignore-stack: .true
+  }
+}
