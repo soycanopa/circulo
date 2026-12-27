@@ -15,7 +15,7 @@ export color = tokens {
   hairline: rgb(100%, 100%, 100%, 7%),
   text: rgb(92.9412%, 92.9412%, 93.7255%),
   text-muted: rgb(65.8824%, 65.8824%, 68.2353%),
-  text-faint: rgb(50.1961%, 50.1961%, 52.9412%),
+  text-faint: rgb(57%, 57%, 60%),
   scrim: rgb(0%, 0%, 0%, 45%),
   working: rgb(94.902%, 69.4118%, 20.3922%),
   waiting: rgb(94.1176%, 50.1961%, 36.8627%),

@@ -610,7 +610,7 @@ export botForm = frame {
 
     choice = frame {
       layout: {grid: {columns: [1fr, 1fr, 1fr, 1fr], justify-items: .stretch}},
-      fill: c.color.surface,
+      fill: c.color.chip,
       corner-radius: r.radius.control,
       padding: 3px,
       children: [every, space, projects, some],

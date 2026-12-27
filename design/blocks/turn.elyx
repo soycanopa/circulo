@@ -1,23 +1,22 @@
 import "design/tokens/color.elyx" as c
-import "design/tokens/radius.elyx" as r
-import "design/tokens/space.elyx" as s
 import "design/components/text.elyx" as t
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "design/tokens/radius.elyx" as r
 import "design/components/icon.elyx" as i
 import "crates/ui/assets/icons/brain.svg" as brainGlyph
 import "crates/ui/assets/icons/square-pen.svg" as editGlyph
 import "design/assets/icons/copy.svg" as copyGlyph
 import "design/assets/states/working.svg" as workingGlyph
-import "design/assets/states/waiting.svg" as waitingGlyph
 import "design/assets/states/failed.svg" as failedGlyph
 import "design/assets/states/stopped.svg" as stoppedGlyph
+import "design/tokens/space.elyx" as s
 import "design/components/control.elyx" as ctl
 import "design/components/row.elyx" as rows
-import "design/assets/equation.png" as equationImage
+import "design/assets/equation.svg" as equationShape
 
 @with-context(appearance="light")
 file {}
 
-// What you asked.
 export prompt = frame {
   meta: {code: "crates/ui/src/transcript.rs#row_view"},
   left: 0px,
@@ -58,7 +57,6 @@ export prompt = frame {
   }
 }
 
-// A turn's work on one line. It opens into the steps.
 @variants(
   workingActivity,
   waitingActivity,
@@ -188,7 +186,6 @@ export openActivity = frame : activity {
   }
 }
 
-// The steps, in order, joined by a line.
 export steps = frame {
   left: 0px,
   top: 540px,
@@ -246,7 +243,6 @@ export steps = frame {
   }
 }
 
-// What a command printed, under its step.
 export output = frame {
   meta: {code: "crates/ui/src/transcript.rs#output_block"},
   left: 0px,
@@ -343,7 +339,6 @@ export codeBlock = frame {
   }
 }
 
-// The agent's answer.
 export answer = frame {
   meta: {code: "crates/ui/src/markdown.rs#markdown"},
   left: 800px,
@@ -380,7 +375,6 @@ export answer = frame {
   }
 }
 
-// What the turn changed on disk. Review opens the side panel.
 export changesCard = frame {
   left: 800px,
   top: 470px,
@@ -476,7 +470,6 @@ export changesCard = frame {
   }
 }
 
-// Quiet ends of a turn. Rewind shows only in a Git repository.
 export turnActions = frame {
   left: 800px,
   top: 680px,
@@ -516,7 +509,6 @@ export turnActions = frame {
   }
 }
 
-// Every other block an answer can hold.
 export richAnswer = frame {
   meta: {code: "crates/ui/src/markdown.rs#markdown"},
   left: 1600px,
@@ -634,7 +626,8 @@ export richAnswer = frame {
     equation = asset {
       width: 114px,
       height: 53px,
-      contents: equationImage,
+      fill: c.color.text,
+      contents: equationShape,
       sizing: .fit
     }
   }
