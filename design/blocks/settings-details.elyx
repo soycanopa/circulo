@@ -1077,14 +1077,14 @@ export keysPage = frame {
   changes = frame : keyRow {
     width: 100%,
 
-    label {
-      contents: "Changes"
-    }
-
     key {
       label {
-        contents: "⌘⇧D"
+        contents: "⇧⌘D"
       }
+    }
+
+    label {
+      contents: "Changes"
     }
   }
 
@@ -1147,28 +1147,28 @@ export keysPage = frame {
   attach = frame : keyRow {
     width: 100%,
 
-    label {
-      contents: "Attach files"
-    }
-
     key {
       label {
-        contents: "⌘⇧A"
+        contents: "⇧⌘A"
       }
+    }
+
+    label {
+      contents: "Attach files"
     }
   }
 
   model = frame : keyRow {
     width: 100%,
 
-    label {
-      contents: "Choose a model"
-    }
-
     key {
       label {
-        contents: "⌘⇧M"
+        contents: "⇧⌘M"
       }
+    }
+
+    label {
+      contents: "Choose a model"
     }
   }
 
