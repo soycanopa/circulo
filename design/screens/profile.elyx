@@ -1,0 +1,94 @@
+import "design/tokens/color.elyx" as c
+import "design/components/row.elyx" as rows
+import "design/screens/home.elyx" as start
+import "design/blocks/profile.elyx" as who
+
+export profile = frame : start.newTask {
+  doc: "Your work with agents, like a GitHub profile but only yours. It opens from your name at the foot of the sidebar. A click on a day or a project shows its chats.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(tip, after = start.window.appWindow.edge),
+    insert(ring, after = tip)
+  ],
+
+  body {
+    main {
+      conversation {
+        layout.stack.justify-content: .start,
+        padding-top: 40px,
+
+        column {
+          overrides: [insert(mine, after = start.newTask.page)],
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    person {
+      me {
+        fill[0].color: c.color.selection
+      }
+    }
+
+    actions {
+      @with-variant(rows.navRow)
+      newTask {}
+    }
+  }
+
+  mine = frame : who.profilePage {
+    width: 100%
+  }
+
+  tip = frame : who.dayTip {
+    left: 985px,
+    top: 350px,
+    ignore-stack: .true
+  }
+
+  ring = frame {
+    left: 1088.5px,
+    top: 328.5px,
+    width: 14.5px,
+    height: 14.5px,
+    ignore-stack: .true,
+    border: {color: c.color.text, width: 1.5px},
+    corner-radius: 4px
+  }
+}
+
+export profileEdit = frame : profile {
+  doc: "The name starts as the one of your Mac account. Photo, name and username stay on this Mac, and agents get the name only if you say so.",
+  left: 1620px,
+  top: 0px,
+  overrides: [insert(veil, after = profile.ring), insert(form, after = veil)],
+
+  ring {
+    display: .none
+  }
+
+  tip {
+    display: .none
+  }
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  form = frame : who.editProfile {
+    left: 430px,
+    top: 160px,
+    ignore-stack: .true
+  }
+}
