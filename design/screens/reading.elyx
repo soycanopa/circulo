@@ -1,0 +1,169 @@
+import "design/components/text.elyx" as t
+import "design/blocks/reading.elyx" as rd
+import "design/screens/session.elyx" as talk
+import "design/screens/steps.elyx" as st
+
+export findInChat = frame : talk.session {
+  doc: "⌘F looks inside this chat, folded steps included, and opens the one it lands in. Return goes on, Shift Return goes back. ⌘K looks in all chats.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(bar, after = st.window.appWindow.edge)],
+
+  body {
+    main {
+      conversation {
+        column {
+          turn {
+            answer {
+              overrides: [
+                insert(marked2, after = .nil),
+                insert(marked3, after = st.turn.answer.last)
+              ],
+
+              last {
+                display: .none
+              }
+
+              first {
+                display: .none
+              }
+            }
+
+            prompt {
+              bubble {
+                overrides: [insert(marked, after = st.turn.prompt.bubble.file)],
+
+                message {
+                  display: .none
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  bar = frame : rd.findBar {
+    top: 66px,
+    right: 20px,
+    ignore-stack: .true
+  }
+
+  marked = frame {
+    layout: {stack: {direction: .column}},
+    children: [l1, l2],
+
+    l1 = frame {
+      layout: {stack: {align-items: .center}},
+      children: [a, b, d],
+
+      a = text : t.prose {
+        contents: "Show the whole command on the permission "
+      }
+
+      b = frame : rd.hit {}
+
+      d = text : t.prose {
+        contents: ", and make Allow once"
+      }
+    }
+
+    l2 = text : t.prose {
+      contents: "the main button."
+    }
+  }
+
+  marked2 = frame {
+    layout: {stack: {direction: .column}},
+    children: [l1, l2],
+
+    l1 = frame {
+      layout: {stack: {align-items: .center}},
+      children: [a, b, d],
+
+      a = text : t.prose {
+        contents: "The permission "
+      }
+
+      b = frame : rd.currentHit {}
+
+      d = text : t.prose {
+        contents: " now shows the command in full, on as many lines as it needs. Allow once is the"
+      }
+    }
+
+    l2 = text : t.prose {
+      contents: "only filled button; the rest are quiet."
+    }
+  }
+
+  marked3 = frame {
+    layout: {stack: {align-items: .center}},
+    children: [a, b, d],
+
+    a = text : t.prose {
+      contents: "All 42 tests pass. I left the question "
+    }
+
+    b = frame : rd.hit {}
+
+    d = text : t.prose {
+      contents: " as it was, since you asked only for this one."
+    }
+  }
+}
+
+export jumpInChat = frame : talk.session {
+  doc: "In a long chat, each of your messages has a mark at the edge. Hovering lists them and a click goes there. With fewer than four there are no marks.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        overrides: [
+          insert(
+            marks,
+            after = st.window.appWindow.body.main.conversation.column
+          ),
+          insert(list, after = marks)
+        ]
+      }
+    }
+  }
+
+  marks = frame : rd.rail {
+    top: 230px,
+    right: 14px,
+    ignore-stack: .true
+  }
+
+  list = frame : rd.railMenu {
+    top: 150px,
+    right: 44px,
+    ignore-stack: .true
+  }
+}
+
+export readThinking = frame : st.steps {
+  doc: "The reasoning opened, in full and quieter than the answer. A click on its line folds it. While it is being written it stays folded and shows its latest line.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          work {
+            overrides: [insert(thinking, after = st.turn.steps.thought)]
+          }
+        }
+      }
+    }
+  }
+
+  thinking = frame : rd.thinking {
+    width: 100%
+  }
+}
