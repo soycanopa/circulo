@@ -1,6 +1,6 @@
 import "design/tokens/color.elyx" as c
-import "design/tokens/radius.elyx" as r
 import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
 import "design/components/icon.elyx" as i
 import "crates/ui/assets/icons/folder.svg" as folderGlyph
 import "design/assets/providers/deepseek.svg" as deepseekGlyph
@@ -609,11 +609,11 @@ export botForm = frame {
     }
 
     choice = frame {
-      layout: {grid: {columns: [1fr, 1fr, 1fr], justify-items: .stretch}},
+      layout: {grid: {columns: [1fr, 1fr, 1fr, 1fr], justify-items: .stretch}},
       fill: c.color.surface,
       corner-radius: r.radius.control,
       padding: 3px,
-      children: [every, projects, some],
+      children: [every, space, projects, some],
 
       every = frame : ctl.segment {
         padding-top: 0px,
@@ -627,9 +627,7 @@ export botForm = frame {
       }
 
       projects = frame : ctl.onSegment {
-        padding-top: 0px,
         padding-left: 0px,
-        padding-bottom: 0px,
         padding-right: 0px,
 
         label {
@@ -638,9 +636,7 @@ export botForm = frame {
       }
 
       some = frame : ctl.segment {
-        padding-top: 0px,
         padding-left: 0px,
-        padding-bottom: 0px,
         padding-right: 0px,
 
         label {
@@ -803,6 +799,15 @@ export botForm = frame {
       }
     }
   }
+
+  space = frame : ctl.segment {
+    padding-left: 0px,
+    padding-right: 0px,
+
+    label {
+      contents: "This workspace"
+    }
+  }
 }
 
 export botReply = frame {
@@ -958,7 +963,6 @@ export botNavRow = frame {
   }
 }
 
-// The shapes to pick from. The plain circle is Chief's alone.
 @variants(pickedShapeTile)
 export shapeTile = frame {
   left: 0px,
@@ -1057,7 +1061,6 @@ export shapePicker = frame {
   }
 }
 
-// A bot Chief suggests. Create opens the form filled in; nothing exists until you save it.
 export hireCard = frame {
   left: 1600px,
   top: 820px,
