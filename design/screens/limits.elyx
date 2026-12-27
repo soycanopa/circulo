@@ -1,0 +1,415 @@
+import "design/tokens/color.elyx" as c
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/assets/states/waiting.svg" as waitingGlyph
+import "crates/ui/assets/icons/alert.svg" as alertGlyph
+import "design/assets/states/queued.svg" as queuedGlyph
+import "design/components/row.elyx" as rows
+import "design/blocks/composer.elyx" as comp
+import "design/components/context.elyx" as ctx
+import "design/screens/session.elyx" as talk
+import "design/screens/error.elyx" as err
+import "design/assets/icons/wifi-off.svg" as offlineGlyph
+import "design/assets/icons/lock.svg" as lockGlyph
+
+export planLimit = frame : err.failed {
+  doc: "The subscription ran out. It is a wait, not a failure, so it is coral. The time comes from the agent; without one, the first button is Try again.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          turn {
+            activity {
+              label {
+                fill[0].color: c.color.waiting,
+                contents: "Your Claude plan is used up until 18:00"
+              }
+
+              state {
+                fill[0].color: c.color.waiting,
+                contents: waitingGlyph
+              }
+
+              time {
+                contents: "2m 4s"
+              }
+            }
+          }
+
+          again {
+            retry {
+              label {
+                contents: "Continue at 18:00"
+              }
+            }
+          }
+
+          reason {
+            contents: "It stopped halfway. What it changed so far is in your folder, and it can go on from here."
+          }
+        }
+      }
+
+      dock {
+        composer {
+          controls {
+            right {
+              model {
+                glyph {
+                  contents: claudeGlyph
+                }
+
+                label {
+                  contents: "Claude Opus 4.7"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      first {
+        time {
+          fill[0].color: c.color.waiting,
+          contents: "Needs you"
+        }
+
+        state {
+          fill[0].color: c.color.waiting,
+          contents: waitingGlyph
+        }
+      }
+    }
+  }
+}
+
+export planWaiting = frame : planLimit {
+  doc: "After choosing to continue later, the chat waits like a queued message. It needs this Mac awake and Circulo open; if it was asleep, it goes on when it wakes.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          turn {
+            activity {
+              label {
+                fill[0].color: c.color.queued,
+                contents: "Continues by itself at 18:00"
+              }
+
+              state {
+                fill[0].color: c.color.queued,
+                contents: queuedGlyph
+              }
+            }
+          }
+
+          again {
+            retry {
+              label {
+                contents: "Don't wait"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      first {
+        time {
+          fill[0].color: c.color.queued,
+          contents: "18:00"
+        }
+
+        state {
+          fill[0].color: c.color.queued,
+          contents: queuedGlyph
+        }
+      }
+    }
+  }
+}
+
+export signedOut = frame : talk.session {
+  doc: "The agent's login expired as you sent a message. The message stays in the field and goes once you sign in.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(notice, after = .nil)],
+
+        composer {
+          field {
+            value {
+              fill[0].color: c.color.text,
+              contents: "Now do the same for the question card"
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+
+          controls {
+            right {
+              model {
+                glyph {
+                  contents: claudeGlyph
+                }
+
+                label {
+                  contents: "Claude Opus 4.7"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  notice = frame : comp.offlineTray {
+    state {
+      fill[0].color: c.color.waiting,
+      contents: lockGlyph
+    }
+
+    reconnect {
+      label {
+        contents: "Sign in"
+      }
+    }
+
+    quit {
+      label {
+        contents: "Use another model"
+      }
+    }
+
+    label {
+      contents: "Claude Code signed you out. Your message is still here."
+    }
+  }
+}
+
+export contextLimit = frame : talk.session {
+  doc: "Shows from 90%. Compact makes the agent sum up the chat and forget detail; you still see it whole. A new chat starts from the same summary.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(notice, after = .nil)],
+
+        composer {
+          controls {
+            right {
+              @with-variant(ctx.fullContextRing)
+              gauge {}
+            }
+          }
+        }
+      }
+    }
+  }
+
+  notice = frame : comp.offlineTray {
+    state {
+      fill[0].color: c.color.waiting,
+      contents: alertGlyph
+    }
+
+    reconnect {
+      label {
+        contents: "Compact"
+      }
+    }
+
+    quit {
+      label {
+        contents: "New chat from here"
+      }
+    }
+
+    label {
+      contents: "This chat is 94% full. Soon the agent can't read more."
+    }
+  }
+}
+
+export noInternet = frame : talk.session {
+  doc: "No connection. Everything on this Mac still works: reading, files, terminal, rewind. Messages queue up and go when it is back.",
+  left: 0px,
+  top: 2000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(notice, after = .nil)]
+      }
+    }
+  }
+
+  notice = frame : comp.offlineTray {
+    state {
+      fill[0].color: c.color.text-muted,
+      contents: offlineGlyph
+    }
+
+    reconnect {
+      display: .none
+    }
+
+    quit {
+      display: .none
+    }
+
+    label {
+      contents: "No internet. Messages wait here and go when it's back."
+    }
+  }
+}
+
+export folderGone = frame : talk.session {
+  doc: "The project's folder was moved, renamed or is on a disk that is not connected. Its chats can be read. Find it points them to the new place.",
+  left: 1620px,
+  top: 2000px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(notice, after = .nil)],
+
+        composer {
+          field {
+            value {
+              contents: "You can write again once the folder is found"
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            actions {
+              display: .none
+            }
+
+            changes {
+              display: .none
+            }
+
+            answer {
+              last {
+                display: .none
+              }
+
+              list {
+                display: .none
+              }
+
+              first {
+                contents: "Each plan now opens with who it is for, before the price. The free plan says what it leaves out, so nobody finds out later."
+              }
+            }
+
+            activity {
+              time {
+                contents: "52s"
+              }
+
+              label {
+                contents: "Read 2 files, edited 1"
+              }
+            }
+
+            prompt {
+              bubble {
+                message {
+                  contents: "Make the pricing page say what each plan is for, in one line each."
+                }
+              }
+            }
+          }
+        }
+      }
+
+      header {
+        tools {
+          display: .none
+        }
+
+        lead {
+          place {
+            label {
+              contents: "landing, folder missing"
+            }
+          }
+
+          title {
+            contents: "Pricing copy"
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      @with-variant(rows.openSessionRow)
+      fifth {}
+
+      otherProject {
+        glyph {
+          fill[0].color: c.color.waiting,
+          contents: alertGlyph
+        }
+      }
+
+      @with-variant(rows.sessionRow)
+      first {
+        time {
+          contents: "16m"
+        }
+      }
+    }
+  }
+
+  notice = frame : comp.offlineTray {
+    state {
+      fill[0].color: c.color.waiting,
+      contents: alertGlyph
+    }
+
+    reconnect {
+      label {
+        contents: "Find it…"
+      }
+    }
+
+    quit {
+      label {
+        contents: "Remove project"
+      }
+    }
+
+    label {
+      contents: "~/Projects/landing isn't there anymore."
+    }
+  }
+}
