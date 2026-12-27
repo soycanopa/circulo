@@ -1,0 +1,386 @@
+import "design/screens/agents.elyx" as ag
+import "design/tokens/color.elyx" as c
+import "crates/ui/assets/icons/alert.svg" as alertGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/assets/states/queued.svg" as queuedGlyph
+import "design/assets/states/failed.svg" as failedGlyph
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/components/setting.elyx" as st
+import "design/screens/join.elyx" as jo
+import "design/screens/workspaces.elyx" as spaces
+import "design/screens/bots.elyx" as team
+import "design/blocks/chats.elyx" as chats
+
+export agentFailed = frame : ag.agentsOpen {
+  doc: "One agent stopped. The orchestrator tries once more, or gives the job to the model of Anything else, and says so. If that fails too, it asks you.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          pills {
+            agents {
+              count {
+                fill[0].color: c.color.failed,
+                contents: "1 failed"
+              }
+            }
+          }
+
+          called {
+            one {
+              time {
+                fill[0].color: c.color.failed,
+                contents: "Failed"
+              }
+
+              words {
+                detail {
+                  fill[0].color: c.color.text-faint,
+                  contents: "Review, Gemini did not answer. Handed to DeepSeek."
+                }
+              }
+
+              state {
+                fill[0].color: c.color.failed,
+                contents: failedGlyph
+              }
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            activity {
+              label {
+                contents: "Trying the review again with DeepSeek V4 Flash"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      first {
+        time {
+          fill[0].color: c.color.working,
+          contents: "48s"
+        }
+
+        state {
+          fill[0].color: c.color.working,
+          contents: workingGlyph
+        }
+      }
+    }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.working,
+              contents: "2 working"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.working
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export joinWaiting = frame : jo.joined {
+  doc: "After Not now. The work stays in the agents' copies, and the violet pill says so until you decide. You already answered, so the sidebar doesn't call for you.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        waiting {
+          pills {
+            agents {
+              count {
+                fill[0].color: c.color.text-faint,
+                contents: "+61 −14",
+                display: .visible
+              }
+
+              label {
+                fill[0].color: c.color.text,
+                contents: "2 to bring in"
+              }
+
+              state {
+                fill[0].color: c.color.queued,
+                contents: queuedGlyph
+              }
+            }
+          }
+        }
+      }
+
+      conversation {
+        column {
+          turn {
+            changes {
+              display: .none
+            }
+
+            answer {
+              last {
+                display: .none
+              }
+
+              list {
+                display: .none
+              }
+
+              first {
+                contents: "The command wrap and the docs are ready, tested together. I left both out of your folder, as you asked. Say when you want them."
+              }
+            }
+
+            activity {
+              label {
+                contents: "Called 4 agents. The work of 2 is not in your folder yet"
+              }
+            }
+          }
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+}
+
+export deleteWorkspace = frame : spaces.personalWorkspace {
+  doc: "Deleting a workspace never deletes what is in it. It asks where the projects go.",
+  left: 0px,
+  top: 1000px,
+  overrides: [
+    insert(veil, after = team.window.appWindow.edge),
+    insert(ask, after = veil)
+  ],
+
+  tip {
+    display: .none
+  }
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  ask = frame : chats.confirmCard {
+    left: 440px,
+    top: 270px,
+    ignore-stack: .true,
+    overrides: [insert(to, after = chats.confirmCard.detail)],
+
+    actions {
+      instead {
+        opacity: 0
+      }
+
+      go {
+        drop {
+          label {
+            contents: "Delete workspace"
+          }
+        }
+      }
+    }
+
+    detail {
+      contents: "Its 2 projects and their 4 chats move to another one. Nothing on disk changes."
+    }
+
+    title {
+      contents: "Delete the Personal workspace?"
+    }
+  }
+
+  to = frame : st.pickRow {
+    width: 100%,
+    padding-top: 8px,
+    padding-left: 0px,
+    padding-bottom: 0px,
+    padding-right: 0px,
+    border[0]: .nil,
+
+    words {
+      detail {
+        display: .none
+      }
+
+      name {
+        contents: "Move them to"
+      }
+    }
+
+    choice {
+      label {
+        contents: "Work"
+      }
+    }
+  }
+}
+
+export botsLimit = frame : team.bots {
+  doc: "Bots reached the day's limit from Settings. They stop reading and wake up tomorrow. Writing to one still works, since you decide that cost.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          page {
+            overrides: [insert(notice, after = bot.botsPage.head)],
+
+            bots {
+              watcher {
+                now {
+                  fill[0].color: c.color.text-faint,
+                  contents: "Paused"
+                }
+
+                @with-variant(bot.botAvatar)
+                avatar {
+                  opacity: 0.5
+                }
+              }
+
+              reporter {
+                avatar {
+                  opacity: 0.5
+                }
+
+                now {
+                  contents: "Paused"
+                }
+              }
+
+              reviewer {
+                now {
+                  fill[0].color: c.color.text-faint,
+                  contents: "Paused"
+                }
+
+                @with-variant(bot.botAvatar)
+                avatar {
+                  opacity: 0.5
+                }
+              }
+
+              chief {
+                avatar {
+                  opacity: 0.5
+                }
+
+                now {
+                  contents: "Paused"
+                }
+              }
+            }
+
+            proposal {
+              display: .none
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    actions {
+      team {
+        reporter {
+          opacity: 0.5
+        }
+
+        @with-variant(bot.botTile)
+        watcher {
+          opacity: 0.5,
+
+          avatar {
+            glyph {
+              contents: triangleShape
+            }
+          }
+
+          label {
+            contents: "Watcher"
+          }
+        }
+
+        @with-variant(bot.botTile)
+        reviewer {
+          opacity: 0.5
+        }
+
+        chief {
+          opacity: 0.5
+        }
+      }
+    }
+  }
+
+  notice = frame : st.actionItemRow {
+    width: 100%,
+    corner-radius: 18px,
+    border[0].color: c.color.border-strong,
+    border[0].sides: .nil,
+    fill[0].color: c.color.surface,
+
+    tile {
+      glyph {
+        fill[0].color: c.color.waiting,
+        contents: alertGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Raise the limit"
+      }
+    }
+
+    words {
+      detail {
+        contents: "They start again at midnight. You can still write to them."
+      }
+
+      name {
+        contents: "Your bots spent today's $2.00"
+      }
+    }
+  }
+}

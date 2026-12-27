@@ -1,5 +1,9 @@
-import "design/screens/session.elyx" as sessionScreen
+import "design/screens/agents.elyx" as agentsScreen
 import "design/screens/permission.elyx" as permissionScreen
+import "design/screens/session.elyx" as sessionScreen
+import "design/screens/home.elyx" as homeScreen
+import "design/screens/changes.elyx" as changesScreen
+import "design/screens/settings-all.elyx" as settingsScreen
 
 @with-context(appearance="light")
 file {}
@@ -14,4 +18,28 @@ lightPermission = frame : permissionScreen.permission {
   doc: "A card in light.",
   left: 1620px,
   top: 0px
+}
+
+lightAgents = frame : agentsScreen.agentsOpen {
+  doc: "Pills and lists in light.",
+  left: 0px,
+  top: 1000px
+}
+
+lightChanges = frame : changesScreen.changes {
+  doc: "The side panel in light. Diffs tint the line and keep the text dark.",
+  left: 1620px,
+  top: 1000px
+}
+
+lightSettings = frame : settingsScreen.settingsBots {
+  doc: "Settings in light. Bots turn dark, with a light eye.",
+  left: 0px,
+  top: 2000px
+}
+
+lightHome = frame : homeScreen.newTask {
+  doc: "A new task in light.",
+  left: 1620px,
+  top: 2000px
 }

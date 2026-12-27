@@ -1,0 +1,221 @@
+import "design/tokens/color.elyx" as c
+import "design/components/row.elyx" as rows
+import "design/screens/session.elyx" as talk
+import "design/screens/home.elyx" as start
+import "design/blocks/chats.elyx" as chats
+import "design/assets/icons/archive.svg" as archiveGlyph
+
+export chatActions = frame : talk.session {
+  doc: "A right click on a chat, or the dots that show on hover. A chat that is working shows Stop first, and can't be archived or deleted until it stops.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(menu, after = start.window.appWindow.edge)],
+
+  nav {
+    sessions {
+      fourth {
+        fill[0].color: c.color.hover
+      }
+    }
+  }
+
+  menu = frame : chats.chatMenu {
+    left: 96px,
+    top: 528px,
+    ignore-stack: .true
+  }
+}
+
+export chatRename = frame : talk.session {
+  doc: "Renaming happens in the row. Pinned chats sit over the projects, in the order you drag them, and leave their project's list.",
+  left: 1620px,
+  top: 0px,
+
+  nav {
+    sessions {
+      overrides: [
+        insert(pinned, after = .nil),
+        insert(kept, after = pinned),
+        insert(gap, after = kept),
+        insert(field, after = start.window.side.sidebar.sessions.third)
+      ],
+
+      fourth {
+        display: .none
+      }
+
+      second {
+        display: .none
+      }
+    }
+  }
+
+  pinned = frame : rows.sectionRow {
+    width: 100%,
+
+    label {
+      contents: "Pinned"
+    }
+  }
+
+  kept = frame : rows.workingSessionRow {
+    width: 100%,
+
+    label {
+      contents: "Usage gauge"
+    }
+  }
+
+  field = frame : chats.renameRow {
+    width: 100%
+  }
+
+  gap = frame {
+    width: 100%,
+    height: 8px
+  }
+}
+
+export chatArchived = frame : talk.session {
+  doc: "Archiving is one click and can be undone, so it doesn't ask. Archived shows at the end of the list once there is something in it.",
+  left: 0px,
+  top: 1000px,
+  overrides: [insert(toast, after = start.window.appWindow.edge)],
+
+  nav {
+    sessions {
+      overrides: [
+        insert(archived, after = start.window.side.sidebar.sessions.loose)
+      ],
+
+      fourth {
+        display: .none
+      }
+    }
+  }
+
+  toast = frame : chats.undoToast {
+    left: 626px,
+    bottom: 126px,
+    ignore-stack: .true
+  }
+
+  archived = frame : rows.navRow {
+    width: 100%,
+
+    glyph {
+      contents: archiveGlyph
+    }
+
+    label {
+      contents: "Archived"
+    }
+
+    hint {
+      contents: "4"
+    }
+  }
+}
+
+export chatDelete = frame : talk.session {
+  doc: "Deleting can't be undone, so it says what goes and what stays. The filled button is the safe one.",
+  left: 1620px,
+  top: 1000px,
+  overrides: [
+    insert(veil, after = start.window.appWindow.edge),
+    insert(ask, after = veil)
+  ],
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  ask = frame : chats.confirmCard {
+    left: 440px,
+    top: 290px,
+    ignore-stack: .true
+  }
+}
+
+export archivedChats = frame : start.newTask {
+  doc: "All archived chats of the workspace, newest first. Opening one reads it; writing in it brings it back.",
+  left: 0px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        layout.stack.justify-content: .start,
+        padding-top: 40px,
+
+        column {
+          overrides: [insert(list, after = start.newTask.page)],
+          max-width: 640px,
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      overrides: [
+        insert(archived, after = start.window.side.sidebar.sessions.loose)
+      ],
+
+      fourth {
+        display: .none
+      }
+    }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.working,
+              contents: "1 working"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.working
+            }
+          }
+        }
+      }
+
+      @with-variant(rows.navRow)
+      newTask {}
+    }
+  }
+
+  list = frame : chats.archivedPage {
+    width: 100%
+  }
+
+  archived = frame : rows.onNavRow {
+    width: 100%,
+
+    glyph {
+      contents: archiveGlyph
+    }
+
+    label {
+      contents: "Archived"
+    }
+
+    hint {
+      contents: "4"
+    }
+  }
+}

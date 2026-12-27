@@ -1,0 +1,258 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/blocks/brand.elyx" as brand
+
+@with-context(appearance="light")
+file {}
+
+// The app's icon on Apple's grid: 412 of 512. The top of Circulo's ring of light, like a horizon. Its colours don't follow the theme.
+export appIcon = frame {
+  left: 0px,
+  top: 0px,
+  width: 512px,
+  height: 512px,
+  children: plate,
+
+  plate = frame {
+    left: 50px,
+    top: 50px,
+    width: 412px,
+    height: 412px,
+    fill: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(10.1961%, 10.1961%, 10.5882%)),
+          stop(100%, rgb(7.451%, 7.451%, 8.2353%))
+        ]
+      }
+    },
+    border: {
+      width: 2px,
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(100%, 100%, 100%, 55%)),
+          stop(14%, rgb(100%, 100%, 100%, 12%)),
+          stop(86%, rgb(100%, 100%, 100%, 8%)),
+          stop(100%, rgb(100%, 100%, 100%, 34%))
+        ]
+      }
+    },
+    shadow: {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 35%),
+        offset: point(0px, 10px),
+        blur-radius: 20px
+      }
+    },
+    corner-radius: 93px,
+    corner-smoothing: 0.6,
+    overflow: .clip,
+    children: ringArt
+  }
+
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
+  }
+}
+
+export icon64 = frame {
+  left: 560px,
+  top: 0px,
+  width: 64px,
+  height: 64px,
+  children: plate,
+
+  plate = frame {
+    left: 6px,
+    top: 6px,
+    width: 52px,
+    height: 52px,
+    fill: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(10.1961%, 10.1961%, 10.5882%)),
+          stop(100%, rgb(7.451%, 7.451%, 8.2353%))
+        ]
+      }
+    },
+    border: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(100%, 100%, 100%, 40%)),
+          stop(20%, rgb(100%, 100%, 100%, 12%)),
+          stop(100%, rgb(100%, 100%, 100%, 22%))
+        ]
+      }
+    },
+    corner-radius: 12px,
+    corner-smoothing: 0.6,
+    overflow: .clip,
+    children: ringArt
+  }
+
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
+  }
+}
+
+// The same art at every size; the glass edge gets simpler as it shrinks.
+export icon32 = frame {
+  left: 560px,
+  top: 100px,
+  width: 32px,
+  height: 32px,
+  children: plate,
+
+  plate = frame {
+    left: 2px,
+    top: 2px,
+    width: 28px,
+    height: 28px,
+    fill: rgb(9.4118%, 9.4118%, 10.1961%),
+    border: rgb(100%, 100%, 100%, 16%),
+    corner-radius: 7px,
+    corner-smoothing: 0.6,
+    overflow: .clip,
+    children: ringArt
+  }
+
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
+  }
+}
+
+export icon16 = frame {
+  left: 560px,
+  top: 170px,
+  width: 16px,
+  height: 16px,
+  fill: rgb(9.4118%, 9.4118%, 10.1961%),
+  border: rgb(100%, 100%, 100%, 16%),
+  corner-radius: 4px,
+  overflow: .clip,
+  children: ringArt,
+
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
+  }
+}
+
+export dockIcon = frame {
+  left: 660px,
+  top: 0px,
+  width: 64px,
+  height: 64px,
+  children: [face, badge],
+
+  face = frame : icon64 {
+    left: 0px,
+    top: 0px
+  }
+
+  badge = frame {
+    left: 42px,
+    top: 0px,
+    height: 20px,
+    min-width: 20px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: rgb(100%, 23.1373%, 18.8235%),
+    corner-radius: 999px,
+    children: count,
+
+    count = text : t.tag {
+      contents: "2",
+      fill[0].color: .white
+    }
+  }
+}
+
+export notice = frame {
+  left: 0px,
+  top: 560px,
+  width: 360px,
+  layout: {
+    grid: {columns: [38px, 1fr, .auto], column-gap: 10px, align-items: .center}
+  },
+  fill: c.color.raised,
+  border: c.color.border,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 25%),
+      offset: point(0px, 8px),
+      blur-radius: 24px
+    }
+  },
+  corner-radius: 20px,
+  corner-smoothing: 0.6,
+  padding: [12px, 14px, 12px, 12px],
+  children: [face, words, time],
+
+  face = frame : icon32 {
+    width: 38px,
+    height: 38px,
+
+    plate {
+      left: 3px,
+      top: 3px,
+      width: 32px,
+      height: 32px
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [title, body],
+
+    title = text : t.bodyStrong {
+      width: 100%,
+      contents: "Permission card needs you"
+    }
+
+    body = text : t.body {
+      width: 100%,
+      contents: "It asks to run a command",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  time = text : t.tag {
+    contents: "now",
+    fill[0].color: c.color.text-faint
+  }
+}
+
+export menuLine = frame {
+  left: 400px,
+  top: 560px,
+  width: 268px,
+  height: 26px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  corner-radius: 6px,
+  padding: [0px, 12px],
+  children: [label, key],
+
+  label = text : t.body {
+    contents: "New Task"
+  }
+
+  key = text : t.body {
+    contents: "⌘N",
+    fill[0].color: c.color.text-faint
+  }
+}

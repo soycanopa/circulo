@@ -1,5 +1,6 @@
 import "design/components/row.elyx" as rows
 import "design/blocks/settings-pages.elyx" as pages
+import "design/blocks/extensions.elyx" as ext
 
 export settingsAppearance = frame : pages.settingsWindow {
   doc: "Theme, material, motion and reading. Each theme shows as a small window.",
@@ -102,7 +103,7 @@ export settingsBots = frame : pages.settingsWindow {
 }
 
 export settingsSkills = frame : pages.settingsWindow {
-  doc: "Your skills, then the ones a project brings. Each says who may use it: agents, bots or one bot.",
+  doc: "Every skill on this Mac, found by itself, whoever put it there. The marks say which agents see each one.",
   left: 1620px,
   top: 1000px,
 
@@ -121,13 +122,13 @@ export settingsSkills = frame : pages.settingsWindow {
     skills {}
   }
 
-  page = frame : pages.skillsPage {
+  page = frame : ext.skillsPage {
     width: 100%
   }
 }
 
 export settingsServers = frame : pages.settingsWindow {
-  doc: "MCP servers with their three states: connected, waiting for a sign-in, and failed with its log.",
+  doc: "Circulo's own servers go to every agent. The other tabs show what each agent already had, in its own settings.",
   left: 3240px,
   top: 1000px,
 
@@ -146,7 +147,7 @@ export settingsServers = frame : pages.settingsWindow {
     servers {}
   }
 
-  page = frame : pages.serversPage {
+  page = frame : ext.serversPage {
     width: 100%
   }
 }

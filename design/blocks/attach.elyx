@@ -1,0 +1,299 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/arrow-left.svg" as backGlyph
+import "crates/ui/assets/icons/arrow-right.svg" as forwardGlyph
+import "design/assets/icons/xmark.svg" as xmarkGlyph
+import "design/assets/icons/copy.svg" as copyGlyph
+import "design/assets/icons/open-new-window.svg" as openGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/composer.elyx" as comp
+import "design/blocks/card.elyx" as cards
+import "design/assets/icons/media-image.svg" as imageGlyph
+
+@with-context(appearance="light")
+file {}
+
+// Stands in for a screenshot the user attached: its colours are the picture's own, whatever the theme.
+@variants(sentShot)
+export shot = frame {
+  left: 0px,
+  top: 0px,
+  width: 88px,
+  height: 64px,
+  fill: rgb(8.6275%, 8.6275%, 9.0196%),
+  border: c.color.border-strong,
+  corner-radius: r.radius.row,
+  overflow: .clip,
+  children: [a, b, d, e],
+
+  a = frame {
+    left: 10px,
+    top: 12px,
+    width: 42px,
+    height: 5px,
+    fill: rgb(100%, 100%, 100%, 60%),
+    corner-radius: 3px
+  }
+
+  b = frame {
+    left: 10px,
+    top: 24px,
+    width: 68px,
+    height: 14px,
+    fill: rgb(100%, 100%, 100%, 12%),
+    corner-radius: 4px
+  }
+
+  d = frame {
+    left: 40px,
+    top: 45px,
+    width: 16px,
+    height: 8px,
+    fill: rgb(100%, 100%, 100%, 18%),
+    corner-radius: 3px
+  }
+
+  e = frame {
+    left: 60px,
+    top: 45px,
+    width: 18px,
+    height: 8px,
+    fill: rgb(100%, 100%, 100%, 85%),
+    corner-radius: 3px
+  }
+}
+
+export removableShot = frame {
+  left: 120px,
+  top: 0px,
+  width: 88px,
+  height: 64px,
+  children: [picture, drop],
+
+  picture = frame : shot {}
+
+  drop = frame {
+    left: 66px,
+    top: 4px,
+    width: 18px,
+    height: 18px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: rgb(0%, 0%, 0%, 65%),
+    corner-radius: r.radius.pill,
+    children: glyph,
+
+    glyph = asset : i.xmark {
+      width: 11px,
+      height: 11px,
+      fill[0].color: .white
+    }
+  }
+}
+
+// What waits over the field: pictures as pictures, the rest by name.
+export attachRow = frame {
+  left: 0px,
+  top: 100px,
+  layout: {stack: {align-items: .end, item-gap: 8px}},
+  padding: [0px, 6px],
+  children: [one, two, log, pasted],
+
+  one = frame : removableShot {}
+
+  two = frame : removableShot {
+    picture {
+      a {
+        width: 30px
+      }
+
+      b {
+        height: 10px
+      }
+    }
+  }
+
+  log = frame : comp.fileChip {}
+
+  pasted = frame : comp.fileChip {
+    name {
+      contents: "Pasted text, 240 lines"
+    }
+  }
+}
+
+export dropZone = frame {
+  left: 0px,
+  top: 220px,
+  width: 992px,
+  height: 768px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 12px
+    }
+  },
+  fill: opacity(c.color.canvas, 97%),
+  border: {color: c.color.text-faint, width: 1.5px, dash: [6px, 6px]},
+  corner-radius: r.radius.panel,
+  corner-smoothing: 0.6,
+  children: [glyph, title, detail],
+
+  glyph = asset : i.check {
+    width: 32px,
+    height: 32px,
+    contents: imageGlyph
+  }
+
+  title = text : t.title {
+    contents: "Drop to attach"
+  }
+
+  detail = text : t.body {
+    contents: "Images and text files, up to 8 at a time and 10 MB each",
+    fill[0].color: c.color.text-muted
+  }
+}
+
+// Opens over the window. Escape closes it, and the arrows go through the pictures of the chat.
+export viewer = frame {
+  left: 1100px,
+  top: 0px,
+  width: 1280px,
+  height: 800px,
+  fill: rgb(0%, 0%, 0%, 82%),
+  children: [bar, picture, back, forward, foot],
+
+  bar = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 56px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 14px, 0px, 96px],
+    children: [name, tools],
+
+    name = text : t.bodyStrong {
+      contents: "card-before.png",
+      fill[0].color: .white
+    }
+
+    tools = frame {
+      layout: {stack: {item-gap: 4px}},
+      children: [copy, open, close],
+
+      copy = frame : ctl.iconButton {
+        glyph {
+          fill[0].color: .white,
+          contents: copyGlyph
+        }
+      }
+
+      open = frame : ctl.iconButton {
+        glyph {
+          fill[0].color: .white,
+          contents: openGlyph
+        }
+      }
+
+      close = frame : ctl.iconButton {
+        glyph {
+          fill[0].color: .white,
+          contents: xmarkGlyph
+        }
+      }
+    }
+  }
+
+  picture = frame {
+    left: 220px,
+    top: 200px,
+    width: 840px,
+    height: 400px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: c.color.canvas,
+    corner-radius: r.radius.block,
+    overflow: .clip,
+    children: card,
+
+    card = frame : cards.permissionCard {
+      width: 720px
+    }
+  }
+
+  back = frame : ctl.iconButton {
+    left: 24px,
+    top: 382px,
+    width: 36px,
+    height: 36px,
+    corner-radius: 18px,
+    fill[0].color: rgb(100%, 100%, 100%, 12%),
+
+    glyph {
+      fill[0].color: .white,
+      contents: backGlyph
+    }
+  }
+
+  forward = frame : ctl.iconButton {
+    left: 1220px,
+    top: 382px,
+    width: 36px,
+    height: 36px,
+    corner-radius: 18px,
+    fill[0].color: rgb(100%, 100%, 100%, 12%),
+
+    glyph {
+      fill[0].color: .white,
+      contents: forwardGlyph
+    }
+  }
+
+  foot = text : t.meta {
+    left: 0px,
+    top: 752px,
+    width: 100%,
+    contents: "1 of 2",
+    align: .center,
+    fill[0].color: rgb(100%, 100%, 100%, 70%)
+  }
+}
+
+// The same picture as it sits in a sent message.
+export sentShot = frame : shot {
+  left: 240px,
+  top: 0px,
+  width: 132px,
+  height: 96px,
+
+  a {
+    left: 14px,
+    top: 18px,
+    width: 64px,
+    height: 7px
+  }
+
+  b {
+    left: 14px,
+    top: 36px,
+    width: 104px,
+    height: 22px
+  }
+
+  d {
+    left: 60px,
+    top: 70px,
+    width: 24px,
+    height: 11px
+  }
+
+  e {
+    left: 90px,
+    top: 70px,
+    width: 28px,
+    height: 11px
+  }
+}

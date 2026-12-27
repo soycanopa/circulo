@@ -1,14 +1,16 @@
 import "design/tokens/color.elyx" as c
-import "design/tokens/space.elyx" as s
-import "design/components/row.elyx" as rows
 import "crates/ui/assets/icons/arrow-left.svg" as backGlyph
 import "crates/ui/assets/icons/arrow-right.svg" as forwardGlyph
 import "crates/ui/assets/icons/search.svg" as searchGlyph
+import "design/assets/icons/plus.svg" as plusGlyph
+import "design/tokens/space.elyx" as s
 import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
 import "design/blocks/bot.elyx" as bot
 import "design/assets/bots/flower.svg" as flowerShape
 import "design/assets/bots/circle.svg" as circleShape
 import "design/blocks/workspace.elyx" as ws
+import "design/blocks/profile.elyx" as who
 
 @with-context(appearance="light")
 file {}
@@ -27,7 +29,7 @@ export sidebar = frame {
       align-items: .stretch
     }
   },
-  children: [lights, controls, actions, sessions, strip],
+  children: [lights, controls, actions, sessions, person],
 
   lights = frame : rows.trafficLights {
     left: 18px,
@@ -62,7 +64,7 @@ export sidebar = frame {
   actions = frame {
     layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
     padding: [4px, 8px, 8px],
-    children: [newTask, search, air, botsTitle, team],
+    children: [newTask, search, air, spacesTitle, spaces, gap, botsTitle, team],
 
     newTask = frame : rows.navRow {}
 
@@ -98,12 +100,6 @@ export sidebar = frame {
     ],
 
     heading = frame : rows.sectionRow {
-      end {
-        hint {
-          contents: "Work"
-        }
-      }
-
       label {
         contents: "Projects"
       }
@@ -206,5 +202,30 @@ export sidebar = frame {
 
   botsTitle = frame : rows.sectionRow {}
 
-  strip = frame : ws.sidebarFoot {}
+  spacesTitle = frame : rows.sectionRow {
+    end {
+      arrow {
+        fill[0].color: c.color.text-muted,
+        width: 14px,
+        height: 14px,
+        contents: plusGlyph
+      }
+    }
+
+    label {
+      contents: "Workspaces"
+    }
+  }
+
+  spaces = frame : ws.spaceGrid {
+    width: 100%
+  }
+
+  gap = frame {
+    height: 6px
+  }
+
+  person = frame : who.profileFoot {
+    width: 100%
+  }
 }

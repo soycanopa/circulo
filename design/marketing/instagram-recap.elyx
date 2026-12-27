@@ -1,0 +1,1030 @@
+import "design/blocks/agents.elyx" as ag
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/hammer.svg" as hammerGlyph
+import "crates/ui/assets/icons/search.svg" as searchGlyph
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/triangle.svg" as triangleShape
+import "design/assets/bots/flower.svg" as flowerShape
+import "design/assets/bots/circle.svg" as circleShape
+import "design/assets/bots/pebble.svg" as pebbleShape
+import "design/assets/bots/clover.svg" as cloverShape
+import "design/assets/bots/drop.svg" as dropShape
+import "design/assets/bots/burst.svg" as burstShape
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/home.svg" as homeGlyph
+import "design/assets/workspaces/flask.svg" as flaskGlyph
+import "design/assets/workspaces/camera.svg" as cameraGlyph
+import "design/screens/session.elyx" as talk
+import "design/blocks/join.elyx" as jo
+import "design/blocks/system.elyx" as sys
+import "design/assets/icons/eye.svg" as eyeGlyph
+import "design/blocks/menubar.elyx" as bar
+import "design/assets/menubar/idle.svg" as idleMark
+import "design/assets/menubar/need.svg" as needMark
+import "design/assets/menubar/work-2.svg" as workMark
+import "design/assets/menubar/done.svg" as doneMark
+import "design/assets/menubar/failed.svg" as failedMark
+import "design/blocks/profile.elyx" as who
+import "design/assets/profile/year.svg" as yearShape
+import "design/blocks/brand.elyx" as brand
+
+// Instagram carousel, 4:5. Slides stand in the order they are posted.
+export coverSlide = frame {
+  left: 0px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: {
+    mesh-gradient: {
+      columns: 2,
+      rows: 2,
+      points: [
+        {at: point(0%, 0%), color: rgb(10.5882%, 10.9804%, 12.1569%)},
+        {at: point(100%, 0%), color: rgb(16.8627%, 20%, 22.3529%)},
+        {at: point(0%, 100%), color: rgb(24.7059%, 29.8039%, 33.3333%)},
+        {at: point(100%, 100%), color: rgb(20.3922%, 25.098%, 22.7451%)}
+      ]
+    }
+  },
+  overflow: .clip,
+  children: [title, line, app, appFace],
+
+  title = text {
+    left: 80px,
+    top: 200px,
+    width: 920px,
+    fill: .white,
+    contents: "Circulo",
+    font-size: 148,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1,
+    letter-spacing: -3.5%
+  }
+
+  line = text {
+    left: 84px,
+    top: 368px,
+    width: 860px,
+    fill: rgb(100%, 100%, 100%, 72%),
+    contents: "Tus agentes de código, en una sola app para Mac. Esto es lo que llevamos.",
+    font-size: 40,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.3,
+    letter-spacing: -0.5%
+  }
+
+  app = frame : talk.session {
+    left: 80px,
+    top: 540px,
+    transform: [1.6, 0, 0, 0, 1.6, 0]
+  }
+
+  appFace = frame : sys.icon64 {
+    left: 80px,
+    top: 72px,
+    width: 112px,
+    height: 112px,
+
+    plate {
+      left: 0px,
+      top: 0px,
+      width: 112px,
+      height: 112px,
+      corner-radius: 26px
+    }
+  }
+}
+
+export foldersSlide = frame {
+  left: 1140px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: rgb(90.1961%, 90.9804%, 91.7647%),
+  overflow: .clip,
+  children: [title, line, one, two, three, four, n1, n2, n3, n4],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: rgb(9.0196%, 9.0196%, 10.1961%),
+    contents: "Cada mundo,\nsu carpeta.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 820px,
+    fill: rgb(33.3333%, 33.3333%, 35.6863%),
+    contents: "Trabajo, personal, lo que sea. El papel de adelante te dice qué pasa adentro.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  one = frame : ws.folder {
+    left: 104px,
+    top: 480px,
+    width: 392px,
+    height: 333px,
+
+    near {
+      fill[0].color: rgb(94.1176%, 54.1176%, 40.7843%),
+      corner-radius: 10px
+    }
+
+    edge {
+      opacity: 0.6
+    }
+
+    middle {
+      corner-radius: 10px
+    }
+
+    far {
+      corner-radius: 10px
+    }
+  }
+
+  two = frame : ws.folder {
+    left: 584px,
+    top: 480px,
+    width: 392px,
+    height: 333px,
+
+    edge {
+      opacity: 0.6
+    }
+
+    glyph {
+      contents: homeGlyph
+    }
+
+    near {
+      corner-radius: 10px
+    }
+
+    middle {
+      corner-radius: 10px
+    }
+
+    far {
+      corner-radius: 10px
+    }
+  }
+
+  three = frame : ws.folder {
+    left: 104px,
+    top: 904px,
+    width: 392px,
+    height: 333px,
+
+    near {
+      fill[0].color: rgb(94.902%, 69.4118%, 20.3922%),
+      corner-radius: 10px
+    }
+
+    edge {
+      opacity: 0.6
+    }
+
+    glyph {
+      contents: flaskGlyph
+    }
+
+    middle {
+      corner-radius: 10px
+    }
+
+    far {
+      corner-radius: 10px
+    }
+  }
+
+  four = frame : ws.folder {
+    left: 584px,
+    top: 904px,
+    width: 392px,
+    height: 333px,
+
+    near {
+      display: .none
+    }
+
+    middle {
+      display: .none
+    }
+
+    far {
+      display: .none
+    }
+
+    edge {
+      opacity: 0.6
+    }
+
+    glyph {
+      contents: cameraGlyph
+    }
+  }
+
+  n1 = text {
+    left: 104px,
+    top: 828px,
+    width: 392px,
+    fill: rgb(70.9804%, 26.2745%, 16.4706%),
+    contents: "Te necesita",
+    font-size: 32,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+
+  n2 = text {
+    left: 584px,
+    top: 828px,
+    width: 392px,
+    fill: rgb(33.3333%, 33.3333%, 35.6863%),
+    contents: "4 chats",
+    font-size: 32,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+
+  n3 = text {
+    left: 104px,
+    top: 1252px,
+    width: 392px,
+    fill: rgb(54.1176%, 35.2941%, 0%),
+    contents: "Trabajando",
+    font-size: 32,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+
+  n4 = text {
+    left: 584px,
+    top: 1252px,
+    width: 392px,
+    fill: rgb(33.3333%, 33.3333%, 35.6863%),
+    contents: "Vacía",
+    font-size: 32,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+}
+
+export botsSlide = frame {
+  left: 2280px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: rgb(7.8431%, 7.8431%, 8.6275%),
+  overflow: .clip,
+  children: [title, line, chief, a, b, d, e, f, g, h],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: .white,
+    contents: "Un equipo que\nlee por ti.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 860px,
+    fill: rgb(100%, 100%, 100%, 66%),
+    contents: "Creas bots con un rol. Leen tus chats y te proponen qué decir. Solo tú envías.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  chief = frame : bot.botAvatar {
+    left: 290px,
+    top: 640px,
+    width: 500px,
+    height: 500px,
+
+    glyph {
+      contents: circleShape
+    }
+  }
+
+  a = frame : bot.waitingBotAvatar {
+    left: 76px,
+    top: 530px,
+    width: 220px,
+    height: 220px
+  }
+
+  b = frame : bot.readingBotAvatar {
+    left: 790px,
+    top: 520px,
+    width: 230px,
+    height: 230px,
+
+    glyph {
+      contents: triangleShape
+    }
+  }
+
+  d = frame : bot.botAvatar {
+    left: 44px,
+    top: 800px,
+    width: 210px,
+    height: 210px,
+
+    glyph {
+      contents: flowerShape
+    }
+  }
+
+  e = frame : bot.botAvatar {
+    left: 836px,
+    top: 800px,
+    width: 200px,
+    height: 200px,
+
+    glyph {
+      contents: cloverShape
+    }
+  }
+
+  f = frame : bot.botAvatar {
+    left: 100px,
+    top: 1070px,
+    width: 220px,
+    height: 220px,
+
+    glyph {
+      contents: dropShape
+    }
+  }
+
+  g = frame : bot.botAvatar {
+    left: 430px,
+    top: 1180px,
+    width: 220px,
+    height: 220px,
+
+    glyph {
+      contents: pebbleShape
+    }
+  }
+
+  h = frame : bot.botAvatar {
+    left: 770px,
+    top: 1056px,
+    width: 230px,
+    height: 230px,
+
+    glyph {
+      contents: burstShape
+    }
+  }
+}
+
+export agentsSlide = frame {
+  left: 3420px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: {
+    mesh-gradient: {
+      columns: 2,
+      rows: 2,
+      points: [
+        {at: point(0%, 0%), color: rgb(12.549%, 14.902%, 16.4706%)},
+        {at: point(100%, 0%), color: rgb(9.8039%, 10.1961%, 11.3725%)},
+        {at: point(0%, 100%), color: rgb(17.2549%, 21.1765%, 19.2157%)},
+        {at: point(100%, 100%), color: rgb(27.451%, 33.7255%, 37.6471%)}
+      ]
+    }
+  },
+  overflow: .clip,
+  children: [title, line, wire, t1, t2, t3, r1, r2, r3, list],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: .white,
+    contents: "Un agente\nllama a otros.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 860px,
+    fill: rgb(100%, 100%, 100%, 70%),
+    contents: "Cada modelo hace lo que mejor le sale.\nTú eliges cuál.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  list = frame : ag.agentsCard {
+    left: 80px,
+    top: 846px,
+    width: 460px,
+    transform: [2, 0, 0, 0, 2, 0],
+
+    foot {
+      display: .none
+    }
+
+    four {
+      open {
+        display: .none
+      }
+
+      time {
+        display: .none
+      }
+
+      model {
+        glyph {
+          display: .none
+        }
+      }
+
+      layout.grid.columns: [16px, 1fr, .auto]
+    }
+
+    three {
+      open {
+        display: .none
+      }
+
+      time {
+        display: .none
+      }
+
+      model {
+        glyph {
+          display: .none
+        }
+      }
+
+      layout.grid.columns: [16px, 1fr, .auto]
+    }
+
+    two {
+      open {
+        display: .none
+      }
+
+      time {
+        display: .none
+      }
+
+      model {
+        glyph {
+          display: .none
+        }
+      }
+
+      layout.grid.columns: [16px, 1fr, .auto]
+    }
+
+    one {
+      open {
+        display: .none
+      }
+
+      time {
+        display: .none
+      }
+
+      model {
+        glyph {
+          display: .none
+        }
+      }
+
+      layout.grid.columns: [16px, 1fr, .auto]
+    }
+  }
+
+  wire = frame {
+    left: 226px,
+    top: 610px,
+    width: 628px,
+    height: 4px,
+    fill: rgb(100%, 100%, 100%, 28%)
+  }
+
+  t1 = frame {
+    left: 80px,
+    top: 510px,
+    width: 280px,
+    height: 210px,
+    fill: rgb(18.0392%, 20.7843%, 22.7451%),
+    border: {color: rgb(100%, 100%, 100%, 14%), width: 2px},
+    corner-radius: 40px,
+    corner-smoothing: 0.6,
+    children: g1,
+
+    g1 = asset : i.mark {
+      left: 94px,
+      top: 59px,
+      width: 92px,
+      height: 92px,
+      contents: searchGlyph,
+      fill[0].color: .white
+    }
+  }
+
+  t2 = frame {
+    left: 400px,
+    top: 510px,
+    width: 280px,
+    height: 210px,
+    fill: rgb(18.0392%, 20.7843%, 22.7451%),
+    border: {color: rgb(100%, 100%, 100%, 14%), width: 2px},
+    corner-radius: 40px,
+    corner-smoothing: 0.6,
+    children: g2,
+
+    g2 = asset : i.mark {
+      left: 94px,
+      top: 59px,
+      width: 92px,
+      height: 92px,
+      contents: hammerGlyph,
+      fill[0].color: .white
+    }
+  }
+
+  t3 = frame {
+    left: 720px,
+    top: 510px,
+    width: 280px,
+    height: 210px,
+    fill: rgb(18.0392%, 20.7843%, 22.7451%),
+    border: {color: rgb(100%, 100%, 100%, 14%), width: 2px},
+    corner-radius: 40px,
+    corner-smoothing: 0.6,
+    children: g3,
+
+    g3 = asset : i.mark {
+      left: 94px,
+      top: 59px,
+      width: 92px,
+      height: 92px,
+      contents: eyeGlyph,
+      fill[0].color: .white
+    }
+  }
+
+  r1 = text {
+    left: 80px,
+    top: 736px,
+    width: 280px,
+    fill: .white,
+    contents: "Explora",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+
+  r2 = text {
+    left: 400px,
+    top: 736px,
+    width: 280px,
+    fill: .white,
+    contents: "Construye",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+
+  r3 = text {
+    left: 720px,
+    top: 736px,
+    width: 280px,
+    fill: .white,
+    contents: "Revisa",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Medium",
+    align: .center
+  }
+}
+
+export joinSlide = frame {
+  left: 4560px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: rgb(90.1961%, 90.9804%, 91.7647%),
+  overflow: .clip,
+  children: [title, line, copy1, copy2, card],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: rgb(9.0196%, 9.0196%, 10.1961%),
+    contents: "Nada entra\nsin tu permiso.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 860px,
+    fill: rgb(33.3333%, 33.3333%, 35.6863%),
+    contents: "Cada agente trabaja en su propia copia. Se prueba todo junto y tú decides.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  card = frame : jo.joinCard {
+    left: 80px,
+    top: 590px,
+    width: 460px,
+    transform: [2, 0, 0, 0, 2, 0],
+    shadow[0].drop-shadow.blur-radius: 60px,
+    shadow[0].drop-shadow.color: rgb(0%, 0%, 0%, 35%),
+    shadow[0].drop-shadow.offset: [0px, 24px],
+
+    why {
+      contents: "I tried both together in a copy: all 42 tests pass, and they don't touch the same lines."
+    }
+  }
+
+  copy1 = frame {
+    left: 128px,
+    top: 600px,
+    width: 824px,
+    height: 560px,
+    transform: [0.995, 0.096, 0, -0.096, 0.995, 0],
+    fill: rgb(78.8235%, 80.3922%, 81.9608%),
+    corner-radius: 44px,
+    corner-smoothing: 0.6
+  }
+
+  copy2 = frame {
+    left: 128px,
+    top: 600px,
+    width: 824px,
+    height: 560px,
+    transform: [0.998, -0.061, 0, 0.061, 0.998, 0],
+    fill: rgb(68.2353%, 70.5882%, 72.549%),
+    corner-radius: 44px,
+    corner-smoothing: 0.6
+  }
+}
+
+export menuBarSlide = frame {
+  left: 5700px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: {
+    linear-gradient: {
+      angle: 160deg,
+      stops: [
+        stop(0%, rgb(43.5294%, 50.9804%, 57.2549%)),
+        stop(100%, rgb(23.5294%, 29.0196%, 25.8824%))
+      ]
+    }
+  },
+  overflow: .clip,
+  children: [title, line, m1, m2, m3, m4, m5, panel],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: .white,
+    contents: "Siempre\na la vista.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 900px,
+    fill: rgb(100%, 100%, 100%, 82%),
+    contents: "El icono de la barra de menús cambia con lo que pasa, y respondes desde ahí.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  m1 = asset : i.mark {
+    left: 72px,
+    top: 500px,
+    width: 150px,
+    height: 150px,
+    contents: idleMark,
+    fill[0].color: .white
+  }
+
+  m2 = asset : i.mark {
+    left: 268px,
+    top: 500px,
+    width: 150px,
+    height: 150px,
+    contents: workMark,
+    fill[0].color: .white
+  }
+
+  m3 = asset : i.mark {
+    left: 464px,
+    top: 500px,
+    width: 150px,
+    height: 150px,
+    contents: needMark,
+    fill[0].color: .white
+  }
+
+  m4 = asset : i.mark {
+    left: 660px,
+    top: 500px,
+    width: 150px,
+    height: 150px,
+    contents: doneMark,
+    fill[0].color: .white
+  }
+
+  m5 = asset : i.mark {
+    left: 856px,
+    top: 500px,
+    width: 150px,
+    height: 150px,
+    contents: failedMark,
+    fill[0].color: .white
+  }
+
+  panel = frame : bar.barPanel {
+    left: 180px,
+    top: 720px,
+    transform: [2, 0, 0, 0, 2, 0]
+  }
+}
+
+export profileSlide = frame {
+  left: 6840px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: rgb(7.8431%, 7.8431%, 8.6275%),
+  overflow: .clip,
+  children: [
+    title,
+    line,
+    face,
+    name,
+    handle,
+    year,
+    s1,
+    s2,
+    s3,
+    u1,
+    u2,
+    u3,
+    note
+  ],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: .white,
+    contents: "Tu año\ncon agentes.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 860px,
+    fill: rgb(100%, 100%, 100%, 66%),
+    contents: "Un cuadro por cada día de trabajo. No es una cuenta: todo se queda en tu Mac.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  face = frame : who.photo {
+    left: 80px,
+    top: 500px,
+    width: 148px,
+    height: 148px,
+
+    initials {
+      font-size: 54
+    }
+  }
+
+  name = text {
+    left: 260px,
+    top: 512px,
+    width: 700px,
+    fill: .white,
+    contents: "Carlos Andrés",
+    font-size: 58,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    letter-spacing: -1.5%
+  }
+
+  handle = text {
+    left: 262px,
+    top: 588px,
+    width: 700px,
+    fill: rgb(100%, 100%, 100%, 62%),
+    contents: "soycanopa",
+    font-size: 36,
+    font-family: "SF Pro Display",
+    font-style: "Regular"
+  }
+
+  year = frame {
+    left: 80px,
+    top: 722px,
+    width: 920px,
+    height: 266px,
+    overflow: .clip,
+    children: cells,
+
+    cells = asset : i.mark {
+      top: 0px,
+      right: 0px,
+      width: 2074px,
+      height: 266px,
+      contents: yearShape,
+      fill[0].color: .white
+    }
+  }
+
+  s1 = text {
+    left: 80px,
+    top: 1032px,
+    width: 290px,
+    fill: .white,
+    contents: "18.4M",
+    font-size: 84,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    letter-spacing: -2.5%
+  }
+
+  s2 = text {
+    left: 420px,
+    top: 1032px,
+    width: 250px,
+    fill: .white,
+    contents: "214",
+    font-size: 84,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    letter-spacing: -2.5%
+  }
+
+  s3 = text {
+    left: 700px,
+    top: 1032px,
+    width: 300px,
+    fill: .white,
+    contents: "159",
+    font-size: 84,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    letter-spacing: -2.5%
+  }
+
+  u1 = text {
+    left: 84px,
+    top: 1136px,
+    width: 290px,
+    fill: rgb(100%, 100%, 100%, 66%),
+    contents: "tokens",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Regular"
+  }
+
+  u2 = text {
+    left: 424px,
+    top: 1136px,
+    width: 250px,
+    fill: rgb(100%, 100%, 100%, 66%),
+    contents: "chats",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Regular"
+  }
+
+  u3 = text {
+    left: 704px,
+    top: 1136px,
+    width: 300px,
+    fill: rgb(100%, 100%, 100%, 66%),
+    contents: "días activos",
+    font-size: 34,
+    font-family: "SF Pro Display",
+    font-style: "Regular"
+  }
+
+  note = text {
+    left: 84px,
+    top: 1254px,
+    width: 800px,
+    fill: rgb(100%, 100%, 100%, 50%),
+    contents: "Datos de ejemplo",
+    font-size: 26,
+    font-family: "SF Pro Display",
+    font-style: "Regular"
+  }
+}
+
+export endSlide = frame {
+  left: 7980px,
+  top: 0px,
+  width: 1080px,
+  height: 1350px,
+  fill: rgb(8.2353%, 8.2353%, 9.0196%),
+  overflow: .clip,
+  children: [ringArt, title, line],
+
+  title = text {
+    left: 80px,
+    top: 84px,
+    width: 920px,
+    fill: .white,
+    contents: "Ahora toca\nconstruirlo.",
+    font-size: 104,
+    font-family: "SF Pro Display",
+    font-style: "Semibold",
+    line-height: 1.04,
+    letter-spacing: -3%
+  }
+
+  line = text {
+    left: 84px,
+    top: 326px,
+    width: 860px,
+    fill: rgb(100%, 100%, 100%, 72%),
+    contents: "Esto es el diseño. Lo que sigue es programarlo, y lo iremos mostrando por aquí.",
+    font-size: 38,
+    font-family: "SF Pro Display",
+    font-style: "Regular",
+    line-height: 1.32
+  }
+
+  ringArt = frame : brand.symbol {
+    left: -160px,
+    top: 480px,
+    width: 1400px,
+    height: 1400px
+  }
+}

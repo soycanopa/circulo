@@ -1,15 +1,14 @@
 import "design/tokens/color.elyx" as c
-import "design/tokens/radius.elyx" as r
-import "design/components/row.elyx" as rows
 import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
 import "design/components/icon.elyx" as i
 import "crates/ui/assets/icons/folder.svg" as folderGlyph
-import "crates/ui/assets/icons/settings.svg" as settingsGlyph
 import "crates/ui/assets/icons/square-pen.svg" as penGlyph
 import "design/assets/icons/xmark.svg" as xmarkGlyph
 import "design/assets/icons/plus.svg" as plusGlyph
 import "design/assets/icons/open-new-window.svg" as openGlyph
 import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
 import "design/blocks/menu.elyx" as menus
 import "design/assets/workspaces/dot.svg" as dotGlyph
 import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
@@ -19,102 +18,28 @@ import "design/assets/workspaces/flask.svg" as flaskGlyph
 import "design/assets/workspaces/book.svg" as bookGlyph
 import "design/assets/workspaces/planet.svg" as planetGlyph
 import "design/assets/workspaces/camera.svg" as cameraGlyph
+import "design/assets/folder/back.svg" as backShape
+import "design/assets/folder/front.svg" as frontShape
+import "design/assets/folder/edge.svg" as edgeShape
+import "design/assets/workspaces/star.svg" as starGlyph
+import "design/assets/workspaces/flash.svg" as flashGlyph
+import "design/assets/workspaces/sparks.svg" as sparksGlyph
+import "design/assets/workspaces/bug.svg" as bugGlyph
+import "design/assets/workspaces/design-nib.svg" as nibGlyph
+import "design/assets/workspaces/database.svg" as databaseGlyph
+import "design/assets/workspaces/graduation-cap.svg" as capGlyph
+import "design/assets/workspaces/music-note.svg" as musicGlyph
+import "design/assets/workspaces/microphone.svg" as micGlyph
+import "design/assets/workspaces/presentation.svg" as slidesGlyph
+import "design/assets/workspaces/wallet.svg" as walletGlyph
+import "design/assets/workspaces/compass.svg" as compassGlyph
+import "design/assets/workspaces/droplet.svg" as dropletGlyph
+import "design/assets/workspaces/headset.svg" as headsetGlyph
+import "design/assets/workspaces/medal-1st.svg" as medalGlyph
+import "design/assets/workspaces/bookmark.svg" as bookmarkGlyph
 
 @with-context(appearance="light")
 file {}
-
-// One workspace in the switcher: a dot, or the filled icon you gave it. The mark on its corner says a chat in there needs you.
-@variants(currentSpace, waitingSpace)
-export space = frame {
-  left: 0px,
-  top: 0px,
-  width: 26px,
-  height: 22px,
-  layout: {stack: {justify-content: .center, align-items: .center}},
-  children: [glyph, mark],
-
-  glyph = asset : i.check {
-    width: 15px,
-    height: 15px,
-    contents: homeGlyph,
-    fill[0].color: c.color.text-faint
-  }
-
-  mark = shape {
-    left: 18px,
-    top: 2px,
-    width: 6px,
-    height: 6px,
-    display: .none,
-    ignore-stack: .true,
-    fill: c.color.waiting,
-    type: .ellipse
-  }
-}
-
-export currentSpace = frame : space {
-  left: 100px,
-  top: 0px,
-
-  glyph {
-    fill[0].color: c.color.text,
-    contents: briefcaseGlyph
-  }
-}
-
-export waitingSpace = frame : space {
-  left: 220px,
-  top: 0px,
-
-  mark {
-    display: .visible
-  }
-}
-
-// Sits between Settings and New workspace. With a single workspace it is not there.
-export switcher = frame {
-  left: 0px,
-  top: 60px,
-  height: 28px,
-  layout: {stack: {align-items: .center}},
-  fill: c.color.selection,
-  corner-radius: r.radius.pill,
-  padding: [0px, 5px],
-  children: [first, second],
-
-  first = frame : currentSpace {}
-
-  second = frame : space {}
-}
-
-export sidebarFoot = frame {
-  left: 0px,
-  top: 120px,
-  width: 264px,
-  layout: {
-    grid: {
-      columns: [28px, 1fr, 28px],
-      justify-items: .center,
-      align-items: .center
-    }
-  },
-  padding: [8px, 12px, 10px],
-  children: [prefs, spaces, add],
-
-  prefs = frame : ctl.iconButton {
-    glyph {
-      contents: settingsGlyph
-    }
-  }
-
-  spaces = frame : switcher {}
-
-  add = frame : ctl.iconButton {
-    glyph {
-      contents: plusGlyph
-    }
-  }
-}
 
 export spaceTip = frame {
   left: 0px,
@@ -177,7 +102,7 @@ export onIconChoice = frame : iconChoice {
   }
 }
 
-// Opens from the plus, over the switcher. A name is enough; the rest has a default.
+// Opens from the plus, under the title. The folder shows the icon as you pick it. A name is enough; the rest has a default.
 export newSpace = frame : menus.menuSurface {
   left: 360px,
   top: 0px,
@@ -189,9 +114,10 @@ export newSpace = frame : menus.menuSurface {
   layout.stack.item-gap: 10px,
   overrides: [
     insert(heading, after = .nil),
-    insert(field, after = heading),
-    insert(icons, after = field),
-    insert(move, after = icons),
+    insert(preview, after = heading),
+    insert(field, after = preview),
+    insert(moreIcons, after = field),
+    insert(move, after = moreIcons),
     insert(actions, after = move)
   ],
 
@@ -333,9 +259,146 @@ export newSpace = frame : menus.menuSurface {
       }
     }
   }
+
+  preview = frame {
+    height: 72px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    children: sample,
+
+    sample = frame : folder {
+      width: 80px,
+      height: 68px,
+
+      glyph {
+        contents: flaskGlyph
+      }
+
+      near {
+        corner-radius: 2.5px
+      }
+
+      middle {
+        corner-radius: 2.5px
+      }
+
+      far {
+        corner-radius: 2.5px
+      }
+    }
+  }
+
+  moreIcons = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    children: [icons, row1, row2],
+
+    row1 = frame {
+      layout: {stack: {justify-content: .space-between}},
+      children: [i1, i2, i3, i4, i5, i6, i7, i8],
+
+      i1 = frame : iconChoice {
+        glyph {
+          contents: starGlyph
+        }
+      }
+
+      i2 = frame : iconChoice {
+        glyph {
+          contents: flashGlyph
+        }
+      }
+
+      i3 = frame : iconChoice {
+        glyph {
+          contents: sparksGlyph
+        }
+      }
+
+      i4 = frame : iconChoice {
+        glyph {
+          contents: bugGlyph
+        }
+      }
+
+      i5 = frame : iconChoice {
+        glyph {
+          contents: nibGlyph
+        }
+      }
+
+      i6 = frame : iconChoice {
+        glyph {
+          contents: databaseGlyph
+        }
+      }
+
+      i7 = frame : iconChoice {
+        glyph {
+          contents: capGlyph
+        }
+      }
+
+      i8 = frame : iconChoice {
+        glyph {
+          contents: musicGlyph
+        }
+      }
+    }
+
+    row2 = frame {
+      layout: {stack: {justify-content: .space-between}},
+      children: [j1, j2, j3, j4, j5, j6, j7, j8],
+
+      j1 = frame : iconChoice {
+        glyph {
+          contents: micGlyph
+        }
+      }
+
+      j2 = frame : iconChoice {
+        glyph {
+          contents: slidesGlyph
+        }
+      }
+
+      j3 = frame : iconChoice {
+        glyph {
+          contents: walletGlyph
+        }
+      }
+
+      j4 = frame : iconChoice {
+        glyph {
+          contents: compassGlyph
+        }
+      }
+
+      j5 = frame : iconChoice {
+        glyph {
+          contents: dropletGlyph
+        }
+      }
+
+      j6 = frame : iconChoice {
+        glyph {
+          contents: headsetGlyph
+        }
+      }
+
+      j7 = frame : iconChoice {
+        glyph {
+          contents: medalGlyph
+        }
+      }
+
+      j8 = frame : iconChoice {
+        glyph {
+          contents: bookmarkGlyph
+        }
+      }
+    }
+  }
 }
 
-// Right click on a project. It lives in one workspace, so choosing another moves it.
 export projectActions = frame : menus.menuSurface {
   left: 700px,
   top: 0px,
@@ -423,7 +486,6 @@ export projectActions = frame : menus.menuSurface {
   }
 }
 
-// Right click on a workspace.
 export spaceActions = frame : menus.menuSurface {
   left: 700px,
   top: 320px,
@@ -451,6 +513,519 @@ export spaceActions = frame : menus.menuSurface {
 
     label {
       contents: "Delete workspace…"
+    }
+  }
+}
+
+// A workspace as a folder: dark glass over the papers inside, with the workspace's icon on the front. One paper for one chat, up to three. The front paper takes the colour of a chat that works or needs you.
+@variants(smallFolder)
+export folder = frame {
+  left: 1000px,
+  top: 0px,
+  width: 160px,
+  height: 136px,
+  children: [back, far, middle, near, front, edge, glyph],
+
+  back = asset : i.check {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    contents: backShape,
+    fill[0].linear-gradient.from: [50%, 0%],
+    fill[0].linear-gradient.stops[0].color: rgb(29.0196%, 29.0196%, 31.3726%),
+    fill[0].linear-gradient.stops[0].position: 0%,
+    fill[0].linear-gradient.stops[1].color: rgb(16.4706%, 16.4706%, 18.0392%),
+    fill[0].linear-gradient.stops[1].position: 100%,
+    fill[0].linear-gradient.to: [50%, 100%]
+  }
+
+  far = frame {
+    left: 56%,
+    top: 17%,
+    width: 32%,
+    height: 52%,
+    transform: [0.985, -0.174, 0, 0.174, 0.985, 0],
+    fill: rgb(78%, 78%, 80%),
+    corner-radius: 4px
+  }
+
+  middle = frame {
+    left: 38%,
+    top: 9%,
+    width: 34%,
+    height: 60%,
+    transform: [0.998, -0.07, 0, 0.07, 0.998, 0],
+    fill: rgb(88%, 88%, 90%),
+    corner-radius: 4px
+  }
+
+  near = frame {
+    left: 13%,
+    top: 8%,
+    width: 38%,
+    height: 62%,
+    transform: [0.99, 0.139, 0, -0.139, 0.99, 0],
+    fill: rgb(97%, 97%, 98%),
+    corner-radius: 4px
+  }
+
+  front = asset : i.check {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    contents: frontShape,
+    fill[0].linear-gradient.from: [50%, 0%],
+    fill[0].linear-gradient.stops[0].color: rgb(46%, 46%, 49%, 88%),
+    fill[0].linear-gradient.stops[0].position: 28%,
+    fill[0].linear-gradient.stops[1].color: rgb(25%, 25%, 27%, 96%),
+    fill[0].linear-gradient.stops[1].position: 100%,
+    fill[0].linear-gradient.to: [50%, 100%]
+  }
+
+  edge = asset : i.check {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    contents: edgeShape,
+    fill[0].color: rgb(100%, 100%, 100%, 26%)
+  }
+
+  glyph = asset : i.check {
+    left: 36%,
+    top: 51%,
+    width: 28%,
+    height: 33%,
+    contents: briefcaseGlyph,
+    fill[0].color: rgb(100%, 100%, 100%, 92%)
+  }
+}
+
+export smallFolder = frame : folder {
+  left: 1200px,
+  top: 0px,
+  width: 38px,
+  height: 32px,
+
+  near {
+    corner-radius: 1.5px
+  }
+
+  middle {
+    corner-radius: 1.5px
+  }
+
+  far {
+    corner-radius: 1.5px
+  }
+}
+
+// A workspace in the sidebar: its folder, its name, and the one thing worth knowing about it now.
+@variants(currentSpaceCard, waitingSpaceCard, emptySpaceCard)
+export spaceCard = frame {
+  left: 1000px,
+  top: 180px,
+  width: 121px,
+  height: 54px,
+  layout: {
+    grid: {
+      columns: [36px, 1fr],
+      rows: 1fr,
+      column-gap: 8px,
+      align-items: .center
+    }
+  },
+  fill: c.color.hover,
+  border: c.color.hairline,
+  corner-radius: r.radius.block,
+  corner-smoothing: 0.6,
+  padding: [0px, 6px, 0px, 8px],
+  children: [picture, words],
+
+  picture = frame : smallFolder {
+    width: 36px,
+    height: 30.6px,
+
+    glyph {
+      contents: homeGlyph
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Personal",
+      fill[0].color: c.color.text-muted
+    }
+
+    detail = text : t.tag {
+      contents: "4 chats",
+      fill[0].color: c.color.text-faint
+    }
+  }
+}
+
+export currentSpaceCard = frame : spaceCard {
+  left: 1140px,
+  top: 180px,
+  border[0].color: c.color.text-faint,
+  border[0].width: 1.5px,
+  fill[0].color: c.color.selection,
+
+  words {
+    detail {
+      fill[0].color: c.color.working,
+      contents: "1 working"
+    }
+
+    name {
+      fill[0].color: c.color.text,
+      contents: "Work"
+    }
+  }
+
+  picture {
+    glyph {
+      contents: briefcaseGlyph
+    }
+  }
+}
+
+export waitingSpaceCard = frame : spaceCard {
+  left: 1280px,
+  top: 180px,
+
+  words {
+    detail {
+      fill[0].color: c.color.waiting,
+      contents: "1 needs you"
+    }
+  }
+
+  picture {
+    near {
+      fill[0].color: c.color.waiting
+    }
+  }
+}
+
+export emptySpaceCard = frame : spaceCard {
+  left: 1420px,
+  top: 180px,
+
+  picture {
+    near {
+      display: .none
+    }
+
+    middle {
+      display: .none
+    }
+
+    far {
+      display: .none
+    }
+
+    glyph {
+      contents: flaskGlyph
+    }
+  }
+
+  words {
+    name {
+      contents: "Freelance"
+    }
+
+    detail {
+      contents: "Empty"
+    }
+  }
+}
+
+export spaceGrid = frame {
+  left: 1000px,
+  top: 260px,
+  width: 248px,
+  layout: {
+    grid: {
+      columns: [1fr, 1fr],
+      column-gap: 6px,
+      row-gap: 6px,
+      justify-items: .stretch
+    }
+  },
+  children: [first, second],
+
+  first = frame : currentSpaceCard {
+    width: 100%,
+
+    picture {
+      near {
+        fill[0].color: c.color.working
+      }
+    }
+  }
+
+  second = frame : spaceCard {
+    width: 100%
+  }
+}
+
+// Beside a lone workspace. It goes once there is a second one.
+export addSpaceCard = frame {
+  left: 1560px,
+  top: 180px,
+  width: 121px,
+  height: 54px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  border: {color: c.color.border-strong, dash: [4px, 4px]},
+  corner-radius: r.radius.block,
+  corner-smoothing: 0.6,
+  children: [glyph, label],
+
+  glyph = asset : i.check {
+    width: 13px,
+    height: 13px,
+    contents: plusGlyph,
+    fill[0].color: c.color.text-muted
+  }
+
+  label = text : t.meta {
+    contents: "New",
+    fill[0].color: c.color.text-muted
+  }
+}
+
+// Under the fourth folder. It speaks for the ones it hides: grey, amber or coral, whichever matters most.
+export moreSpaces = frame {
+  left: 1000px,
+  top: 340px,
+  width: 248px,
+  height: 26px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  corner-radius: r.radius.row,
+  children: [label, state, arrow],
+
+  label = text : t.meta {
+    contents: "3 more",
+    fill[0].color: c.color.text-muted
+  }
+
+  state = text : t.meta {
+    display: .none,
+    contents: "1 needs you",
+    fill[0].color: c.color.waiting
+  }
+
+  arrow = asset : i.chevronDown {}
+}
+
+export fourSpaces = frame {
+  left: 1000px,
+  top: 400px,
+  width: 248px,
+  layout: {
+    grid: {
+      columns: [1fr, 1fr],
+      column-gap: 6px,
+      row-gap: 6px,
+      justify-items: .stretch
+    }
+  },
+  children: [work, personal, freelance, studies],
+
+  work = frame : currentSpaceCard {
+    width: 100%,
+
+    picture {
+      near {
+        fill[0].color: c.color.working
+      }
+    }
+  }
+
+  personal = frame : spaceCard {
+    width: 100%
+  }
+
+  freelance = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: flaskGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Freelance"
+      }
+
+      detail {
+        contents: "9 chats"
+      }
+    }
+  }
+
+  studies = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      far {
+        display: .none
+      }
+
+      glyph {
+        contents: capGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Studies"
+      }
+
+      detail {
+        contents: "2 chats"
+      }
+    }
+  }
+}
+
+export allSpaces = frame {
+  left: 1300px,
+  top: 400px,
+  width: 248px,
+  layout: {
+    grid: {
+      columns: [1fr, 1fr],
+      column-gap: 6px,
+      row-gap: 6px,
+      justify-items: .stretch
+    }
+  },
+  children: [work, personal, freelance, studies, music, photos, health],
+
+  work = frame : currentSpaceCard {
+    width: 100%,
+
+    picture {
+      near {
+        fill[0].color: c.color.working
+      }
+    }
+  }
+
+  personal = frame : spaceCard {
+    width: 100%
+  }
+
+  freelance = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: flaskGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Freelance"
+      }
+
+      detail {
+        contents: "9 chats"
+      }
+    }
+  }
+
+  studies = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      far {
+        display: .none
+      }
+
+      glyph {
+        contents: capGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Studies"
+      }
+
+      detail {
+        contents: "2 chats"
+      }
+    }
+  }
+
+  music = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: musicGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Music"
+      }
+
+      detail {
+        contents: "6 chats"
+      }
+    }
+  }
+
+  photos = frame : spaceCard {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: cameraGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Photos"
+      }
+
+      detail {
+        contents: "3 chats"
+      }
+    }
+  }
+
+  health = frame : emptySpaceCard {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: heartGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Health"
+      }
     }
   }
 }

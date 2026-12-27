@@ -1,0 +1,142 @@
+import "design/tokens/color.elyx" as c
+import "crates/ui/assets/icons/alert.svg" as alertGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/composer.elyx" as comp
+import "design/blocks/attach.elyx" as at
+import "design/screens/session.elyx" as talk
+import "design/screens/working.elyx" as work
+
+export dropFiles = frame : talk.session {
+  doc: "Dragging files over the window turns the whole conversation into the target, so there is nothing to aim at. Pasting an image does the same without this step.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(zone, after = talk.window.appWindow.edge)],
+
+  zone = frame : at.dropZone {
+    left: 272px,
+    top: 16px,
+    ignore-stack: .true
+  }
+}
+
+export attached = frame : talk.session {
+  doc: "Images show as images. A long paste becomes a file, so the field stays readable. A file that can't go is named and left out; the others stay.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      dock {
+        overrides: [insert(notice, after = .nil)],
+
+        composer {
+          overrides: [insert(row, after = .nil)],
+
+          controls {
+            right {
+              @with-variant(ctl.readySend)
+              send {}
+            }
+          }
+
+          field {
+            value {
+              fill[0].color: c.color.text,
+              contents: "This is before and after. Why did the button move?"
+            }
+
+            caret {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+  }
+
+  row = frame : at.attachRow {}
+
+  notice = frame : comp.offlineTray {
+    state {
+      fill[0].color: c.color.text-muted,
+      contents: alertGlyph
+    }
+
+    reconnect {
+      display: .none
+    }
+
+    quit {
+      display: .none
+    }
+
+    label {
+      contents: "demo.mov was left out. Only images and text files can go."
+    }
+  }
+}
+
+export sentFiles = frame : work.working {
+  doc: "In the chat, images sit over the message and files under it. A click opens them. If the model can't see images, the composer says so before you send.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          turn {
+            prompt {
+              bubble {
+                overrides: [insert(pictures, after = .nil)],
+
+                file {
+                  name {
+                    contents: "test-run.log"
+                  }
+
+                  display: .visible
+                }
+
+                message {
+                  contents: "This is before and after. Why did the button move?"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  pictures = frame {
+    layout: {stack: {item-gap: 8px}},
+    padding: [4px, 0px, 2px],
+    children: [one, two],
+
+    one = frame : at.sentShot {}
+
+    two = frame : at.sentShot {
+      a {
+        width: 44px
+      }
+
+      b {
+        height: 14px
+      }
+    }
+  }
+}
+
+export openImage = frame : talk.session {
+  doc: "An image opened. Escape or a click outside closes it. It can be copied, or opened in Preview.",
+  left: 1620px,
+  top: 1000px,
+  overrides: [insert(view, after = talk.window.appWindow.edge)],
+
+  view = frame : at.viewer {
+    left: 0px,
+    top: 0px,
+    ignore-stack: .true
+  }
+}

@@ -1,0 +1,1230 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "design/assets/providers/deepseek.svg" as deepseekGlyph
+import "design/components/control.elyx" as ctl
+import "design/components/setting.elyx" as st
+
+@with-context(appearance="light")
+file {}
+
+// Heads a page inside a section, and leads back to it.
+export detailHead = frame {
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  children: [back, main],
+
+  back = frame {
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    children: [arrow, label],
+
+    arrow = asset : i.arrowLeft {
+      width: 14px,
+      height: 14px
+    }
+
+    label = text : t.body {
+      contents: "Providers",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  main = frame : st.pageHead {
+    width: 100%
+  }
+}
+
+@variants(codeInput)
+export input = frame {
+  left: 0px,
+  top: 100px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  children: [label, box, note],
+
+  label = text : t.body {
+    contents: "Name"
+  }
+
+  box = frame {
+    min-height: 36px,
+    layout: {stack: {align-items: .center}},
+    fill: c.color.surface,
+    border: c.color.border-strong,
+    corner-radius: r.radius.control,
+    padding: [8px, 12px],
+    children: value,
+
+    value = text : t.body {
+      width: 100%,
+      contents: "Release notes"
+    }
+  }
+
+  note = text : t.meta {
+    width: 100%,
+    display: .none,
+    contents: ""
+  }
+}
+
+export codeInput = frame : input {
+  left: 0px,
+  top: 200px,
+
+  label {
+    contents: "Command"
+  }
+
+  box {
+    value {
+      contents: "npx -y @playwright/mcp@latest",
+      font-size: 12,
+      font-family: "Menlo"
+    }
+  }
+}
+
+export formEnd = frame {
+  left: 0px,
+  top: 300px,
+  width: 640px,
+  layout: {stack: {justify-content: .end, item-gap: 8px}},
+  children: [cancel, save],
+
+  cancel = frame : ctl.quietButton {
+    label {
+      contents: "Cancel"
+    }
+  }
+
+  save = frame : ctl.button {
+    label {
+      contents: "Save"
+    }
+  }
+}
+
+export providerPage = frame {
+  left: 700px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, account, models],
+
+  head = frame : detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "Claude Code"
+        }
+
+        detail {
+          contents: "Ready. Version 2.4.1, at ~/.local/bin/claude"
+        }
+      }
+    }
+  }
+
+  account = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(sign, after = .nil),
+      insert(used, after = sign),
+      insert(allowed, after = used)
+    ]
+  }
+
+  models = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Models. Off, one leaves the menu."
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(one, after = .nil),
+        insert(two, after = one),
+        insert(three, after = two)
+      ]
+    }
+  }
+
+  sign = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: claudeGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Subscription"
+      }
+
+      detail {
+        contents: "Claude Code keeps the sign-in, not Circulo"
+      }
+    }
+
+    action {
+      label {
+        contents: "Sign out"
+      }
+    }
+  }
+
+  used = frame : st.pickRow {
+    width: 100%,
+
+    choice {
+      fill[0]: .nil,
+      border[0]: .nil,
+
+      chevron {
+        display: .none
+      }
+
+      label {
+        contents: "62%"
+      }
+    }
+
+    words {
+      detail {
+        contents: "As Claude Code reports it. Starts over at 18:00."
+      }
+
+      name {
+        contents: "Plan use"
+      }
+    }
+  }
+
+  allowed = frame : st.switchRow {
+    width: 100%,
+    border[0]: .nil,
+
+    words {
+      detail {
+        contents: "Off, its chats can be read but not continued"
+      }
+
+      name {
+        contents: "Use it in Circulo"
+      }
+    }
+  }
+
+  one = frame : st.switchRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Claude Opus 4.7"
+      }
+
+      detail {
+        contents: "Starred"
+      }
+    }
+  }
+
+  two = frame : st.switchRow {
+    width: 100%,
+
+    words {
+      detail {
+        contents: "In the menu"
+      }
+
+      name {
+        contents: "Claude Sonnet 4.6"
+      }
+    }
+  }
+
+  three = frame : st.switchRow {
+    width: 100%,
+    border[0]: .nil,
+
+    @with-variant(ctl.toggle)
+    switch {}
+
+    words {
+      detail {
+        contents: "Not in the menu"
+      }
+
+      name {
+        contents: "Claude Haiku 4.5"
+      }
+    }
+  }
+}
+
+export skillPage = frame {
+  left: 1400px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, name, usage, body, who, end],
+
+  head = frame : detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "New skill"
+        }
+
+        detail {
+          contents: "Or drop a folder that has a SKILL.md"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Skills"
+      }
+    }
+  }
+
+  name = frame : input {
+    width: 100%
+  }
+
+  usage = frame : input {
+    width: 100%,
+
+    label {
+      contents: "When to use it"
+    }
+
+    box {
+      value {
+        contents: "Writing release notes or a changelog from commits"
+      }
+    }
+
+    note {
+      display: .visible,
+      contents: "The agent reads only this line until a task calls for the skill."
+    }
+  }
+
+  body = frame : input {
+    width: 100%,
+
+    box {
+      min-height: 130px,
+
+      value {
+        contents: "Read the commits since the last tag. Group them by what the user notices, not by file. Leave out refactors and tests.\n\nOne line each, starting with a verb. End with the fixes."
+      }
+
+      layout.stack.align-items: .start
+    }
+
+    label {
+      contents: "What to do"
+    }
+  }
+
+  who = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(agents, after = .nil), insert(place, after = agents)]
+  }
+
+  end = frame : formEnd {
+    width: 100%,
+
+    save {
+      label {
+        contents: "Add skill"
+      }
+    }
+  }
+
+  agents = frame : st.pickRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Who can use it"
+      }
+
+      detail {
+        contents: "Bots can only read with it"
+      }
+    }
+
+    choice {
+      label {
+        contents: "Agents and bots"
+      }
+    }
+  }
+
+  place = frame : st.pickRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      label {
+        contents: "Every project"
+      }
+    }
+
+    words {
+      detail {
+        contents: "In a project it is shared through the repository"
+      }
+
+      name {
+        contents: "Available in"
+      }
+    }
+  }
+}
+
+export serverPage = frame {
+  left: 2100px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, name, kind, command, secret, tested, end],
+
+  head = frame : detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "New server"
+        }
+
+        detail {
+          contents: "It runs on this Mac with your permissions. Add only ones you trust."
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "MCP servers"
+      }
+    }
+  }
+
+  name = frame : input {
+    width: 100%,
+
+    box {
+      value {
+        contents: "Playwright"
+      }
+    }
+  }
+
+  kind = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(how, after = .nil)]
+  }
+
+  command = frame : codeInput {
+    width: 100%
+  }
+
+  secret = frame : codeInput {
+    width: 100%,
+
+    label {
+      contents: "Variables"
+    }
+
+    box {
+      value {
+        contents: "PLAYWRIGHT_TOKEN  ••••••••••••"
+      }
+    }
+
+    note {
+      display: .visible,
+      contents: "Values are kept in the macOS Keychain, and Circulo doesn't show them again."
+    }
+  }
+
+  tested = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [state, label],
+
+    state = asset : i.stateDone {}
+
+    label = text : t.body {
+      contents: "Connected. 21 tools, 9 of them only read.",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  end = frame : formEnd {
+    width: 100%,
+
+    cancel {
+      label {
+        contents: "Test again"
+      }
+    }
+
+    save {
+      label {
+        contents: "Add server"
+      }
+    }
+  }
+
+  how = frame : st.segmentRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      one {
+        display: .none
+      }
+
+      three {
+        label {
+          contents: "Address"
+        }
+      }
+
+      two {
+        label {
+          contents: "Command"
+        }
+      }
+    }
+
+    words {
+      detail {
+        contents: "A command on this Mac, or an address"
+      }
+
+      name {
+        contents: "How it connects"
+      }
+    }
+  }
+}
+
+export rolePage = frame {
+  left: 0px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, name, usage, body, rules, end],
+
+  head = frame : detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "New role"
+        }
+
+        detail {
+          contents: "A kind of job an agent can hand to another"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Orchestration"
+      }
+    }
+  }
+
+  name = frame : input {
+    width: 100%,
+
+    box {
+      value {
+        contents: "Write docs"
+      }
+    }
+  }
+
+  usage = frame : input {
+    width: 100%,
+
+    label {
+      contents: "When to call it"
+    }
+
+    box {
+      value {
+        contents: "The code is done and a document describes it"
+      }
+    }
+  }
+
+  body = frame : input {
+    width: 100%,
+
+    box {
+      min-height: 72px,
+
+      value {
+        contents: "Read the change first. Edit the document that already covers it instead of adding a new one. Short sentences."
+      }
+
+      layout.stack.align-items: .start
+    }
+
+    label {
+      contents: "Instructions"
+    }
+  }
+
+  rules = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(model, after = .nil),
+      insert(edits, after = model),
+      insert(runs, after = edits)
+    ]
+  }
+
+  end = frame : formEnd {
+    width: 100%,
+
+    save {
+      label {
+        contents: "Add role"
+      }
+    }
+  }
+
+  model = frame : st.pickRow {
+    width: 100%,
+
+    choice {
+      glyph {
+        fill[0].color: c.color.text,
+        contents: deepseekGlyph,
+        display: .visible
+      }
+
+      detail {
+        contents: "Low",
+        display: .visible
+      }
+
+      label {
+        contents: "DeepSeek V4 Flash"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Only you change it, never the agent"
+      }
+
+      name {
+        contents: "Model"
+      }
+    }
+  }
+
+  edits = frame : st.segmentRow {
+    width: 100%,
+
+    choice {
+      three {
+        display: .none
+      }
+
+      one {
+        label {
+          contents: "Read"
+        }
+      }
+
+      two {
+        label {
+          contents: "Edit"
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Files"
+      }
+
+      detail {
+        contents: "Editing happens in its own worktree"
+      }
+    }
+  }
+
+  runs = frame : st.pickRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      label {
+        contents: "Ask"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Never more than the agent that calls it"
+      }
+
+      name {
+        contents: "Commands"
+      }
+    }
+  }
+}
+
+export projectPage = frame {
+  left: 700px,
+  top: 900px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, basics, setup, copied, tested, end],
+
+  head = frame : detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "circulo"
+        }
+
+        detail {
+          contents: "~/Projects/circulo, on main"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Projects"
+      }
+    }
+  }
+
+  basics = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(space, after = .nil), insert(agent, after = space)]
+  }
+
+  setup = frame : codeInput {
+    width: 100%,
+
+    label {
+      contents: "Before an agent works in its own copy, run"
+    }
+
+    box {
+      value {
+        contents: "cargo fetch"
+      }
+    }
+
+    note {
+      display: .visible,
+      contents: "A copy has only what Git tracks. Install here what the tests need."
+    }
+  }
+
+  copied = frame : codeInput {
+    width: 100%,
+
+    label {
+      contents: "Files Git ignores to copy in"
+    }
+
+    box {
+      value {
+        contents: ".env.test"
+      }
+    }
+
+    note {
+      display: .visible,
+      contents: "One for each line. Agents can read them, so leave real secrets out."
+    }
+  }
+
+  tested = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [state, label],
+
+    state = asset : i.stateDone {}
+
+    label = text : t.body {
+      contents: "Tried in a new copy: ready in 14 s, 210 MB",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  end = frame : formEnd {
+    width: 100%,
+
+    cancel {
+      label {
+        contents: "Try it"
+      }
+    }
+  }
+
+  space = frame : st.pickRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Workspace"
+      }
+
+      detail {
+        contents: "Its chats go with it"
+      }
+    }
+
+    choice {
+      label {
+        contents: "Work"
+      }
+    }
+  }
+
+  agent = frame : st.pickRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      label {
+        contents: "Same as everywhere"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Over the one for all projects"
+      }
+
+      name {
+        contents: "Model for new tasks here"
+      }
+    }
+  }
+}
+
+export keyRow = frame {
+  left: 1400px,
+  top: 840px,
+  width: 310px,
+  height: 38px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  padding: [0px, 14px],
+  children: [label, key],
+
+  label = text : t.body {
+    contents: "New task"
+  }
+
+  key = frame : ctl.keyHint {
+    label {
+      fill[0].color: c.color.text-muted,
+      contents: "⌘N"
+    }
+  }
+}
+
+export keysPage = frame {
+  left: 1400px,
+  top: 920px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, columns],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Shortcuts"
+      }
+
+      detail {
+        contents: "Click one and press the new keys"
+      }
+    }
+  }
+
+  columns = frame {
+    layout: {
+      grid: {columns: [1fr, 1fr], column-gap: 20px, justify-items: .stretch}
+    },
+    children: [near, far],
+
+    near = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [ca, la, cb, lb],
+
+      ca = text : st.groupTitle {
+        contents: "Get around"
+      }
+
+      la = frame : st.settingGroup {
+        width: 100%,
+        overrides: [
+          insert(a, after = .nil),
+          insert(b, after = a),
+          insert(d, after = b),
+          insert(e, after = d),
+          insert(f, after = e),
+          insert(g, after = f)
+        ]
+      }
+
+      cb = text : st.groupTitle {
+        contents: "Panels"
+      }
+
+      lb = frame : st.settingGroup {
+        width: 100%,
+        overrides: [
+          insert(side, after = .nil),
+          insert(changes, after = side),
+          insert(shell, after = changes)
+        ]
+      }
+    }
+
+    far = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [ca, la, cb, lb],
+
+      ca = text : st.groupTitle {
+        contents: "Write"
+      }
+
+      la = frame : st.settingGroup {
+        width: 100%,
+        overrides: [
+          insert(send, after = .nil),
+          insert(steer, after = send),
+          insert(line, after = steer),
+          insert(attach, after = line),
+          insert(model, after = attach),
+          insert(call, after = model)
+        ]
+      }
+
+      cb = text : st.groupTitle {
+        contents: "Answer an agent"
+      }
+
+      lb = frame : st.settingGroup {
+        width: 100%,
+        overrides: [
+          insert(allow, after = .nil),
+          insert(reject, after = allow),
+          insert(option, after = reject)
+        ]
+      }
+    }
+  }
+
+  a = frame : keyRow {
+    width: 100%
+  }
+
+  b = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Search everything"
+    }
+
+    key {
+      label {
+        contents: "⌘K"
+      }
+    }
+  }
+
+  d = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Find in this chat"
+    }
+
+    key {
+      label {
+        contents: "⌘F"
+      }
+    }
+  }
+
+  e = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Chat above, below"
+    }
+
+    key {
+      label {
+        contents: "⌘↑ ⌘↓"
+      }
+    }
+  }
+
+  f = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Go to a workspace"
+    }
+
+    key {
+      label {
+        contents: "⌃1 to ⌃9"
+      }
+    }
+  }
+
+  g = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Settings"
+    }
+
+    key {
+      label {
+        contents: "⌘,"
+      }
+    }
+  }
+
+  side = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Sidebar"
+    }
+
+    key {
+      label {
+        contents: "⌘B"
+      }
+    }
+  }
+
+  changes = frame : keyRow {
+    width: 100%,
+
+    key {
+      label {
+        contents: "⇧⌘D"
+      }
+    }
+
+    label {
+      contents: "Changes"
+    }
+  }
+
+  shell = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Terminal"
+    }
+
+    key {
+      label {
+        contents: "⌘J"
+      }
+    }
+  }
+
+  send = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Send, or queue"
+    }
+
+    key {
+      label {
+        contents: "↵"
+      }
+    }
+  }
+
+  steer = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Steer"
+    }
+
+    key {
+      label {
+        contents: "⌘↵"
+      }
+    }
+  }
+
+  line = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "New line"
+    }
+
+    key {
+      label {
+        contents: "⇧↵"
+      }
+    }
+  }
+
+  attach = frame : keyRow {
+    width: 100%,
+
+    key {
+      label {
+        contents: "⇧⌘A"
+      }
+    }
+
+    label {
+      contents: "Attach files"
+    }
+  }
+
+  model = frame : keyRow {
+    width: 100%,
+
+    key {
+      label {
+        contents: "⇧⌘M"
+      }
+    }
+
+    label {
+      contents: "Choose a model"
+    }
+  }
+
+  call = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Call, or point to"
+    }
+
+    key {
+      label {
+        contents: "/ or @"
+      }
+    }
+  }
+
+  allow = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Allow once"
+    }
+
+    key {
+      label {
+        contents: "↵"
+      }
+    }
+  }
+
+  reject = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Reject, or stop"
+    }
+
+    key {
+      label {
+        contents: "esc"
+      }
+    }
+  }
+
+  option = frame : keyRow {
+    width: 100%,
+
+    label {
+      contents: "Pick an option"
+    }
+
+    key {
+      label {
+        contents: "1 to 9"
+      }
+    }
+  }
+}

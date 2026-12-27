@@ -1,9 +1,9 @@
 import "design/tokens/color.elyx" as c
 import "design/assets/states/waiting.svg" as waitingGlyph
-import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
-import "design/blocks/card.elyx" as cards
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/conversation.elyx" as talk
+import "design/blocks/card.elyx" as cards
 
 export permission = frame : window.appWindow {
   doc: "The agent asks before it runs a command, shown whole. Coral marks one thing in the app: this needs you. Return allows once, Escape rejects.",
@@ -55,6 +55,25 @@ export permission = frame : window.appWindow {
         state {
           fill[0].color: c.color.waiting,
           contents: waitingGlyph
+        }
+      }
+    }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+          }
         }
       }
     }

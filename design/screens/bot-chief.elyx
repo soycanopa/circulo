@@ -1,12 +1,12 @@
-import "design/components/row.elyx" as rows
 import "design/tokens/color.elyx" as c
 import "design/components/text.elyx" as t
 import "design/assets/states/waiting.svg" as waitingGlyph
 import "design/components/control.elyx" as ctl
 import "design/blocks/window.elyx" as window
-import "design/blocks/turn.elyx" as turn
+import "design/components/row.elyx" as rows
 import "design/blocks/bot.elyx" as bot
 import "design/assets/bots/circle.svg" as circleShape
+import "design/blocks/turn.elyx" as turn
 
 export chief = frame : window.appWindow {
   doc: "Chief, the bot Circulo makes for you. It opens with what comes first across every chat, links each one, and suggests a bot when it sees the same job twice.",
@@ -115,8 +115,8 @@ export chief = frame : window.appWindow {
     actions {
       team {
         chief {
-          fill[0].color: c.color.selection,
           border[0].color: c.color.border,
+          fill[0].color: c.color.selection,
 
           label {
             fill[0].color: c.color.text
@@ -125,6 +125,23 @@ export chief = frame : window.appWindow {
 
         watcher {
           display: .none
+        }
+      }
+
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+          }
         }
       }
     }

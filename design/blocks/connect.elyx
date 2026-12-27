@@ -1,0 +1,273 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
+import "design/assets/icons/copy.svg" as copyGlyph
+import "design/components/control.elyx" as ctl
+import "design/components/setting.elyx" as st
+
+@with-context(appearance="light")
+file {}
+
+// Nothing to talk to yet. One agent is enough.
+export pickAgent = frame {
+  left: 0px,
+  top: 0px,
+  width: 520px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 24px}},
+  children: [mark, words, list, again],
+
+  mark = asset : i.mark {
+    width: 56px,
+    height: 56px
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    children: [title, detail],
+
+    title = text : t.display {
+      contents: "Connect an agent"
+    }
+
+    detail = text : t.prose {
+      width: 100%,
+      contents: "Circulo works with the coding agents on this Mac, with the account you already have. One is enough to start.",
+      align: .center,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(claude, after = .nil),
+      insert(opencode, after = claude),
+      insert(codex, after = opencode)
+    ]
+  }
+
+  again = frame : ctl.plainButton {
+    label {
+      contents: "I installed one, look again"
+    }
+  }
+
+  claude = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: claudeGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Claude Code"
+      }
+
+      detail {
+        contents: "On this Mac, signed out"
+      }
+    }
+
+    action {
+      label {
+        contents: "Sign in"
+      }
+    }
+  }
+
+  opencode = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: opencodeGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "OpenCode"
+      }
+
+      detail {
+        contents: "Many providers, with your own keys"
+      }
+    }
+  }
+
+  codex = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    words {
+      detail {
+        contents: "With a ChatGPT account or a key"
+      }
+    }
+  }
+}
+
+// Shows the maker's own command before it runs, and its output while it does.
+export installAgent = frame {
+  left: 600px,
+  top: 0px,
+  width: 520px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 24px}},
+  children: [mark, words, command, actions],
+
+  mark = asset : i.opencode {
+    width: 48px,
+    height: 48px
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    children: [title, detail],
+
+    title = text : t.display {
+      contents: "Install OpenCode"
+    }
+
+    detail = text : t.prose {
+      width: 100%,
+      contents: "This is the command from opencode.ai. Circulo runs it for you, or you can run it in your own terminal.",
+      align: .center,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  command = frame {
+    width: 100%,
+    layout: {grid: {columns: [1fr, 28px], align-items: .center}},
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.block,
+    padding: [8px, 8px, 8px, 16px],
+    children: [source, copy],
+
+    source = text : t.code {
+      contents: "curl -fsSL https://opencode.ai/v2/install | bash"
+    }
+
+    copy = frame : ctl.iconButton {
+      glyph {
+        contents: copyGlyph
+      }
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {item-gap: 8px}},
+    children: [run, back],
+
+    run = frame : ctl.button {
+      label {
+        contents: "Run it"
+      }
+    }
+
+    back = frame : ctl.quietButton {
+      label {
+        contents: "Back"
+      }
+    }
+  }
+}
+
+// The agent signs in by itself, in the browser. Circulo only waits.
+export signIn = frame {
+  left: 1200px,
+  top: 0px,
+  width: 460px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 24px}},
+  children: [mark, words, wait, actions],
+
+  mark = asset : i.claude {
+    width: 48px,
+    height: 48px
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    children: [title, detail],
+
+    title = text : t.display {
+      contents: "Finish in your browser"
+    }
+
+    detail = text : t.prose {
+      width: 100%,
+      contents: "Claude Code opened its own sign-in page. Circulo never sees your password or your key.",
+      align: .center,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  wait = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [state, label],
+
+    state = asset : i.stateWorking {}
+
+    label = text : t.body {
+      contents: "Waiting for Claude Code",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {item-gap: 8px}},
+    children: [open, back],
+
+    open = frame : ctl.quietButton {
+      label {
+        contents: "Open the page again"
+      }
+    }
+
+    back = frame : ctl.plainButton {
+      label {
+        contents: "Cancel"
+      }
+    }
+  }
+}
+
+export installFailed = frame : installAgent {
+  left: 600px,
+  top: 460px,
+
+  command {
+    source {
+      width: 100%,
+      contents: "curl: (6) Could not resolve host: opencode.ai"
+    }
+  }
+
+  actions {
+    run {
+      label {
+        contents: "Try again"
+      }
+    }
+  }
+
+  words {
+    detail {
+      contents: "The command stopped before it finished, with code 6. This is the last thing it said."
+    }
+
+    title {
+      contents: "OpenCode did not install"
+    }
+  }
+}

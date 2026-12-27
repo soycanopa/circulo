@@ -103,6 +103,25 @@ export agentsOpen = frame : q.queue {
         }
       }
     }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+          }
+        }
+      }
+    }
   }
 
   called = frame : ag.agentsCard {

@@ -1,11 +1,11 @@
 import "design/tokens/color.elyx" as c
-import "design/tokens/radius.elyx" as r
-import "design/tokens/space.elyx" as s
 import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
 import "design/components/icon.elyx" as i
 import "design/assets/icons/git-compare.svg" as compareGlyph
 import "design/assets/icons/cpu.svg" as cpuGlyph
 import "design/assets/states/idle.svg" as idleGlyph
+import "design/tokens/space.elyx" as s
 import "design/components/row.elyx" as rows
 
 @with-context(appearance="light")
@@ -176,12 +176,12 @@ export palette = frame {
         contents: compareGlyph
       }
 
-      label {
-        contents: "Review changes in Permission card"
+      hint {
+        contents: "⇧⌘D"
       }
 
-      hint {
-        contents: "⌘⇧D"
+      label {
+        contents: "Review changes in Permission card"
       }
     }
 
@@ -190,12 +190,12 @@ export palette = frame {
         contents: cpuGlyph
       }
 
-      label {
-        contents: "Switch model"
+      hint {
+        contents: "⇧⌘M"
       }
 
-      hint {
-        contents: "⌘⇧M"
+      label {
+        contents: "Switch model"
       }
     }
   }

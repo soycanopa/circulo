@@ -1,0 +1,355 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/components/row.elyx" as rows
+import "design/blocks/settings-pages.elyx" as pages
+import "design/blocks/menubar.elyx" as bar
+import "design/assets/menubar/need.svg" as needMark
+import "design/assets/menubar/work-1.svg" as work1
+import "design/assets/menubar/done.svg" as doneMark
+import "design/assets/menubar/failed.svg" as failedMark
+import "design/assets/menubar/off.svg" as offMark
+
+export menuBarOpen = frame {
+  doc: "Circulo from any app. What needs you comes first and can be answered here; then each workspace with its chats. A click on a chat opens it.",
+  left: 0px,
+  top: 0px,
+  width: 760px,
+  height: 760px,
+  fill: {
+    linear-gradient: {
+      angle: 160deg,
+      stops: [
+        stop(0%, rgb(35.6863%, 41.9608%, 47.0588%)),
+        stop(100%, rgb(22.3529%, 27.0588%, 24.3137%))
+      ]
+    }
+  },
+  corner-radius: 16px,
+  overflow: .clip,
+  children: [strip, panel],
+
+  strip = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 32px,
+    layout: {
+      stack: {justify-content: .end, align-items: .center, item-gap: 14px}
+    },
+    fill: rgb(0%, 0%, 0%, 32%),
+    padding: [0px, 18px],
+    children: [mine, battery, day, hour],
+
+    mine = frame : bar.openBarIcon {
+      count {
+        contents: "1"
+      }
+    }
+
+    battery = text : t.body {
+      contents: "84%",
+      fill[0].color: .white
+    }
+
+    day = text : t.body {
+      contents: "Sun Dec 27",
+      fill[0].color: .white
+    }
+
+    hour = text : t.body {
+      contents: "10:28",
+      fill[0].color: .white
+    }
+  }
+
+  panel = frame : bar.barPanel {
+    left: 370px,
+    top: 40px
+  }
+}
+
+export menuBarQuiet = frame : menuBarOpen {
+  doc: "Nothing to answer. The icon goes round while a chat works, and the list starts with the workspaces.",
+  left: 1100px,
+  top: 0px,
+
+  panel {
+    gap1 {
+      display: .none
+    }
+
+    ask {
+      display: .none
+    }
+  }
+
+  strip {
+    mine {
+      count {
+        display: .none
+      }
+
+      mark {
+        contents: work1
+      }
+    }
+  }
+}
+
+export menuBarStates = frame {
+  doc: "The icon says what is going on by its shape, so it reads in black, in white and standing still. Only one state at a time: needs you, failed, working, done, quiet.",
+  left: 0px,
+  top: 900px,
+  width: 900px,
+  layout: {
+    grid: {
+      columns: [1fr, 1fr, 1fr],
+      column-gap: 16px,
+      row-gap: 16px,
+      justify-items: .stretch
+    }
+  },
+  fill: c.color.canvas,
+  corner-radius: 16px,
+  padding: 32px,
+  children: [quiet, works, needs, done, failed, off],
+
+  quiet = frame : bar.stateCard {
+    width: 100%
+  }
+
+  works = frame : bar.stateCard {
+    width: 100%,
+
+    frames {
+      f1 {
+        contents: work1
+      }
+
+      f2 {
+        display: .visible
+      }
+
+      f3 {
+        display: .visible
+      }
+
+      f4 {
+        display: .visible
+      }
+    }
+
+    sizes {
+      dark {
+        d {
+          mark {
+            contents: work1
+          }
+        }
+      }
+
+      light {
+        l {
+          mark {
+            contents: work1
+          }
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Working"
+      }
+
+      detail {
+        contents: "The dot goes round the ring, once every 2 seconds. More chats don't make it faster."
+      }
+    }
+  }
+
+  needs = frame : bar.stateCard {
+    width: 100%,
+
+    frames {
+      f1 {
+        contents: needMark
+      }
+    }
+
+    sizes {
+      dark {
+        d {
+          mark {
+            contents: needMark
+          }
+
+          count {
+            display: .visible
+          }
+        }
+      }
+
+      light {
+        l {
+          mark {
+            contents: needMark
+          }
+
+          count {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Needs you"
+      }
+
+      detail {
+        contents: "The dot falls to the centre and beats twice. Then it holds still, with the number beside it."
+      }
+    }
+  }
+
+  done = frame : bar.stateCard {
+    width: 100%,
+
+    frames {
+      f1 {
+        contents: doneMark
+      }
+    }
+
+    sizes {
+      dark {
+        d {
+          mark {
+            contents: doneMark
+          }
+        }
+      }
+
+      light {
+        l {
+          mark {
+            contents: doneMark
+          }
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Finished"
+      }
+
+      detail {
+        contents: "The ring closes and the check draws itself. After 4 seconds it goes back to quiet."
+      }
+    }
+  }
+
+  failed = frame : bar.stateCard {
+    width: 100%,
+
+    frames {
+      f1 {
+        contents: failedMark
+      }
+    }
+
+    sizes {
+      dark {
+        d {
+          mark {
+            contents: failedMark
+          }
+        }
+      }
+
+      light {
+        l {
+          mark {
+            contents: failedMark
+          }
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Failed"
+      }
+
+      detail {
+        contents: "One short shake. It stays until you open the list."
+      }
+    }
+  }
+
+  off = frame : bar.stateCard {
+    width: 100%,
+
+    frames {
+      f1 {
+        contents: offMark
+      }
+    }
+
+    sizes {
+      dark {
+        d {
+          mark {
+            contents: offMark
+          }
+        }
+      }
+
+      light {
+        l {
+          mark {
+            contents: offMark
+          }
+        }
+      }
+    }
+
+    words {
+      name {
+        contents: "Away"
+      }
+
+      detail {
+        contents: "No internet, or the daemon stopped. A broken ring, still."
+      }
+    }
+  }
+}
+
+export settingsMenuBar = frame : pages.settingsWindow {
+  doc: "Whether Circulo is in the menu bar, what its list holds, and how much its icon moves.",
+  left: 1300px,
+  top: 900px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    menuBar {}
+  }
+
+  page = frame : bar.menuBarPage {
+    width: 100%
+  }
+}

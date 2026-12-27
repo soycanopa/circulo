@@ -1,5 +1,6 @@
-import "design/components/row.elyx" as rows
+import "design/tokens/color.elyx" as c
 import "design/blocks/window.elyx" as window
+import "design/components/row.elyx" as rows
 import "design/blocks/home.elyx" as start
 
 export newTask = frame : window.appWindow {
@@ -47,6 +48,23 @@ export newTask = frame : window.appWindow {
     }
 
     actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+          }
+        }
+      }
+
       @with-variant(rows.onNavRow)
       newTask {}
     }

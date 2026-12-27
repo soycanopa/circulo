@@ -1,0 +1,322 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/chevron-down.svg" as downGlyph
+import "design/assets/icons/xmark.svg" as closeGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/control.elyx" as ctl
+import "design/assets/icons/chevron-up.svg" as upGlyph
+import "design/blocks/menu.elyx" as menus
+
+@with-context(appearance="light")
+file {}
+
+export findBar = frame {
+  left: 0px,
+  top: 0px,
+  width: 340px,
+  height: 40px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto, .auto],
+      rows: 1fr,
+      column-gap: 10px,
+      align-items: .center
+    }
+  },
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 30%),
+      offset: point(0px, 8px),
+      blur-radius: 24px
+    }
+  },
+  corner-radius: r.radius.block,
+  padding: [0px, 5px, 0px, 13px],
+  children: [glyph, query, count, tools],
+
+  glyph = asset : i.search {
+    fill[0].color: c.color.text-faint
+  }
+
+  query = frame {
+    layout: {stack: {align-items: .center, item-gap: 1px}},
+    children: [value, caret],
+
+    value = text : t.body {
+      contents: "card"
+    }
+
+    caret = frame {
+      width: 1.5px,
+      height: 16px,
+      fill: c.color.text
+    }
+  }
+
+  count = text : t.meta {
+    contents: "2 of 14"
+  }
+
+  tools = frame {
+    layout: {stack: {}},
+    children: [up, down, close],
+
+    up = frame : ctl.iconButton {
+      glyph {
+        width: 14px,
+        height: 14px,
+        contents: upGlyph
+      }
+    }
+
+    down = frame : ctl.iconButton {
+      glyph {
+        width: 14px,
+        height: 14px,
+        contents: downGlyph
+      }
+    }
+
+    close = frame : ctl.iconButton {
+      glyph {
+        width: 14px,
+        height: 14px,
+        contents: closeGlyph
+      }
+    }
+  }
+}
+
+// A match in the text. The one you are on is filled; the rest are tinted.
+@variants(currentHit)
+export hit = frame {
+  left: 400px,
+  top: 0px,
+  layout: {stack: {}},
+  fill: c.color.border-strong,
+  corner-radius: 4px,
+  padding: [0px, 2px],
+  children: word,
+
+  word = text : t.prose {
+    contents: "card"
+  }
+}
+
+export currentHit = frame : hit {
+  left: 480px,
+  top: 0px,
+  fill[0].color: c.color.text,
+
+  word {
+    fill[0].color: c.color.canvas
+  }
+}
+
+// One mark for each message of yours. The bright one is where you are.
+@variants(currentRailTick)
+export railTick = frame {
+  left: 0px,
+  top: 80px,
+  width: 12px,
+  height: 2px,
+  opacity: 0.6,
+  fill: c.color.text-faint,
+  corner-radius: 1px
+}
+
+export currentRailTick = frame : railTick {
+  left: 60px,
+  top: 80px,
+  width: 20px,
+  opacity: 1,
+  fill[0].color: c.color.text
+}
+
+export rail = frame {
+  left: 0px,
+  top: 120px,
+  width: 20px,
+  layout: {stack: {direction: .column, align-items: .end, item-gap: 9px}},
+  children: [a, b, d, e, f, g, h],
+
+  a = frame : railTick {}
+
+  b = frame : railTick {}
+
+  d = frame : railTick {}
+
+  e = frame : railTick {}
+
+  f = frame : currentRailTick {}
+
+  g = frame : railTick {}
+
+  h = frame : railTick {}
+}
+
+@variants(currentRailRow)
+export railRow = frame {
+  left: 400px,
+  top: 80px,
+  width: 326px,
+  height: 32px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto],
+      rows: 1fr,
+      column-gap: 12px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 10px],
+  children: [label, time],
+
+  label = text : t.body {
+    contents: "Why does the card cut long commands?",
+    fill[0].color: c.color.text-muted
+  }
+
+  time = text : t.meta {
+    contents: "2h"
+  }
+}
+
+export currentRailRow = frame : railRow {
+  left: 760px,
+  top: 80px,
+  fill[0].color: c.color.selection,
+
+  label {
+    fill[0].color: c.color.text
+  }
+}
+
+export railMenu = frame : menus.menuSurface {
+  left: 400px,
+  top: 160px,
+  width: 340px,
+  overrides: [
+    insert(a, after = .nil),
+    insert(b, after = a),
+    insert(d, after = b),
+    insert(e, after = d),
+    insert(f, after = e),
+    insert(g, after = f),
+    insert(h, after = g)
+  ],
+
+  a = frame : railRow {
+    width: 100%
+  }
+
+  b = frame : railRow {
+    width: 100%,
+
+    time {
+      contents: "1h"
+    }
+
+    label {
+      contents: "Look at how Zed wraps text"
+    }
+  }
+
+  d = frame : railRow {
+    width: 100%,
+
+    time {
+      contents: "1h"
+    }
+
+    label {
+      contents: "Try it without the scroll"
+    }
+  }
+
+  e = frame : railRow {
+    width: 100%,
+
+    time {
+      contents: "40m"
+    }
+
+    label {
+      contents: "Undo that, keep the title"
+    }
+  }
+
+  f = frame : currentRailRow {
+    width: 100%,
+
+    time {
+      contents: "16m"
+    }
+
+    label {
+      contents: "Show the whole command on the card"
+    }
+  }
+
+  g = frame : railRow {
+    width: 100%,
+
+    time {
+      contents: "9m"
+    }
+
+    label {
+      contents: "Now the question card"
+    }
+  }
+
+  h = frame : railRow {
+    width: 100%,
+
+    time {
+      contents: "3m"
+    }
+
+    label {
+      contents: "Run everything again"
+    }
+  }
+}
+
+// The reasoning in full, under its step. Quieter than the answer.
+export thinking = frame {
+  left: 800px,
+  top: 160px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  padding: [2px, 60px, 12px, 26px],
+  children: [link, one, two],
+
+  link = frame {
+    left: 7.5px,
+    top: 0px,
+    width: 1px,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.border-strong
+  }
+
+  one = text : t.body {
+    width: 100%,
+    contents: "The title is clipped to two lines before it reaches the card, so making the card taller would not help. The full text is in request.detail, which the card never reads.",
+    line-height: 1.5,
+    fill[0].color: c.color.text-muted
+  }
+
+  two = text : t.body {
+    width: 100%,
+    contents: "If the command wraps, the card can grow. It sits between the transcript and the composer, not over it, so growing pushes the transcript up instead of covering it.",
+    line-height: 1.5,
+    fill[0].color: c.color.text-muted
+  }
+}

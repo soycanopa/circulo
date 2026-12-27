@@ -1,0 +1,400 @@
+import "design/tokens/color.elyx" as c
+import "design/components/row.elyx" as rows
+import "design/screens/settings-all.elyx" as sets
+import "design/blocks/settings-pages.elyx" as pages
+import "design/assets/icons/server-connection.svg" as serverGlyph
+import "design/blocks/extensions.elyx" as ext
+import "design/blocks/chats.elyx" as chats
+
+export projectSkills = frame : pages.settingsWindow {
+  doc: "One project: the skills in its folder, and how many it gets from everywhere. When two share a name, the row says which one wins.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    skills {}
+  }
+
+  page = frame : ext.projectSkillsPage {
+    width: 100%
+  }
+}
+
+export findSkills = frame : pages.settingsWindow {
+  doc: "Search and install. The count is of installs, not of quality, so the source is always in sight.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    skills {}
+  }
+
+  page = frame : ext.findPage {
+    width: 100%
+  }
+}
+
+export installSkill = frame : pages.settingsWindow {
+  doc: "Before it installs: every file it brings, which of them run, where it goes and which agents get it.",
+  left: 3240px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    skills {}
+  }
+
+  page = frame : ext.installPage {
+    width: 100%
+  }
+}
+
+export agentServers = frame : pages.settingsWindow {
+  doc: "What Claude Code has by itself, for every project and for one. Circulo reads it. Give to every agent copies the server into Circulo, where it signs in again.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    servers {}
+  }
+
+  page = frame : ext.agentServersPage {
+    width: 100%
+  }
+}
+
+export findServers = frame : pages.settingsWindow {
+  doc: "The same search for servers, from the public MCP registry. Installing opens the form with the command or address filled in.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    servers {}
+  }
+
+  page = frame : ext.findPage {
+    width: 100%,
+
+    list {
+      four {
+        tile {
+          glyph {
+            contents: serverGlyph
+          }
+        }
+
+        count {
+          contents: "On this Mac"
+        }
+
+        words {
+          detail {
+            contents: "npx, by oss-tools"
+          }
+
+          name {
+            contents: "Bug triage"
+          }
+        }
+      }
+
+      three {
+        tile {
+          glyph {
+            contents: serverGlyph
+          }
+        }
+
+        count {
+          contents: "On this Mac"
+        }
+
+        words {
+          detail {
+            contents: "npx, by lena"
+          }
+
+          name {
+            contents: "Issue notes"
+          }
+        }
+      }
+
+      two {
+        tile {
+          glyph {
+            contents: serverGlyph
+          }
+        }
+
+        count {
+          contents: "Online"
+        }
+
+        words {
+          detail {
+            contents: "api.githubcopilot.com, needs a sign-in"
+          }
+
+          name {
+            contents: "GitHub"
+          }
+        }
+      }
+
+      one {
+        tile {
+          glyph {
+            contents: serverGlyph
+          }
+        }
+
+        count {
+          contents: "Online"
+        }
+
+        words {
+          detail {
+            contents: "mcp.linear.app, needs a sign-in"
+          }
+
+          name {
+            contents: "Linear"
+          }
+        }
+      }
+    }
+
+    note {
+      contents: "Being listed does not mean it was checked. A server can see what agents send it."
+    }
+
+    field {
+      label {
+        contents: "issues"
+      }
+    }
+
+    head {
+      main {
+        words {
+          detail {
+            contents: "From the MCP registry, or paste an address or a command"
+          }
+
+          title {
+            contents: "Find servers"
+          }
+        }
+      }
+
+      back {
+        label {
+          contents: "MCP servers"
+        }
+      }
+    }
+  }
+}
+
+export serverSignIn = frame : sets.settingsServers {
+  doc: "Servers that need an account sign in through their own page. Circulo keeps the access in the Keychain and renews it; when it can't, the server says Needs you.",
+  left: 3240px,
+  top: 1000px,
+  overrides: [
+    insert(veil, after = pages.window.appWindow.edge),
+    insert(ask, after = veil)
+  ],
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  ask = frame : ext.signInCard {
+    left: 430px,
+    top: 270px,
+    ignore-stack: .true
+  }
+}
+
+export settingsPlugins = frame : pages.settingsWindow {
+  doc: "Plugins made for Claude Code, reused, with the ones it already has. Circulo gives every agent what it understands, and says what stays in Claude Code.",
+  left: 0px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    plugins {}
+  }
+
+  page = frame : ext.pluginsPage {
+    width: 100%
+  }
+}
+
+export pluginDetail = frame : pages.settingsWindow {
+  doc: "What a plugin brings, before installing it. Coral marks what runs on this Mac. Hooks run without asking, so they are named apart.",
+  left: 1620px,
+  top: 2000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    plugins {}
+  }
+
+  page = frame : ext.pluginPage {
+    width: 100%
+  }
+}
+
+export deleteChief = frame : sets.settingsBots {
+  doc: "Any bot can be deleted, Chief too. It stops at once and leaves the sidebar.",
+  left: 3240px,
+  top: 2000px,
+  overrides: [
+    insert(veil, after = pages.window.appWindow.edge),
+    insert(ask, after = veil)
+  ],
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  ask = frame : chats.confirmCard {
+    left: 440px,
+    top: 290px,
+    ignore-stack: .true,
+
+    actions {
+      instead {
+        label {
+          contents: "Pause it"
+        }
+      }
+    }
+
+    detail {
+      contents: "It stops reading your chats now. You can bring it back from Settings, with its role and its conversation."
+    }
+
+    title {
+      contents: "Delete Chief?"
+    }
+  }
+}
+
+export recoverBots = frame : sets.settingsBots {
+  doc: "Deleted bots stay here with their role, prompt and conversation. Chief has no deadline: it can always come back, even as it was on the first day.",
+  left: 0px,
+  top: 3000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          page {
+            overrides: [insert(gone, after = pages.botsPage.limits)],
+
+            limits {
+              display: .none
+            }
+
+            list {
+              chief {
+                display: .none
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  gone = frame : ext.deletedBots {
+    width: 100%
+  }
+}

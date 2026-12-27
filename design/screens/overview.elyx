@@ -1,39 +1,53 @@
-import "design/screens/commands.elyx" as commandsScreen
-import "design/screens/session.elyx" as sessionScreen
 import "design/screens/agents.elyx" as agentsScreen
 import "design/screens/queue.elyx" as queueScreen
 import "design/screens/permission.elyx" as permissionScreen
+import "design/screens/edges.elyx" as edgesScreen
+import "design/components/states.elyx" as statesScreen
+import "design/screens/session.elyx" as sessionScreen
+import "design/screens/home.elyx" as homeScreen
+import "design/screens/collapsed.elyx" as collapsedScreen
+import "design/screens/palette.elyx" as paletteScreen
+import "design/screens/error.elyx" as errorScreen
 import "design/screens/settings-all.elyx" as settingsAll
+import "design/screens/extensions.elyx" as extScreen
+import "design/screens/system.elyx" as systemScreen
+import "design/screens/changes.elyx" as changesScreen
+import "design/screens/settings-details.elyx" as settingsMore
+import "design/screens/followups.elyx" as followups
+import "design/screens/join.elyx" as joinScreen
+import "design/screens/workspaces.elyx" as workspacesScreen
+import "design/screens/bots.elyx" as botsScreen
+import "design/screens/attachments.elyx" as attachScreen
+import "design/screens/working.elyx" as workingScreen
+import "design/screens/reading.elyx" as readingScreen
+import "design/screens/steps.elyx" as stepsScreen
+import "design/screens/connect.elyx" as connectScreen
+import "design/screens/first-run.elyx" as firstRunScreen
+import "design/screens/chats.elyx" as chatsScreen
+import "design/screens/limits.elyx" as limitsScreen
+import "design/screens/commands.elyx" as commandsScreen
 import "design/screens/bot-mention.elyx" as botMentionScreen
 import "design/screens/settings.elyx" as settingsScreen
 import "design/screens/tasks.elyx" as tasksScreen
-import "design/screens/palette.elyx" as paletteScreen
 import "design/screens/panel-files.elyx" as panelFiles
 import "design/screens/panel-terminal.elyx" as panelTerminal
 import "design/screens/solid.elyx" as solidScreen
-import "design/screens/steps.elyx" as stepsScreen
-import "design/screens/changes.elyx" as changesScreen
-import "design/screens/bots.elyx" as botsScreen
 import "design/screens/bot-new.elyx" as botNewScreen
 import "design/screens/bot-chat.elyx" as botChatScreen
-import "design/screens/home.elyx" as homeScreen
-import "design/screens/working.elyx" as workingScreen
 import "design/screens/question.elyx" as questionScreen
 import "design/screens/disconnected.elyx" as disconnectedScreen
-import "design/screens/error.elyx" as errorScreen
 import "design/screens/rewind.elyx" as rewindScreen
 import "design/screens/formatting.elyx" as formattingScreen
 import "design/screens/model-menu.elyx" as modelMenuScreen
 import "design/screens/mode-menu.elyx" as modeMenuScreen
 import "design/screens/project-menu.elyx" as projectMenuScreen
-import "design/screens/first-run.elyx" as firstRunScreen
 import "design/screens/keyboard.elyx" as keyboardScreen
-import "design/screens/collapsed.elyx" as collapsedScreen
 import "design/screens/bot-chief.elyx" as botChiefScreen
 import "design/screens/context.elyx" as contextScreen
 import "design/screens/bots-hidden.elyx" as botsHiddenScreen
-import "design/screens/workspaces.elyx" as workspacesScreen
-import "design/screens/join.elyx" as joinScreen
+import "design/screens/menubar.elyx" as menubarScreen
+import "design/screens/many-workspaces.elyx" as manyScreen
+import "design/screens/profile.elyx" as profileScreen
 
 file {
   draw-connections: .true
@@ -428,4 +442,299 @@ joinOverlap = frame : joinScreen.joinOverlap {
 joined = frame : joinScreen.joined {
   left: 5400px,
   top: 15240px
+}
+
+connectAgent = frame : connectScreen.connectAgent {
+  left: 0px,
+  top: 16500px
+}
+
+connectInstall = frame : connectScreen.connectInstall {
+  left: 1800px,
+  top: 16500px
+}
+
+connectFailed = frame : connectScreen.connectFailed {
+  left: 3600px,
+  top: 16500px
+}
+
+connectSignIn = frame : connectScreen.connectSignIn {
+  left: 5400px,
+  top: 16500px
+}
+
+chatActions = frame : chatsScreen.chatActions {
+  left: 0px,
+  top: 17760px
+}
+
+chatRename = frame : chatsScreen.chatRename {
+  left: 1800px,
+  top: 17760px
+}
+
+chatArchived = frame : chatsScreen.chatArchived {
+  left: 3600px,
+  top: 17760px
+}
+
+chatDelete = frame : chatsScreen.chatDelete {
+  left: 5400px,
+  top: 17760px
+}
+
+archivedChats = frame : chatsScreen.archivedChats {
+  left: 7200px,
+  top: 17760px
+}
+
+planLimit = frame : limitsScreen.planLimit {
+  left: 0px,
+  top: 19020px
+}
+
+planWaiting = frame : limitsScreen.planWaiting {
+  left: 1800px,
+  top: 19020px
+}
+
+signedOut = frame : limitsScreen.signedOut {
+  left: 3600px,
+  top: 19020px
+}
+
+contextLimit = frame : limitsScreen.contextLimit {
+  left: 5400px,
+  top: 19020px
+}
+
+noInternet = frame : limitsScreen.noInternet {
+  left: 7200px,
+  top: 19020px
+}
+
+folderGone = frame : limitsScreen.folderGone {
+  left: 9000px,
+  top: 19020px
+}
+
+dropFiles = frame : attachScreen.dropFiles {
+  left: 0px,
+  top: 20280px
+}
+
+attached = frame : attachScreen.attached {
+  left: 1800px,
+  top: 20280px
+}
+
+sentFiles = frame : attachScreen.sentFiles {
+  left: 3600px,
+  top: 20280px
+}
+
+openImage = frame : attachScreen.openImage {
+  left: 5400px,
+  top: 20280px
+}
+
+findInChat = frame : readingScreen.findInChat {
+  left: 0px,
+  top: 21540px
+}
+
+jumpInChat = frame : readingScreen.jumpInChat {
+  left: 1800px,
+  top: 21540px
+}
+
+readThinking = frame : readingScreen.readThinking {
+  left: 3600px,
+  top: 21540px
+}
+
+settingsProvider = frame : settingsMore.settingsProvider {
+  left: 0px,
+  top: 22800px
+}
+
+settingsRole = frame : settingsMore.settingsRole {
+  left: 1800px,
+  top: 22800px
+}
+
+settingsSkill = frame : settingsMore.settingsSkill {
+  left: 3600px,
+  top: 22800px
+}
+
+settingsServer = frame : settingsMore.settingsServer {
+  left: 5400px,
+  top: 22800px
+}
+
+settingsProject = frame : settingsMore.settingsProject {
+  left: 7200px,
+  top: 22800px
+}
+
+settingsKeys = frame : settingsMore.settingsKeys {
+  left: 9000px,
+  top: 22800px
+}
+
+agentFailed = frame : followups.agentFailed {
+  left: 0px,
+  top: 24060px
+}
+
+joinWaiting = frame : followups.joinWaiting {
+  left: 1800px,
+  top: 24060px
+}
+
+deleteWorkspace = frame : followups.deleteWorkspace {
+  left: 3600px,
+  top: 24060px
+}
+
+botsLimit = frame : followups.botsLimit {
+  left: 5400px,
+  top: 24060px
+}
+
+loadingChat = frame : edgesScreen.loadingChat {
+  left: 0px,
+  top: 25320px
+}
+
+noProjects = frame : edgesScreen.noProjects {
+  left: 1800px,
+  top: 25320px
+}
+
+narrow = frame : edgesScreen.narrow {
+  left: 3600px,
+  top: 25320px
+}
+
+narrowSidebar = frame : edgesScreen.narrowSidebar {
+  left: 5400px,
+  top: 25320px
+}
+
+appIcons = frame : systemScreen.appIcons {
+  left: 0px,
+  top: 26580px
+}
+
+notifications = frame : systemScreen.notifications {
+  left: 1800px,
+  top: 26580px
+}
+
+menuBar = frame : systemScreen.menuBar {
+  left: 3600px,
+  top: 26580px
+}
+
+statesSheet = frame : statesScreen.statesSheet {
+  left: 5400px,
+  top: 26580px
+}
+
+projectSkills = frame : extScreen.projectSkills {
+  left: 0px,
+  top: 27840px
+}
+
+findSkills = frame : extScreen.findSkills {
+  left: 1800px,
+  top: 27840px
+}
+
+installSkill = frame : extScreen.installSkill {
+  left: 3600px,
+  top: 27840px
+}
+
+agentServers = frame : extScreen.agentServers {
+  left: 5400px,
+  top: 27840px
+}
+
+findServers = frame : extScreen.findServers {
+  left: 7200px,
+  top: 27840px
+}
+
+serverSignIn = frame : extScreen.serverSignIn {
+  left: 9000px,
+  top: 27840px
+}
+
+settingsPlugins = frame : extScreen.settingsPlugins {
+  left: 0px,
+  top: 28920px
+}
+
+pluginDetail = frame : extScreen.pluginDetail {
+  left: 1800px,
+  top: 28920px
+}
+
+deleteChief = frame : extScreen.deleteChief {
+  left: 3600px,
+  top: 28920px
+}
+
+recoverBots = frame : extScreen.recoverBots {
+  left: 5400px,
+  top: 28920px
+}
+
+menuBarOpen = frame : menubarScreen.menuBarOpen {
+  left: 0px,
+  top: 30180px
+}
+
+menuBarQuiet = frame : menubarScreen.menuBarQuiet {
+  left: 1200px,
+  top: 30180px
+}
+
+menuBarStates = frame : menubarScreen.menuBarStates {
+  left: 2400px,
+  top: 30180px
+}
+
+settingsMenuBar = frame : menubarScreen.settingsMenuBar {
+  left: 3800px,
+  top: 30180px
+}
+
+manyWorkspaces = frame : manyScreen.manyWorkspaces {
+  left: 0px,
+  top: 31320px
+}
+
+allWorkspaces = frame : manyScreen.allWorkspaces {
+  left: 1800px,
+  top: 31320px
+}
+
+hiddenWorkspace = frame : manyScreen.hiddenWorkspace {
+  left: 3600px,
+  top: 31320px
+}
+
+profile = frame : profileScreen.profile {
+  left: 5400px,
+  top: 31320px
+}
+
+profileEdit = frame : profileScreen.profileEdit {
+  left: 7200px,
+  top: 31320px
 }

@@ -12,16 +12,16 @@ export lightColor = tokens : base.color {
   chip: rgb(93.3333%, 93.3333%, 94.1176%),
   text: rgb(10.1961%, 10.1961%, 10.9804%),
   text-muted: rgb(36.0784%, 36.0784%, 38.8235%),
-  text-faint: rgb(45.8824%, 45.8824%, 49.0196%),
+  text-faint: rgb(41%, 41%, 43.8%),
   hairline: rgb(0%, 0%, 0%, 7%),
   window: rgb(91.3726%, 91.3726%, 92.1569%),
   window-tint: rgb(95%, 95%, 96%, 88%),
   raised: rgb(95.6863%, 95.6863%, 96.0784%),
   border-strong: rgb(0%, 0%, 0%, 16%),
   scrim: rgb(0%, 0%, 0%, 22%),
-  working: rgb(60.3922%, 39.2157%, 0%),
-  waiting: rgb(76.0784%, 28.2353%, 16.4706%),
+  working: rgb(56.8%, 36.9%, 0%),
+  waiting: rgb(70.8%, 26.2%, 15.3%),
   queued: rgb(41.9608%, 30.9804%, 84.7059%),
-  done: rgb(10.5882%, 49.8039%, 32.1569%),
-  failed: rgb(78.8235%, 16.4706%, 22.7451%)
+  done: rgb(9.9%, 46.8%, 30.2%),
+  failed: rgb(77.9%, 16.2%, 22.4%)
 }

@@ -1,0 +1,303 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/space.elyx" as s
+import "design/components/control.elyx" as ctl
+import "design/blocks/sidebar.elyx" as side
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
+import "design/components/states.elyx" as st
+import "design/screens/session.elyx" as talk
+import "design/screens/home.elyx" as start
+import "design/screens/collapsed.elyx" as wide
+import "design/screens/palette.elyx" as find
+
+export loadingChat = frame : talk.session {
+  doc: "A long chat while it opens. It shows only after a third of a second, where the text will be, so nothing jumps. The composer works at once.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(bones, after = talk.session.turn)],
+
+          turn {
+            display: .none
+          }
+        }
+      }
+
+      header {
+        tools {
+          changes {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  bones = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 16px}},
+    children: [ask, act, l1, l2, l3, card],
+
+    ask = frame {
+      layout: {stack: {justify-content: .end}},
+      children: bubble,
+
+      bubble = frame {
+        width: 420px,
+        height: 60px,
+        fill: c.color.surface,
+        corner-radius: 18px
+      }
+    }
+
+    act = frame : st.bone {
+      width: 240px
+    }
+
+    l1 = frame : st.bone {
+      width: 690px
+    }
+
+    l2 = frame : st.bone {
+      width: 640px
+    }
+
+    l3 = frame : st.bone {
+      width: 360px
+    }
+
+    card = frame {
+      height: 146px,
+      fill: c.color.surface,
+      corner-radius: 18px
+    }
+  }
+}
+
+export noProjects = frame : start.newTask {
+  doc: "A workspace with nothing in it yet. The list says what to do instead of staying blank.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          page {
+            recent {
+              display: .none
+            }
+
+            composer {
+              controls {
+                left {
+                  project {
+                    label {
+                      contents: "No project"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    sessions {
+      overrides: [insert(empty, after = side.sidebar.sessions.loose)],
+
+      loose {
+        display: .none
+      }
+
+      fifth {
+        display: .none
+      }
+
+      otherProject {
+        display: .none
+      }
+
+      fourth {
+        display: .none
+      }
+
+      third {
+        display: .none
+      }
+
+      second {
+        display: .none
+      }
+
+      first {
+        display: .none
+      }
+
+      project {
+        display: .none
+      }
+    }
+
+    actions {
+      spaces {
+        overrides: [insert(fresh, after = ws.spaceGrid.second)],
+
+        @with-variant(ws.spaceCard)
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+
+            name {
+              contents: "Work"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+
+            glyph {
+              contents: briefcaseGlyph
+            }
+          }
+        }
+      }
+    }
+  }
+
+  empty = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 10px}},
+    padding: [4px, 10px],
+    children: [say, add],
+
+    say = text : t.body {
+      width: 100%,
+      contents: "No projects here yet. Add a folder, or drag one in from another workspace.",
+      fill[0].color: c.color.text-muted
+    }
+
+    add = frame : ctl.quietButton {
+      height: 30px,
+      padding-top: 0px,
+      padding-left: 12px,
+      padding-bottom: 0px,
+      padding-right: 12px,
+
+      label {
+        contents: "Add a folder…"
+      }
+    }
+  }
+
+  fresh = frame : ws.emptySpaceCard {
+    width: 100%,
+    border[0].color: c.color.text-faint,
+    border[0].width: 1.5px,
+    fill[0].color: c.color.selection,
+
+    words {
+      name {
+        fill[0].color: c.color.text
+      }
+    }
+  }
+}
+
+export narrow = frame : wide.collapsed {
+  doc: "The smallest window, 760 by 640. Under 960 the sidebar leaves by itself, and the side panel takes the place of the conversation.",
+  left: 0px,
+  top: 1000px,
+  width: 760px,
+  height: 640px,
+
+  body {
+    main {
+      conversation {
+        column {
+          turn {
+            prompt {
+              bubble {
+                message {
+                  max-width: 440px
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export narrowSidebar = frame : wide.collapsed {
+  doc: "In a narrow window the sidebar opens over the conversation and closes when you choose. Long names end in three dots, and the full one shows on hover.",
+  left: 1620px,
+  top: 1000px,
+  width: 760px,
+  height: 640px,
+  overrides: [
+    insert(veil, after = find.window.appWindow.edge),
+    insert(over, after = veil)
+  ],
+
+  veil = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.scrim
+  }
+
+  over = frame {
+    left: 0px,
+    top: 0px,
+    width: s.space.sidebar,
+    height: 100%,
+    ignore-stack: .true,
+    fill: c.color.window,
+    border: {color: c.color.border-strong, sides: .right},
+    shadow: {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 40%),
+        offset: point(8px, 0px),
+        blur-radius: 32px
+      }
+    },
+    children: list,
+
+    list = frame : side.sidebar {
+      left: 0px,
+      top: 0px,
+      height: 100%,
+
+      sessions {
+        third {
+          label {
+            contents: "Move with the keyboar…"
+          }
+        }
+
+        project {
+          label {
+            contents: "circulo-desktop-exper…"
+          }
+        }
+      }
+    }
+  }
+}

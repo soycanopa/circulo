@@ -1,0 +1,439 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
+
+// How every control answers. Rest, pointer over it, pressed, reached with Tab, and off.
+export statesSheet = frame {
+  doc: "Off is faint, never hidden, and says why on hover. The keyboard ring is neutral and sits outside, so it never changes a size.",
+  left: 0px,
+  top: 0px,
+  width: 1180px,
+  layout: {
+    grid: {
+      columns: [150px, 1fr, 1fr, 1fr, 1fr, 1fr],
+      column-gap: 20px,
+      row-gap: 22px,
+      align-items: .center
+    }
+  },
+  fill: c.color.canvas,
+  border: c.color.border,
+  corner-radius: r.radius.window,
+  padding: 32px,
+  children: [
+    h0,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    a0,
+    a1,
+    a2,
+    a3,
+    a4,
+    a5,
+    b0,
+    b1,
+    b2,
+    b3,
+    b4,
+    b5,
+    d0,
+    d1,
+    d2,
+    d3,
+    d4,
+    d5,
+    e0,
+    e1,
+    e2,
+    e3,
+    e4,
+    e5,
+    f0,
+    f1,
+    f2,
+    f3,
+    f4,
+    f5,
+    g0,
+    g1,
+    g2,
+    g3,
+    g4,
+    g5,
+    k0,
+    k1,
+    k2,
+    k3,
+    k4,
+    k5,
+    n0,
+    n1,
+    n2,
+    n3,
+    n4,
+    n5,
+    q0,
+    q1
+  ],
+
+  h0 = text : t.meta {
+    contents: ""
+  }
+
+  h1 = text : t.meta {
+    contents: "Rest"
+  }
+
+  h2 = text : t.meta {
+    contents: "Hover"
+  }
+
+  h3 = text : t.meta {
+    contents: "Pressed"
+  }
+
+  h4 = text : t.meta {
+    contents: "Keyboard"
+  }
+
+  h5 = text : t.meta {
+    contents: "Off"
+  }
+
+  a0 = text : t.body {
+    contents: "Main button"
+  }
+
+  a1 = frame : ctl.button {}
+
+  a2 = frame : ctl.button {
+    fill[0].color: opacity(c.color.text, 88%)
+  }
+
+  a3 = frame : ctl.button {
+    fill[0].color: opacity(c.color.text, 74%)
+  }
+
+  a4 = frame : ctl.button {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  a5 = frame : ctl.offButton {}
+
+  b0 = text : t.body {
+    contents: "Second button"
+  }
+
+  b1 = frame : ctl.quietButton {}
+
+  b2 = frame : ctl.quietButton {
+    fill[0].color: c.color.selection
+  }
+
+  b3 = frame : ctl.quietButton {
+    fill[0].color: c.color.border-strong
+  }
+
+  b4 = frame : ctl.quietButton {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  b5 = frame : ctl.quietButton {
+    opacity: 0.4
+  }
+
+  d0 = text : t.body {
+    contents: "Plain button"
+  }
+
+  d1 = frame : ctl.plainButton {}
+
+  d2 = frame : ctl.plainButton {
+    fill[0].color: c.color.hover,
+
+    label {
+      fill[0].color: c.color.text
+    }
+  }
+
+  d3 = frame : ctl.plainButton {
+    fill[0].color: c.color.selection,
+
+    label {
+      fill[0].color: c.color.text
+    }
+  }
+
+  d4 = frame : ctl.plainButton {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  d5 = frame : ctl.plainButton {
+    opacity: 0.4
+  }
+
+  e0 = text : t.body {
+    contents: "Icon"
+  }
+
+  e1 = frame : ctl.iconButton {}
+
+  e2 = frame : ctl.iconButton {
+    fill[0].color: c.color.hover,
+
+    glyph {
+      fill[0].color: c.color.text
+    }
+  }
+
+  e3 = frame : ctl.activeIconButton {}
+
+  e4 = frame : ctl.iconButton {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  e5 = frame : ctl.iconButton {
+    opacity: 0.4
+  }
+
+  f0 = text : t.body {
+    contents: "Picker"
+  }
+
+  f1 = frame : ctl.picker {}
+
+  f2 = frame : ctl.picker {
+    fill[0].color: c.color.hover,
+
+    label {
+      fill[0].color: c.color.text
+    }
+  }
+
+  f3 = frame : ctl.openPicker {}
+
+  f4 = frame : ctl.picker {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  f5 = frame : ctl.picker {
+    opacity: 0.4
+  }
+
+  g0 = text : t.body {
+    contents: "Chat in the sidebar"
+  }
+
+  g1 = frame : rows.sessionRow {
+    width: 100%,
+
+    label {
+      contents: "Release plan"
+    }
+  }
+
+  g2 = frame : rows.sessionRow {
+    width: 100%,
+    fill[0].color: c.color.hover,
+
+    label {
+      fill[0].color: c.color.text,
+      contents: "Release plan"
+    }
+  }
+
+  g3 = frame : rows.openSessionRow {
+    width: 100%,
+
+    time {
+      contents: "3h"
+    }
+
+    label {
+      contents: "Release plan"
+    }
+  }
+
+  g4 = frame : rows.focusSessionRow {
+    width: 100%,
+
+    label {
+      contents: "Release plan"
+    }
+  }
+
+  g5 = frame : rows.sessionRow {
+    width: 100%,
+    opacity: 0.4,
+
+    label {
+      contents: "Release plan"
+    }
+  }
+
+  k0 = text : t.body {
+    contents: "Switch"
+  }
+
+  k1 = frame : ctl.onToggle {}
+
+  k2 = frame : ctl.onToggle {
+    opacity: 0.88
+  }
+
+  k3 = frame : ctl.toggle {}
+
+  k4 = frame : ctl.onToggle {
+    border[0].color: c.color.text-muted,
+    border[0].position: .outside,
+    border[0].width: 2px
+  }
+
+  k5 = frame : ctl.onToggle {
+    opacity: 0.4
+  }
+
+  n0 = text : t.body {
+    contents: "Field"
+  }
+
+  n1 = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center}},
+    fill: c.color.surface,
+    border: c.color.border-strong,
+    corner-radius: r.radius.control,
+    padding: [0px, 12px],
+    children: v1,
+
+    v1 = text : t.body {
+      contents: "Name",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  n2 = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center}},
+    fill: c.color.surface,
+    border: c.color.text-faint,
+    corner-radius: r.radius.control,
+    padding: [0px, 12px],
+    children: v2,
+
+    v2 = text : t.body {
+      contents: "Name",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  n3 = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center, item-gap: 1px}},
+    fill: c.color.surface,
+    border: c.color.text-faint,
+    corner-radius: r.radius.control,
+    padding: [0px, 12px],
+    children: [v3, caret],
+
+    v3 = text : t.body {
+      contents: "Release"
+    }
+
+    caret = frame {
+      width: 1.5px,
+      height: 16px,
+      fill: c.color.text
+    }
+  }
+
+  n4 = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center, item-gap: 1px}},
+    fill: c.color.surface,
+    border: {color: c.color.text-muted, width: 1.5px},
+    corner-radius: r.radius.control,
+    padding: [0px, 12px],
+    children: v4,
+
+    v4 = text : t.body {
+      contents: "Release"
+    }
+  }
+
+  n5 = frame {
+    width: 100%,
+    height: 36px,
+    opacity: 0.4,
+    layout: {stack: {align-items: .center}},
+    fill: c.color.surface,
+    border: c.color.border-strong,
+    corner-radius: r.radius.control,
+    padding: [0px, 12px],
+    children: v5,
+
+    v5 = text : t.body {
+      contents: "Name",
+      fill[0].color: c.color.text-faint
+    }
+  }
+
+  q0 = text : t.body {
+    contents: "Field, wrong value"
+  }
+
+  q1 = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [wrong, said],
+
+    wrong = frame {
+      height: 36px,
+      layout: {stack: {align-items: .center}},
+      fill: c.color.surface,
+      border: {color: c.color.failed, width: 1.5px},
+      corner-radius: r.radius.control,
+      padding: [0px, 12px],
+      children: v6,
+
+      v6 = text : t.body {
+        contents: "Release notes"
+      }
+    }
+
+    said = text : t.meta {
+      width: 100%,
+      contents: "Already used",
+      fill[0].color: c.color.failed
+    }
+  }
+}
+
+// While something loads for more than a third of a second. Same places as the real thing, no movement with Reduce Motion.
+export bone = frame {
+  left: 0px,
+  top: 680px,
+  width: 200px,
+  height: 12px,
+  fill: c.color.selection,
+  corner-radius: 6px
+}
