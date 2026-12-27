@@ -3,6 +3,8 @@ import "design/components/text.elyx" as t
 import "design/tokens/space.elyx" as s
 import "design/components/control.elyx" as ctl
 import "design/blocks/sidebar.elyx" as side
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
 import "design/components/states.elyx" as st
 import "design/screens/session.elyx" as talk
 import "design/screens/home.elyx" as start
@@ -143,11 +145,33 @@ export noProjects = frame : start.newTask {
       project {
         display: .none
       }
+    }
 
-      heading {
-        end {
-          hint {
-            contents: "Freelance"
+    actions {
+      spaces {
+        overrides: [insert(fresh, after = ws.spaceGrid.second)],
+
+        @with-variant(ws.spaceCard)
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+
+            name {
+              contents: "Work"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+
+            glyph {
+              contents: briefcaseGlyph
+            }
           }
         }
       }
@@ -175,6 +199,19 @@ export noProjects = frame : start.newTask {
 
       label {
         contents: "Add a folder…"
+      }
+    }
+  }
+
+  fresh = frame : ws.emptySpaceCard {
+    width: 100%,
+    border[0].color: c.color.text-faint,
+    border[0].width: 1.5px,
+    fill[0].color: c.color.selection,
+
+    words {
+      name {
+        fill[0].color: c.color.text
       }
     }
   }

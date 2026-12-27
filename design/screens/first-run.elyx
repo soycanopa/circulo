@@ -82,11 +82,17 @@ export firstRun = frame : window.appWindow {
           display: .none
         }
       }
-    }
 
-    strip {
+      gap {
+        display: .none
+      }
+
       spaces {
-        opacity: 0
+        display: .none
+      }
+
+      spacesTitle {
+        display: .none
       }
     }
   }

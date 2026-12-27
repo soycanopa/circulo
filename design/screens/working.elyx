@@ -1,7 +1,7 @@
 import "design/tokens/color.elyx" as c
 import "design/assets/states/working.svg" as workingGlyph
-import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/conversation.elyx" as talk
 
 export working = frame : window.appWindow {
@@ -51,6 +51,18 @@ export working = frame : window.appWindow {
         state {
           fill[0].color: c.color.working,
           contents: workingGlyph
+        }
+      }
+    }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              contents: "2 working"
+            }
+          }
         }
       }
     }

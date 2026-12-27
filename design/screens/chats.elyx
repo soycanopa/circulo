@@ -1,9 +1,9 @@
 import "design/tokens/color.elyx" as c
 import "design/components/row.elyx" as rows
-import "design/blocks/chats.elyx" as chats
-import "design/assets/icons/archive.svg" as archiveGlyph
 import "design/screens/session.elyx" as talk
 import "design/screens/home.elyx" as start
+import "design/blocks/chats.elyx" as chats
+import "design/assets/icons/archive.svg" as archiveGlyph
 
 export chatActions = frame : talk.session {
   doc: "A right click on a chat, or the dots that show on hover. A chat that is working shows Stop first, and can't be archived or deleted until it stops.",
@@ -21,7 +21,7 @@ export chatActions = frame : talk.session {
 
   menu = frame : chats.chatMenu {
     left: 96px,
-    top: 432px,
+    top: 528px,
     ignore-stack: .true
   }
 }
@@ -177,6 +177,23 @@ export archivedChats = frame : start.newTask {
     }
 
     actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.working,
+              contents: "1 working"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.working
+            }
+          }
+        }
+      }
+
       @with-variant(rows.navRow)
       newTask {}
     }

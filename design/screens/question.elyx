@@ -1,9 +1,9 @@
 import "design/tokens/color.elyx" as c
 import "design/assets/states/waiting.svg" as waitingGlyph
-import "design/blocks/composer.elyx" as comp
 import "design/blocks/window.elyx" as window
-import "design/blocks/card.elyx" as cards
+import "design/blocks/composer.elyx" as comp
 import "design/blocks/conversation.elyx" as talk
+import "design/blocks/card.elyx" as cards
 
 export question = frame : window.appWindow {
   doc: "The agent needs a decision. The number keys choose, Return submits.",
@@ -55,6 +55,25 @@ export question = frame : window.appWindow {
         state {
           fill[0].color: c.color.waiting,
           contents: waitingGlyph
+        }
+      }
+    }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.waiting,
+              contents: "1 needs you"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.waiting
+            }
+          }
         }
       }
     }

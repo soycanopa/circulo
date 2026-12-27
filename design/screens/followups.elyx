@@ -81,6 +81,25 @@ export agentFailed = frame : ag.agentsOpen {
         }
       }
     }
+
+    actions {
+      spaces {
+        first {
+          words {
+            detail {
+              fill[0].color: c.color.working,
+              contents: "2 working"
+            }
+          }
+
+          picture {
+            near {
+              fill[0].color: c.color.working
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -161,7 +180,7 @@ export deleteWorkspace = frame : spaces.personalWorkspace {
   left: 0px,
   top: 1000px,
   overrides: [
-    insert(veil, after = spaces.personalWorkspace.tip),
+    insert(veil, after = team.window.appWindow.edge),
     insert(ask, after = veil)
   ],
 
