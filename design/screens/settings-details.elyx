@@ -1,0 +1,153 @@
+import "design/components/row.elyx" as rows
+import "design/blocks/settings-details.elyx" as details
+import "design/blocks/settings-pages.elyx" as pages
+
+export settingsProvider = frame : pages.settingsWindow {
+  doc: "One agent: its account, how much of the plan is used when it says so, and which of its models the menu shows.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    providers {}
+  }
+
+  page = frame : details.providerPage {
+    width: 100%
+  }
+}
+
+export settingsRole = frame : pages.settingsWindow {
+  doc: "A role says when to call it, what it may touch and with which model. The core enforces the last three rows.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    orchestration {}
+  }
+
+  page = frame : details.rolePage {
+    width: 100%
+  }
+}
+
+export settingsSkill = frame : pages.settingsWindow {
+  doc: "A skill written here, or read from a folder. Editing one opens this same form.",
+  left: 3240px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    skills {}
+  }
+
+  page = frame : details.skillPage {
+    width: 100%
+  }
+}
+
+export settingsServer = frame : pages.settingsWindow {
+  doc: "A server is tested before it is added, and says how many of its tools only read. With Address, the command becomes a URL and a sign-in.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    servers {}
+  }
+
+  page = frame : details.serverPage {
+    width: 100%
+  }
+}
+
+export settingsProject = frame : pages.settingsWindow {
+  doc: "What a copy of the project needs before an agent can work and test in it. Try it makes one, runs this and deletes it.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    projects {}
+  }
+
+  page = frame : details.projectPage {
+    width: 100%
+  }
+}
+
+export settingsKeys = frame : pages.settingsWindow {
+  doc: "Every shortcut, and the place to change it. One already taken says by what before it moves.",
+  left: 3240px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(page, after = .nil)]
+        }
+      }
+    }
+  }
+
+  sections {
+    @with-variant(rows.onNavRow)
+    shortcuts {}
+  }
+
+  page = frame : details.keysPage {
+    width: 100%
+  }
+}

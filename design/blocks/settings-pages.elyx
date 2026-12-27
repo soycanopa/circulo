@@ -1,5 +1,6 @@
 import "design/tokens/color.elyx" as c
 import "design/components/text.elyx" as t
+import "design/assets/providers/claude.svg" as claudeGlyph
 import "design/components/icon.elyx" as i
 import "crates/ui/assets/icons/arrow-left.svg" as backGlyph
 import "crates/ui/assets/icons/folder.svg" as folderGlyph
@@ -10,24 +11,24 @@ import "design/assets/icons/palette.svg" as paletteGlyph
 import "design/assets/icons/info-circle.svg" as infoGlyph
 import "design/assets/icons/app-window.svg" as browserGlyph
 import "design/assets/providers/deepseek.svg" as deepseekGlyph
-import "design/assets/providers/claude.svg" as claudeGlyph
 import "design/assets/providers/googlegemini.svg" as geminiGlyph
-import "design/assets/icons/magic-wand.svg" as skillGlyph
 import "design/tokens/space.elyx" as s
 import "design/components/control.elyx" as ctl
 import "design/assets/icons/network.svg" as networkGlyph
+import "design/blocks/window.elyx" as window
 import "design/components/row.elyx" as rows
-import "design/assets/providers/github.svg" as githubGlyph
-import "design/assets/providers/sentry.svg" as sentryGlyph
+import "design/blocks/bot.elyx" as bot
 import "design/assets/bots/triangle.svg" as triangleShape
 import "design/assets/bots/flower.svg" as flowerShape
-import "design/blocks/window.elyx" as window
-import "design/blocks/bot.elyx" as bot
 import "design/assets/bots/circle.svg" as circleShape
 import "design/components/setting.elyx" as st
+import "design/assets/icons/magic-wand.svg" as skillGlyph
+import "design/assets/providers/github.svg" as githubGlyph
+import "design/assets/providers/sentry.svg" as sentryGlyph
 import "design/assets/icons/bell.svg" as bellGlyph
 import "design/assets/icons/bots.svg" as botsGlyph
 import "design/assets/icons/server-connection.svg" as serverGlyph
+import "design/assets/icons/key-command.svg" as keysGlyph
 
 @with-context(appearance="light")
 file {}
@@ -1842,6 +1843,7 @@ export sectionsNav = frame {
     general,
     appearance,
     notifications,
+    shortcuts,
     workLabel,
     providers,
     orchestration,
@@ -2049,6 +2051,20 @@ export sectionsNav = frame {
 
     label {
       contents: "Orchestration"
+    }
+  }
+
+  shortcuts = frame : rows.navRow {
+    glyph {
+      contents: keysGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Shortcuts"
     }
   }
 }
