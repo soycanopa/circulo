@@ -1,27 +1,31 @@
 import "design/tokens/color.elyx" as c
-import "design/components/row.elyx" as rows
 import "design/assets/states/idle.svg" as idleGlyph
-import "design/screens/session.elyx" as talk
-import "design/screens/home.elyx" as start
+import "design/components/row.elyx" as rows
 import "design/blocks/workspace.elyx" as ws
 import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
 import "design/assets/workspaces/home.svg" as homeGlyph
+import "design/screens/session.elyx" as talk
+import "design/screens/home.elyx" as start
 
 export workWorkspace = frame : talk.session {
-  doc: "Workspaces sit in the middle of the sidebar's foot. Click one, press Control and its number, or swipe the sidebar sideways. Hovering one says its name.",
+  doc: "Workspaces are folders over the bots, two to a row. Each says the one thing worth knowing: who needs you, how many work, or how many chats it has. Hovering says the rest.",
   left: 0px,
   top: 0px,
   overrides: [insert(tip, after = start.window.appWindow.edge)],
 
   tip = frame : ws.spaceTip {
-    left: 100px,
-    top: 724px,
-    ignore-stack: .true
+    left: 135px,
+    top: 224px,
+    ignore-stack: .true,
+
+    label {
+      contents: "2 projects, 4 chats"
+    }
   }
 }
 
 export personalWorkspace = frame : start.newTask {
-  doc: "Switching changes the projects, their chats and what New task offers. Bots stay. A coral mark says a chat in the other workspace needs you.",
+  doc: "Switching changes the projects, their chats and what New task offers. Bots stay. In the other folder a coral paper says a chat needs you.",
   left: 1620px,
   top: 0px,
   overrides: [insert(tip, after = start.window.appWindow.edge)],
@@ -117,26 +121,6 @@ export personalWorkspace = frame : start.newTask {
   }
 
   nav {
-    strip {
-      spaces {
-        @with-variant(ws.currentSpace)
-        second {
-          glyph {
-            contents: homeGlyph,
-            fill[0].opacity: .nil,
-            fill[0].mix-blend-mode: .nil
-          }
-        }
-
-        @with-variant(ws.waitingSpace)
-        first {
-          glyph {
-            contents: briefcaseGlyph
-          }
-        }
-      }
-    }
-
     sessions {
       fifth {
         time {
@@ -195,11 +179,42 @@ export personalWorkspace = frame : start.newTask {
           contents: "blog"
         }
       }
+    }
 
-      heading {
-        end {
-          hint {
-            contents: "Personal"
+    actions {
+      spaces {
+        @with-variant(ws.currentSpaceCard)
+        second {
+          words {
+            detail {
+              fill[0].color: c.color.text-faint,
+              contents: "4 chats"
+            }
+
+            name {
+              contents: "Personal"
+            }
+          }
+
+          picture {
+            glyph {
+              contents: homeGlyph
+            }
+          }
+        }
+
+        @with-variant(ws.waitingSpaceCard)
+        first {
+          picture {
+            glyph {
+              contents: briefcaseGlyph
+            }
+          }
+
+          words {
+            name {
+              contents: "Work"
+            }
           }
         }
       }
@@ -207,8 +222,8 @@ export personalWorkspace = frame : start.newTask {
   }
 
   tip = frame : ws.spaceTip {
-    left: 52px,
-    top: 724px,
+    left: 8px,
+    top: 224px,
     ignore-stack: .true,
 
     key {
@@ -216,37 +231,33 @@ export personalWorkspace = frame : start.newTask {
     }
 
     label {
-      contents: "Work"
-    }
-
-    need {
-      display: .visible
+      contents: "2 projects, 5 chats, 1 working"
     }
   }
 }
 
 export newWorkspace = frame : start.newTask {
-  doc: "The plus opens this over the foot. The name is all it needs. Without an icon it is a dot. Projects you check move in with their chats, and you land in it.",
+  doc: "The plus on Workspaces opens this under it. The name is all it needs. Projects you check move in with their chats, and you land in it.",
   left: 0px,
   top: 1000px,
   overrides: [insert(form, after = start.window.appWindow.edge)],
 
   form = frame : ws.newSpace {
     left: 8px,
-    bottom: 52px,
+    top: 164px,
     ignore-stack: .true
   }
 }
 
 export moveProject = frame : talk.session {
-  doc: "A right click on a project moves it. So does dragging it onto a workspace. Its chats go along and keep running; the folder on disk is not touched.",
+  doc: "A right click on a project moves it. So does dragging it onto a folder. Its chats go along and keep running; nothing on disk is touched.",
   left: 1620px,
   top: 1000px,
   overrides: [insert(menu, after = start.window.appWindow.edge)],
 
   menu = frame : ws.projectActions {
     left: 96px,
-    top: 456px,
+    top: 552px,
     ignore-stack: .true
   }
 }
@@ -258,32 +269,30 @@ export editWorkspace = frame : talk.session {
   overrides: [insert(menu, after = start.window.appWindow.edge)],
 
   menu = frame : ws.spaceActions {
-    left: 100px,
-    bottom: 52px,
+    left: 150px,
+    top: 200px,
     ignore-stack: .true
   }
 }
 
 export oneWorkspace = frame : start.newTask {
-  doc: "With one workspace there is nothing to switch: no pill and no name, only the plus.",
+  doc: "With one workspace, the place beside it offers a second. It goes once you make one; then the plus is enough.",
   left: 1620px,
   top: 2000px,
 
   nav {
-    strip {
+    actions {
       spaces {
-        opacity: 0
-      }
-    }
+        overrides: [insert(more, after = ws.spaceGrid.second)],
 
-    sessions {
-      heading {
-        end {
-          hint {
-            contents: ""
-          }
+        second {
+          display: .none
         }
       }
     }
+  }
+
+  more = frame : ws.addSpaceCard {
+    width: 100%
   }
 }
