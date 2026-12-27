@@ -1,0 +1,771 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/assets/providers/claude.svg" as claudeGlyph
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/settings.svg" as settingsGlyph
+import "design/assets/providers/deepseek.svg" as deepseekGlyph
+import "design/assets/providers/googlegemini.svg" as geminiGlyph
+import "design/tokens/space.elyx" as s
+import "design/components/control.elyx" as ctl
+import "design/components/setting.elyx" as st
+import "design/blocks/settings-details.elyx" as details
+import "design/assets/profile/year.svg" as yearShape
+
+@with-context(appearance="light")
+file {}
+
+// The user's photo. Without one, their initials on a quiet blend; its colours are its own in both themes.
+@variants(smallPhoto)
+export photo = frame {
+  left: 0px,
+  top: 0px,
+  width: 72px,
+  height: 72px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: {
+    mesh-gradient: {
+      columns: 2,
+      rows: 2,
+      points: [
+        {at: point(0%, 0%), color: rgb(56.0784%, 63.9216%, 70.9804%)},
+        {at: point(100%, 0%), color: rgb(43.1373%, 49.8039%, 54.902%)},
+        {at: point(0%, 100%), color: rgb(30.5882%, 35.6863%, 34.1176%)},
+        {at: point(100%, 100%), color: rgb(18.4314%, 22.7451%, 21.9608%)}
+      ]
+    }
+  },
+  border: rgb(100%, 100%, 100%, 18%),
+  corner-radius: r.radius.pill,
+  overflow: .clip,
+  children: initials,
+
+  initials = text : t.display {
+    contents: "CA",
+    fill[0].color: .white
+  }
+}
+
+export smallPhoto = frame : photo {
+  left: 100px,
+  top: 0px,
+  width: 24px,
+  height: 24px,
+
+  initials {
+    font-size: 10,
+    font-style: "Semibold"
+  }
+}
+
+// The foot of the sidebar: who you are, and Settings.
+export profileFoot = frame {
+  left: 0px,
+  top: 100px,
+  width: 264px,
+  layout: {
+    grid: {
+      columns: [1fr, 32px],
+      column-gap: 4px,
+      justify-items: .stretch,
+      align-items: .center
+    }
+  },
+  padding: [8px, 8px, 10px],
+  children: [me, prefs],
+
+  me = frame {
+    height: 36px,
+    layout: {stack: {align-items: .center, item-gap: 9px}},
+    corner-radius: r.radius.control,
+    padding: [0px, 8px, 0px, 6px],
+    children: [face, name],
+
+    face = frame : smallPhoto {}
+
+    name = text : t.body {
+      contents: "soycanopa"
+    }
+  }
+
+  prefs = frame : ctl.iconButton {
+    width: 32px,
+    height: 32px,
+
+    glyph {
+      contents: settingsGlyph
+    }
+  }
+}
+
+export stat = frame {
+  left: 0px,
+  top: 170px,
+  width: 170px,
+  layout: {stack: {direction: .column, item-gap: 1px}},
+  children: [number, label],
+
+  number = text : t.title {
+    contents: "18.4M"
+  }
+
+  label = text : t.meta {
+    contents: "tokens"
+  }
+}
+
+// Work by project or by model. The bar is its part of the whole.
+export shareRow = frame {
+  left: 0px,
+  top: 240px,
+  width: 350px,
+  height: 46px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 10px,
+      align-items: .center
+    }
+  },
+  children: [glyph, words, amount],
+
+  glyph = asset : i.check {
+    contents: folderGlyph,
+    fill[0].color: c.color.text-muted
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    children: [name, bar],
+
+    name = text : t.body {
+      contents: "circulo"
+    }
+
+    bar = frame {
+      height: 4px,
+      fill: c.color.selection,
+      corner-radius: 2px,
+      children: part,
+
+      part = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 4px,
+        fill: c.color.text-muted,
+        corner-radius: 2px
+      }
+    }
+  }
+
+  amount = text : t.meta {
+    contents: "11.2M"
+  }
+}
+
+export profilePage = frame {
+  left: 400px,
+  top: 0px,
+  width: s.space.reading,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 26px}},
+  children: [head, stats, year, work],
+
+  head = frame {
+    layout: {
+      grid: {
+        columns: [72px, 1fr, .auto],
+        column-gap: 18px,
+        align-items: .center
+      }
+    },
+    children: [face, words, actions],
+
+    face = frame : photo {}
+
+    words = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [name, handle, since],
+
+      name = text : t.display {
+        contents: "Carlos Andrés"
+      }
+
+      handle = text : t.body {
+        contents: "soycanopa",
+        fill[0].color: c.color.text-muted
+      }
+
+      since = text : t.meta {
+        contents: "With Circulo since December 2025"
+      }
+    }
+
+    actions = frame {
+      layout: {stack: {item-gap: 8px}},
+      children: [share, edit],
+
+      share = frame : ctl.plainButton {
+        label {
+          contents: "Copy as image"
+        }
+      }
+
+      edit = frame : ctl.quietButton {
+        label {
+          contents: "Edit profile"
+        }
+      }
+    }
+  }
+
+  stats = frame {
+    layout: {grid: {columns: [1fr, 1fr, 1fr, 1fr], column-gap: 16px}},
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.card,
+    corner-smoothing: 0.6,
+    padding: [16px, 18px],
+    children: [a, b, d, e],
+
+    a = frame : stat {}
+
+    b = frame : stat {
+      number {
+        contents: "214"
+      }
+
+      label {
+        contents: "chats, 1,306 turns"
+      }
+    }
+
+    d = frame : stat {
+      number {
+        contents: "159"
+      }
+
+      label {
+        contents: "active days"
+      }
+    }
+
+    e = frame : stat {
+      number {
+        contents: "7 days"
+      }
+
+      label {
+        contents: "in a row, your best"
+      }
+    }
+  }
+
+  year = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+    children: [top, months, cells, legend],
+
+    top = frame {
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [title, kinds],
+
+      title = text : t.bodyStrong {
+        contents: "The last 12 months"
+      }
+
+      kinds = frame {
+        layout: {stack: {item-gap: 2px}},
+        fill: c.color.chip,
+        corner-radius: r.radius.control,
+        padding: 3px,
+        children: [k1, k2, k3],
+
+        k1 = frame : ctl.onSegment {
+          label {
+            contents: "Tokens"
+          }
+        }
+
+        k2 = frame : ctl.segment {
+          label {
+            contents: "Turns"
+          }
+        }
+
+        k3 = frame : ctl.segment {
+          label {
+            contents: "Files"
+          }
+        }
+      }
+    }
+
+    months = frame {
+      height: 16px,
+      layout: {stack: {justify-content: .space-between}},
+      padding: [0px, 34px, 0px, 14px],
+      children: [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12],
+
+      m1 = text : t.tag {
+        contents: "Jan",
+        fill[0].color: c.color.text-faint
+      }
+
+      m2 = text : t.tag {
+        contents: "Feb",
+        fill[0].color: c.color.text-faint
+      }
+
+      m3 = text : t.tag {
+        contents: "Mar",
+        fill[0].color: c.color.text-faint
+      }
+
+      m4 = text : t.tag {
+        contents: "Apr",
+        fill[0].color: c.color.text-faint
+      }
+
+      m5 = text : t.tag {
+        contents: "May",
+        fill[0].color: c.color.text-faint
+      }
+
+      m6 = text : t.tag {
+        contents: "Jun",
+        fill[0].color: c.color.text-faint
+      }
+
+      m7 = text : t.tag {
+        contents: "Jul",
+        fill[0].color: c.color.text-faint
+      }
+
+      m8 = text : t.tag {
+        contents: "Aug",
+        fill[0].color: c.color.text-faint
+      }
+
+      m9 = text : t.tag {
+        contents: "Sep",
+        fill[0].color: c.color.text-faint
+      }
+
+      m10 = text : t.tag {
+        contents: "Oct",
+        fill[0].color: c.color.text-faint
+      }
+
+      m11 = text : t.tag {
+        contents: "Nov",
+        fill[0].color: c.color.text-faint
+      }
+
+      m12 = text : t.tag {
+        contents: "Dec",
+        fill[0].color: c.color.text-faint
+      }
+    }
+
+    cells = asset : i.check {
+      width: 720px,
+      height: 92.4px,
+      contents: yearShape
+    }
+
+    legend = frame {
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [told, scale],
+
+      told = text : t.meta {
+        contents: "Counted on this Mac, from what each agent reports"
+      }
+
+      scale = frame {
+        layout: {stack: {align-items: .center, item-gap: 4px}},
+        children: [less, s0, s1, s2, s3, s4, more],
+
+        less = text : t.meta {
+          contents: "Less "
+        }
+
+        s0 = frame {
+          width: 10px,
+          height: 10px,
+          fill: opacity(c.color.text, 7%),
+          corner-radius: 2.5px
+        }
+
+        s1 = frame {
+          width: 10px,
+          height: 10px,
+          fill: opacity(c.color.text, 24%),
+          corner-radius: 2.5px
+        }
+
+        s2 = frame {
+          width: 10px,
+          height: 10px,
+          fill: opacity(c.color.text, 44%),
+          corner-radius: 2.5px
+        }
+
+        s3 = frame {
+          width: 10px,
+          height: 10px,
+          fill: opacity(c.color.text, 68%),
+          corner-radius: 2.5px
+        }
+
+        s4 = frame {
+          width: 10px,
+          height: 10px,
+          fill: c.color.text,
+          corner-radius: 2.5px
+        }
+
+        more = text : t.meta {
+          contents: " More"
+        }
+      }
+    }
+  }
+
+  work = frame {
+    layout: {
+      grid: {columns: [1fr, 1fr], column-gap: 40px, justify-items: .stretch}
+    },
+    children: [projects, models],
+
+    projects = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      children: [pt, p1, p2, p3, p4],
+
+      pt = frame {
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        padding: [0px, 0px, 4px],
+        children: [h, sort],
+
+        h = text : t.bodyStrong {
+          contents: "Projects"
+        }
+
+        sort = frame : ctl.picker {
+          height: 26px,
+
+          glyph {
+            display: .none
+          }
+
+          label {
+            contents: "Most work"
+          }
+        }
+      }
+
+      p1 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 61%
+            }
+          }
+        }
+      }
+
+      p2 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 17%
+            }
+          }
+
+          name {
+            contents: "landing"
+          }
+        }
+
+        amount {
+          contents: "3.1M"
+        }
+      }
+
+      p3 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 13%
+            }
+          }
+
+          name {
+            contents: "blog"
+          }
+        }
+
+        amount {
+          contents: "2.4M"
+        }
+      }
+
+      p4 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 5%
+            }
+          }
+
+          name {
+            contents: "dotfiles"
+          }
+        }
+
+        amount {
+          contents: "0.9M"
+        }
+      }
+    }
+
+    models = frame {
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      children: [mt, q1, q2, q3],
+
+      mt = frame {
+        height: 30px,
+        layout: {stack: {align-items: .center}},
+        padding: [0px, 0px, 4px],
+        children: h2,
+
+        h2 = text : t.bodyStrong {
+          contents: "Models"
+        }
+      }
+
+      q1 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 52%
+            }
+          }
+
+          name {
+            contents: "DeepSeek V4 Flash"
+          }
+        }
+
+        glyph {
+          contents: deepseekGlyph
+        }
+
+        amount {
+          contents: "9.6M"
+        }
+      }
+
+      q2 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 32%
+            }
+          }
+
+          name {
+            contents: "Claude Opus 4.7"
+          }
+        }
+
+        glyph {
+          contents: claudeGlyph
+        }
+
+        amount {
+          contents: "5.9M"
+        }
+      }
+
+      q3 = frame : shareRow {
+        width: 100%,
+
+        words {
+          bar {
+            part {
+              width: 16%
+            }
+          }
+
+          name {
+            contents: "Gemini 3 Pro"
+          }
+        }
+
+        glyph {
+          contents: geminiGlyph
+        }
+
+        amount {
+          contents: "2.9M"
+        }
+      }
+    }
+  }
+}
+
+export editProfile = frame {
+  left: 1200px,
+  top: 0px,
+  width: 420px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 16px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 45%),
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 20px,
+  children: [title, picture, full, handle, tell, end],
+
+  title = text : t.title {
+    contents: "Your profile"
+  }
+
+  picture = frame {
+    layout: {stack: {align-items: .center, item-gap: 14px}},
+    children: [face, choose, plain],
+
+    face = frame : photo {
+      width: 64px,
+      height: 64px,
+
+      initials {
+        font-size: 22
+      }
+    }
+
+    choose = frame : ctl.quietButton {
+      label {
+        contents: "Choose a photo…"
+      }
+    }
+
+    plain = frame : ctl.plainButton {
+      label {
+        contents: "Use initials"
+      }
+    }
+  }
+
+  full = frame : details.input {
+    width: 100%,
+
+    label {
+      contents: "Full name"
+    }
+
+    box {
+      value {
+        contents: "Carlos Andrés"
+      }
+    }
+  }
+
+  handle = frame : details.input {
+    width: 100%,
+
+    label {
+      contents: "Username"
+    }
+
+    box {
+      value {
+        contents: "soycanopa"
+      }
+    }
+
+    note {
+      display: .visible,
+      contents: "What the sidebar shows. It is not an account, and stays on this Mac."
+    }
+  }
+
+  tell = frame : st.switchRow {
+    width: 100%,
+    padding-top: 0px,
+    padding-left: 0px,
+    padding-bottom: 0px,
+    padding-right: 0px,
+    border[0]: .nil,
+
+    @with-variant(ctl.toggle)
+    switch {}
+
+    words {
+      detail {
+        contents: "It goes to the provider of their model"
+      }
+
+      name {
+        contents: "Tell agents and bots my name"
+      }
+    }
+  }
+
+  end = frame : details.formEnd {
+    width: 100%
+  }
+}
+
+export dayTip = frame {
+  left: 0px,
+  top: 320px,
+  height: 30px,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 30%),
+      offset: point(0px, 6px),
+      blur-radius: 16px
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 10px],
+  children: [amount, day],
+
+  amount = text : t.meta {
+    contents: "412k tokens, 9 chats",
+    fill[0].color: c.color.text
+  }
+
+  day = text : t.meta {
+    contents: "Mon Dec 14"
+  }
+}
