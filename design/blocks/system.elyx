@@ -1,0 +1,247 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/components/icon.elyx" as i
+
+@with-context(appearance="light")
+file {}
+
+// The app's icon on Apple's grid: 412 of 512, with the ring open where the dot sits. Its colours don't follow the theme.
+export appIcon = frame {
+  left: 0px,
+  top: 0px,
+  width: 512px,
+  height: 512px,
+  children: plate,
+
+  plate = frame {
+    left: 50px,
+    top: 50px,
+    width: 412px,
+    height: 412px,
+    fill: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(22.7451%, 22.7451%, 24.7059%)),
+          stop(100%, rgb(7.8431%, 7.8431%, 8.6275%))
+        ]
+      }
+    },
+    border: {color: rgb(100%, 100%, 100%, 14%), width: 2px},
+    shadow: {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 35%),
+        offset: point(0px, 10px),
+        blur-radius: 20px
+      }
+    },
+    corner-radius: 93px,
+    corner-smoothing: 0.6,
+    children: mark,
+
+    mark = asset : i.mark {
+      left: 90px,
+      top: 90px,
+      width: 232px,
+      height: 232px,
+      fill[0].color: rgb(94.902%, 94.902%, 95.6863%)
+    }
+  }
+}
+
+export icon64 = frame {
+  left: 560px,
+  top: 0px,
+  width: 64px,
+  height: 64px,
+  children: plate,
+
+  plate = frame {
+    left: 6px,
+    top: 6px,
+    width: 52px,
+    height: 52px,
+    fill: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(22.7451%, 22.7451%, 24.7059%)),
+          stop(100%, rgb(7.8431%, 7.8431%, 8.6275%))
+        ]
+      }
+    },
+    border: rgb(100%, 100%, 100%, 14%),
+    corner-radius: 12px,
+    corner-smoothing: 0.6,
+    children: mark,
+
+    mark = asset : i.mark {
+      left: 11px,
+      top: 11px,
+      width: 30px,
+      height: 30px,
+      fill[0].color: rgb(94.902%, 94.902%, 95.6863%)
+    }
+  }
+}
+
+// Below 32 the ring takes more of the plate, so it still reads.
+export icon32 = frame {
+  left: 560px,
+  top: 100px,
+  width: 32px,
+  height: 32px,
+  children: plate,
+
+  plate = frame {
+    left: 2px,
+    top: 2px,
+    width: 28px,
+    height: 28px,
+    fill: rgb(18.8235%, 18.8235%, 20.7843%),
+    border: rgb(100%, 100%, 100%, 16%),
+    corner-radius: 7px,
+    corner-smoothing: 0.6,
+    children: mark,
+
+    mark = asset : i.mark {
+      left: 5px,
+      top: 5px,
+      width: 18px,
+      height: 18px,
+      fill[0].color: .white
+    }
+  }
+}
+
+export icon16 = frame {
+  left: 560px,
+  top: 170px,
+  width: 16px,
+  height: 16px,
+  fill: rgb(18.8235%, 18.8235%, 20.7843%),
+  border: rgb(100%, 100%, 100%, 16%),
+  corner-radius: 4px,
+  children: mark,
+
+  mark = asset : i.mark {
+    left: 2px,
+    top: 2px,
+    width: 12px,
+    height: 12px,
+    fill[0].color: .white
+  }
+}
+
+export dockIcon = frame {
+  left: 660px,
+  top: 0px,
+  width: 64px,
+  height: 64px,
+  children: [face, badge],
+
+  face = frame : icon64 {
+    left: 0px,
+    top: 0px
+  }
+
+  badge = frame {
+    left: 42px,
+    top: 0px,
+    height: 20px,
+    min-width: 20px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: rgb(100%, 23.1373%, 18.8235%),
+    corner-radius: 999px,
+    children: count,
+
+    count = text : t.tag {
+      contents: "2",
+      fill[0].color: .white
+    }
+  }
+}
+
+// macOS draws the banner; Circulo gives it the title, the text and the actions.
+export notice = frame {
+  left: 0px,
+  top: 560px,
+  width: 360px,
+  layout: {
+    grid: {columns: [38px, 1fr, .auto], column-gap: 10px, align-items: .center}
+  },
+  fill: c.color.raised,
+  border: c.color.border,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 25%),
+      offset: point(0px, 8px),
+      blur-radius: 24px
+    }
+  },
+  corner-radius: 20px,
+  corner-smoothing: 0.6,
+  padding: [12px, 14px, 12px, 12px],
+  children: [face, words, time],
+
+  face = frame : icon32 {
+    width: 38px,
+    height: 38px,
+
+    plate {
+      left: 3px,
+
+      mark {
+        left: 6px,
+        top: 6px,
+        width: 20px,
+        height: 20px
+      }
+
+      top: 3px,
+      width: 32px,
+      height: 32px
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [title, body],
+
+    title = text : t.bodyStrong {
+      width: 100%,
+      contents: "Permission card needs you"
+    }
+
+    body = text : t.body {
+      width: 100%,
+      contents: "It asks to run a command",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  time = text : t.tag {
+    contents: "now",
+    fill[0].color: c.color.text-faint
+  }
+}
+
+export menuLine = frame {
+  left: 400px,
+  top: 560px,
+  width: 268px,
+  height: 26px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  corner-radius: 6px,
+  padding: [0px, 12px],
+  children: [label, key],
+
+  label = text : t.body {
+    contents: "New Task"
+  }
+
+  key = text : t.body {
+    contents: "⌘N",
+    fill[0].color: c.color.text-faint
+  }
+}

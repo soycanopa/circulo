@@ -1,0 +1,488 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/blocks/system.elyx" as sys
+
+export appIcons = frame {
+  doc: "The icon: Circulo's ring on graphite. Under 64 the ring grows on the plate, so it still reads. The red count on the Dock is how many chats and bots wait for you.",
+  left: 0px,
+  top: 0px,
+  width: 900px,
+  height: 640px,
+  fill: c.color.canvas,
+  corner-radius: 16px,
+  children: [large, small, tiny, least, dock, a, b, d, e, f],
+
+  large = frame : sys.appIcon {
+    left: 60px,
+    top: 50px
+  }
+
+  small = frame : sys.icon64 {
+    left: 660px,
+    top: 110px
+  }
+
+  tiny = frame : sys.icon32 {
+    left: 676px,
+    top: 220px
+  }
+
+  least = frame : sys.icon16 {
+    left: 684px,
+    top: 308px
+  }
+
+  dock = frame : sys.dockIcon {
+    left: 660px,
+    top: 390px
+  }
+
+  a = text : t.meta {
+    left: 290px,
+    top: 572px,
+    contents: "512"
+  }
+
+  b = text : t.meta {
+    left: 760px,
+    top: 133px,
+    contents: "64"
+  }
+
+  d = text : t.meta {
+    left: 760px,
+    top: 227px,
+    contents: "32"
+  }
+
+  e = text : t.meta {
+    left: 760px,
+    top: 307px,
+    contents: "16"
+  }
+
+  f = text : t.meta {
+    left: 760px,
+    top: 413px,
+    contents: "In the Dock"
+  }
+}
+
+export notifications = frame {
+  doc: "What each kind of notification says: which chat, then what happened. Never what is in the chat, unless Settings allow it. A click opens it there.",
+  left: 1240px,
+  top: 0px,
+  width: 900px,
+  height: 640px,
+  layout: {
+    grid: {
+      columns: [360px, 360px],
+      column-gap: 32px,
+      row-gap: 24px,
+      justify-content: .center,
+      align-content: .center
+    }
+  },
+  fill: {
+    linear-gradient: {
+      angle: 160deg,
+      stops: [
+        stop(0%, rgb(35.6863%, 41.9608%, 47.0588%)),
+        stop(100%, rgb(22.3529%, 27.0588%, 24.3137%))
+      ]
+    }
+  },
+  corner-radius: 16px,
+  children: [asks, ends, fails, bots, plan, back],
+
+  asks = frame : sys.notice {}
+
+  ends = frame : sys.notice {
+    words {
+      title {
+        contents: "Usage gauge finished"
+      }
+
+      body {
+        contents: "6m 20s, 3 files changed"
+      }
+    }
+
+    time {
+      contents: "2m"
+    }
+  }
+
+  fails = frame : sys.notice {
+    words {
+      title {
+        contents: "Pricing copy stopped"
+      }
+
+      body {
+        contents: "The agent failed. Your changes are kept."
+      }
+    }
+
+    time {
+      contents: "8m"
+    }
+  }
+
+  bots = frame : sys.notice {
+    words {
+      title {
+        contents: "Chief has 3 for you"
+      }
+
+      body {
+        contents: "Messages from 2 bots to approve"
+      }
+    }
+
+    time {
+      contents: "9:00"
+    }
+  }
+
+  plan = frame : sys.notice {
+    words {
+      title {
+        contents: "Permission card goes on"
+      }
+
+      body {
+        contents: "Your Claude plan opened again"
+      }
+    }
+
+    time {
+      contents: "18:00"
+    }
+  }
+
+  back = frame : sys.notice {
+    words {
+      title {
+        contents: "Permission card is ready to join"
+      }
+
+      body {
+        contents: "The work of 2 agents waits for you"
+      }
+    }
+
+    time {
+      contents: "1h"
+    }
+  }
+}
+
+export menuBar = frame {
+  doc: "Every command is in the menu bar with its shortcut, so it can be found by reading. The ones that can't be used now stay, faint.",
+  left: 0px,
+  top: 800px,
+  width: 900px,
+  height: 440px,
+  fill: {
+    linear-gradient: {
+      angle: 160deg,
+      stops: [
+        stop(0%, rgb(35.6863%, 41.9608%, 47.0588%)),
+        stop(100%, rgb(22.3529%, 27.0588%, 24.3137%))
+      ]
+    }
+  },
+  corner-radius: 16px,
+  overflow: .clip,
+  children: [bar, chat, view],
+
+  bar = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: 22px}},
+    fill: rgb(0%, 0%, 0%, 32%),
+    padding: [0px, 18px],
+    children: [apple, app, m1, m2, m3, m4, m5, m6],
+
+    apple = frame {
+      width: 14px,
+      height: 14px,
+      fill: .white,
+      corner-radius: 7px
+    }
+
+    app = text : t.bodyStrong {
+      contents: "Circulo",
+      fill[0].color: .white
+    }
+
+    m1 = text : t.body {
+      contents: "File",
+      fill[0].color: .white
+    }
+
+    m2 = text : t.body {
+      contents: "Edit",
+      fill[0].color: .white
+    }
+
+    m3 = text : t.body {
+      contents: "View",
+      fill[0].color: .white
+    }
+
+    m4 = text : t.body {
+      contents: "Chat",
+      fill[0].color: .white
+    }
+
+    m5 = text : t.body {
+      contents: "Window",
+      fill[0].color: .white
+    }
+
+    m6 = text : t.body {
+      contents: "Help",
+      fill[0].color: .white
+    }
+  }
+
+  chat = frame {
+    left: 90px,
+    top: 60px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: c.color.raised,
+    border: c.color.border-strong,
+    corner-radius: 10px,
+    padding: 6px,
+    children: [name, r1, l1, l2, l3, l4, r2, l5, l6, l7, l8, r3, l9, l10],
+
+    name = text : t.meta {
+      contents: "   Chat"
+    }
+
+    r1 = frame {
+      height: 11px
+    }
+
+    l1 = frame : sys.menuLine {
+      label {
+        contents: "Find in This Chat"
+      }
+
+      key {
+        contents: "⌘F"
+      }
+    }
+
+    l2 = frame : sys.menuLine {
+      label {
+        contents: "Choose a Model…"
+      }
+
+      key {
+        contents: "⇧⌘M"
+      }
+    }
+
+    l3 = frame : sys.menuLine {
+      label {
+        contents: "Attach Files…"
+      }
+
+      key {
+        contents: "⇧⌘A"
+      }
+    }
+
+    l4 = frame : sys.menuLine {
+      label {
+        contents: "Review Changes"
+      }
+
+      key {
+        contents: "⇧⌘D"
+      }
+    }
+
+    r2 = frame {
+      height: 11px
+    }
+
+    l5 = frame : sys.menuLine {
+      label {
+        contents: "Stop"
+      }
+
+      key {
+        contents: "esc"
+      }
+    }
+
+    l6 = frame : sys.menuLine {
+      opacity: 0.4,
+
+      key {
+        contents: "⌘↵"
+      }
+
+      label {
+        contents: "Steer"
+      }
+    }
+
+    l7 = frame : sys.menuLine {
+      label {
+        contents: "Rewind…"
+      }
+
+      key {
+        contents: ""
+      }
+    }
+
+    l8 = frame : sys.menuLine {
+      label {
+        contents: "Compact"
+      }
+
+      key {
+        contents: ""
+      }
+    }
+
+    r3 = frame {
+      height: 11px
+    }
+
+    l9 = frame : sys.menuLine {
+      label {
+        contents: "Rename"
+      }
+
+      key {
+        contents: ""
+      }
+    }
+
+    l10 = frame : sys.menuLine {
+      label {
+        contents: "Archive"
+      }
+
+      key {
+        contents: ""
+      }
+    }
+  }
+
+  view = frame {
+    left: 480px,
+    top: 60px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: c.color.raised,
+    border: c.color.border-strong,
+    corner-radius: 10px,
+    padding: 6px,
+    children: [name2, s1, k1, k2, k3, s2, k4, k5, k6, s3, k7, k8],
+
+    name2 = text : t.meta {
+      contents: "   View"
+    }
+
+    s1 = frame {
+      height: 11px
+    }
+
+    k1 = frame : sys.menuLine {
+      label {
+        contents: "Hide Sidebar"
+      }
+
+      key {
+        contents: "⌘B"
+      }
+    }
+
+    k2 = frame : sys.menuLine {
+      label {
+        contents: "Show Changes"
+      }
+
+      key {
+        contents: "⇧⌘D"
+      }
+    }
+
+    k3 = frame : sys.menuLine {
+      label {
+        contents: "Show Terminal"
+      }
+
+      key {
+        contents: "⌘J"
+      }
+    }
+
+    s2 = frame {
+      height: 11px
+    }
+
+    k4 = frame : sys.menuLine {
+      label {
+        contents: "Work"
+      }
+
+      key {
+        contents: "⌃1"
+      }
+    }
+
+    k5 = frame : sys.menuLine {
+      label {
+        contents: "Personal"
+      }
+
+      key {
+        contents: "⌃2"
+      }
+    }
+
+    k6 = frame : sys.menuLine {
+      label {
+        contents: "New Workspace…"
+      }
+
+      key {
+        contents: ""
+      }
+    }
+
+    s3 = frame {
+      height: 11px
+    }
+
+    k7 = frame : sys.menuLine {
+      label {
+        contents: "Bigger Text"
+      }
+
+      key {
+        contents: "⌘+"
+      }
+    }
+
+    k8 = frame : sys.menuLine {
+      label {
+        contents: "Smaller Text"
+      }
+
+      key {
+        contents: "⌘−"
+      }
+    }
+  }
+}
