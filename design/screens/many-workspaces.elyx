@@ -1,0 +1,250 @@
+import "design/tokens/color.elyx" as c
+import "design/assets/icons/chevron-up.svg" as upGlyph
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/briefcase.svg" as briefcaseGlyph
+import "design/assets/workspaces/camera.svg" as cameraGlyph
+import "design/screens/session.elyx" as talk
+import "design/screens/workspaces.elyx" as few
+
+export manyWorkspaces = frame : talk.session {
+  doc: "Seven workspaces. The first four stay, in the order you drag them, and one line holds the rest. So the projects never go far down.",
+  left: 0px,
+  top: 0px,
+
+  nav {
+    actions {
+      overrides: [
+        insert(four, after = talk.window.side.sidebar.spaces),
+        insert(more, after = four)
+      ],
+
+      spaces {
+        display: .none
+      }
+    }
+  }
+
+  four = frame : ws.fourSpaces {
+    width: 100%
+  }
+
+  more = frame : ws.moreSpaces {
+    width: 100%
+  }
+}
+
+export allWorkspaces = frame : talk.session {
+  doc: "The line opens them all in place. Choosing one closes it again. The lists under it move down and scroll.",
+  left: 1620px,
+  top: 0px,
+
+  nav {
+    actions {
+      overrides: [
+        insert(every, after = talk.window.side.sidebar.spaces),
+        insert(less, after = every)
+      ],
+
+      spaces {
+        display: .none
+      }
+    }
+  }
+
+  every = frame : ws.allSpaces {
+    width: 100%
+  }
+
+  less = frame : ws.moreSpaces {
+    width: 100%,
+
+    arrow {
+      contents: upGlyph
+    }
+
+    label {
+      contents: "Less"
+    }
+  }
+}
+
+export hiddenWorkspace = frame : few.personalWorkspace {
+  doc: "The current one is always in sight: if it was hidden, it takes the fourth place while you are in it. The line turns coral when a hidden one needs you.",
+  left: 0px,
+  top: 1000px,
+
+  tip {
+    display: .none
+  }
+
+  nav {
+    sessions {
+      fifth {
+        display: .none
+      }
+
+      otherProject {
+        display: .none
+      }
+
+      third {
+        label {
+          contents: "Captions"
+        }
+      }
+
+      second {
+        label {
+          contents: "Smaller images"
+        }
+      }
+
+      first {
+        label {
+          contents: "Gallery grid"
+        }
+      }
+
+      project {
+        label {
+          contents: "portfolio"
+        }
+      }
+    }
+
+    actions {
+      overrides: [
+        insert(four, after = talk.window.side.sidebar.spaces),
+        insert(more, after = four)
+      ],
+
+      spaces {
+        display: .none
+      }
+    }
+  }
+
+  body {
+    main {
+      conversation {
+        column {
+          page {
+            recent {
+              three {
+                about {
+                  place {
+                    contents: "portfolio, 1 file changed"
+                  }
+
+                  name {
+                    contents: "Captions"
+                  }
+                }
+              }
+
+              two {
+                about {
+                  place {
+                    contents: "portfolio, 4 files changed"
+                  }
+
+                  name {
+                    contents: "Smaller images"
+                  }
+                }
+              }
+
+              one {
+                about {
+                  place {
+                    contents: "portfolio, 2 files changed"
+                  }
+
+                  name {
+                    contents: "Gallery grid"
+                  }
+                }
+              }
+            }
+
+            composer {
+              controls {
+                left {
+                  project {
+                    label {
+                      contents: "portfolio"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  four = frame : ws.fourSpaces {
+    width: 100%,
+
+    @with-variant(ws.currentSpaceCard)
+    studies {
+      words {
+        detail {
+          fill[0].color: c.color.text-faint,
+          contents: "3 chats"
+        }
+
+        name {
+          contents: "Photos"
+        }
+      }
+
+      picture {
+        glyph {
+          contents: cameraGlyph
+        }
+
+        far {
+          display: .visible
+        }
+      }
+    }
+
+    @with-variant(ws.spaceCard)
+    work {
+      words {
+        detail {
+          fill[0].color: c.color.working,
+          contents: "1 working"
+        }
+
+        name {
+          contents: "Work"
+        }
+      }
+
+      picture {
+        near {
+          fill[0].color: c.color.working
+        }
+
+        glyph {
+          contents: briefcaseGlyph
+        }
+      }
+    }
+  }
+
+  more = frame : ws.moreSpaces {
+    width: 100%,
+
+    label {
+      contents: "3 more,"
+    }
+
+    state {
+      display: .visible
+    }
+  }
+}
