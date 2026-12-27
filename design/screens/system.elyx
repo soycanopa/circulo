@@ -3,7 +3,7 @@ import "design/components/text.elyx" as t
 import "design/blocks/system.elyx" as sys
 
 export appIcons = frame {
-  doc: "The icon: Circulo's ring on graphite. Under 64 the ring grows on the plate, so it still reads. The red count on the Dock is how many chats and bots wait for you.",
+  doc: "The icon: the top of Circulo's ring of light, like a horizon. The same art at every size. The red count on the Dock is how many chats and bots wait for you. Inside the app and in the menu bar the simplified mark stays.",
   left: 0px,
   top: 0px,
   width: 900px,
@@ -98,82 +98,82 @@ export notifications = frame {
   asks = frame : sys.notice {}
 
   ends = frame : sys.notice {
-    words {
-      title {
-        contents: "Usage gauge finished"
-      }
+    time {
+      contents: "2m"
+    }
 
+    words {
       body {
         contents: "6m 20s, 3 files changed"
       }
-    }
 
-    time {
-      contents: "2m"
+      title {
+        contents: "Usage gauge finished"
+      }
     }
   }
 
   fails = frame : sys.notice {
-    words {
-      title {
-        contents: "Pricing copy stopped"
-      }
+    time {
+      contents: "8m"
+    }
 
+    words {
       body {
         contents: "The agent failed. Your changes are kept."
       }
-    }
 
-    time {
-      contents: "8m"
+      title {
+        contents: "Pricing copy stopped"
+      }
     }
   }
 
   bots = frame : sys.notice {
-    words {
-      title {
-        contents: "Chief has 3 for you"
-      }
+    time {
+      contents: "9:00"
+    }
 
+    words {
       body {
         contents: "Messages from 2 bots to approve"
       }
-    }
 
-    time {
-      contents: "9:00"
+      title {
+        contents: "Chief has 3 for you"
+      }
     }
   }
 
   plan = frame : sys.notice {
-    words {
-      title {
-        contents: "Permission card goes on"
-      }
+    time {
+      contents: "18:00"
+    }
 
+    words {
       body {
         contents: "Your Claude plan opened again"
       }
-    }
 
-    time {
-      contents: "18:00"
+      title {
+        contents: "Permission card goes on"
+      }
     }
   }
 
   back = frame : sys.notice {
-    words {
-      title {
-        contents: "Permission card is ready to join"
-      }
+    time {
+      contents: "1h"
+    }
 
+    words {
       body {
         contents: "The work of 2 agents waits for you"
       }
-    }
 
-    time {
-      contents: "1h"
+      title {
+        contents: "Permission card is ready to join"
+      }
     }
   }
 }

@@ -1,0 +1,176 @@
+// Circulo's symbol: a ring of light, drawn in vectors from the original render. For the app icon, the site and posts. Inside the app the simplified mark stays.
+export symbol = frame {
+  left: 0px,
+  top: 0px,
+  width: 1024px,
+  height: 1024px,
+  children: [halo, tube, band, lip, well],
+
+  halo = shape {
+    left: 4.3652%,
+    top: 4.0332%,
+    width: 91.797%,
+    height: 91.797%,
+    fill: {
+      radial-gradient: {
+        at: point(50%, 50%),
+        angle: 0deg,
+        radius: 50%,
+        stops: [
+          stop(0%, rgb(42.35%, 49.41%, 100%, 0%)),
+          stop(76.81%, rgb(42.35%, 49.41%, 100%, 0%)),
+          stop(77.02%, rgb(42.35%, 49.41%, 100%, 11%)),
+          stop(77.87%, rgb(42.35%, 49.41%, 100%, 5.5%)),
+          stop(79.15%, rgb(42.35%, 49.41%, 100%, 3.5%)),
+          stop(81.91%, rgb(42.35%, 49.41%, 100%, 2%)),
+          stop(86.17%, rgb(42.35%, 49.41%, 100%, 1%)),
+          stop(100%, rgb(42.35%, 49.41%, 100%, 0%))
+        ]
+      }
+    },
+    type: .ellipse
+  }
+
+  tube = shape {
+    left: 15.029%,
+    top: 14.619%,
+    width: 70.469%,
+    height: 70.625%,
+    fill: [
+      rgb(30.1961%, 36.0784%, 69.8039%),
+      {
+        radial-gradient: {
+          at: point(55.35%, 56.36%),
+          angle: 0deg,
+          radius: [56.82%, 56.69%],
+          stops: [
+            stop(70.73%, rgb(65.88%, 72.16%, 100%, 0%)),
+            stop(75.61%, rgb(65.88%, 72.16%, 100%, 3.1%)),
+            stop(80.49%, rgb(65.88%, 72.16%, 100%, 6%)),
+            stop(85.37%, rgb(65.88%, 72.16%, 100%, 13.8%)),
+            stop(90.24%, rgb(65.88%, 72.16%, 100%, 26%)),
+            stop(95.12%, rgb(65.88%, 72.16%, 100%, 40%)),
+            stop(100%, rgb(65.88%, 72.16%, 100%, 60%))
+          ]
+        }
+      },
+      {
+        radial-gradient: {
+          at: point(48.24%, 55.63%),
+          angle: 0deg,
+          radius: [55.43%, 55.31%],
+          stops: [
+            stop(57.5%, rgb(59.61%, 66.27%, 100%, 60%)),
+            stop(62.5%, rgb(59.61%, 66.27%, 100%, 48%)),
+            stop(66.25%, rgb(59.61%, 66.27%, 100%, 35%)),
+            stop(70%, rgb(59.61%, 66.27%, 100%, 21%)),
+            stop(73.75%, rgb(59.61%, 66.27%, 100%, 10%)),
+            stop(77.5%, rgb(59.61%, 66.27%, 100%, 4.7%)),
+            stop(82.5%, rgb(59.61%, 66.27%, 100%, 12.5%)),
+            stop(90%, rgb(59.61%, 66.27%, 100%, 32%)),
+            stop(100%, rgb(59.61%, 66.27%, 100%, 58%))
+          ]
+        }
+      },
+      {
+        radial-gradient: {
+          at: point(50.83%, 50.83%),
+          angle: 0deg,
+          radius: [51.41%, 51.3%],
+          stops: [
+            stop(0%, rgb(70.59%, 76.08%, 100%, 0%)),
+            stop(87.87%, rgb(70.59%, 76.08%, 100%, 0%)),
+            stop(92.18%, rgb(70.59%, 76.08%, 100%, 6%)),
+            stop(94.88%, rgb(70.59%, 76.08%, 100%, 22%)),
+            stop(97.04%, rgb(70.59%, 76.08%, 100%, 48%)),
+            stop(100%, rgb(70.59%, 76.08%, 100%, 88%))
+          ]
+        }
+      }
+    ],
+    type: .ellipse
+  }
+
+  band = shape {
+    left: 23.682%,
+    top: 22.91%,
+    width: 53.008%,
+    height: 54.141%,
+    fill: {
+      linear-gradient: {
+        angle: 168deg,
+        stops: [
+          stop(0%, rgb(61.5686%, 67.0588%, 98.4314%)),
+          stop(55%, rgb(66.2745%, 71.3726%, 98.8235%)),
+          stop(100%, rgb(76.4706%, 80%, 99.2157%))
+        ]
+      }
+    },
+    type: .ellipse
+  }
+
+  lip = shape {
+    left: 25.146%,
+    top: 24.189%,
+    width: 50.254%,
+    height: 51.914%,
+    fill: {
+      linear-gradient: {
+        angle: 168deg,
+        stops: [
+          stop(0%, rgb(76.8627%, 81.1765%, 100%)),
+          stop(100%, rgb(89.4118%, 91.3726%, 100%))
+        ]
+      }
+    },
+    type: .ellipse
+  }
+
+  well = shape {
+    left: 25.459%,
+    top: 24.502%,
+    width: 49.629%,
+    height: 51.289%,
+    fill: [
+      rgb(8.6275%, 8.6275%, 9.4118%),
+      {
+        radial-gradient: {
+          at: point(50%, 50%),
+          angle: 0deg,
+          radius: 50%,
+          stops: [
+            stop(0%, rgb(36.08%, 42.75%, 100%, 0%)),
+            stop(45%, rgb(36.08%, 42.75%, 100%, 1%)),
+            stop(60%, rgb(36.08%, 42.75%, 100%, 3%)),
+            stop(70%, rgb(36.08%, 42.75%, 100%, 6%)),
+            stop(78%, rgb(36.08%, 42.75%, 100%, 11%)),
+            stop(84%, rgb(36.08%, 42.75%, 100%, 18.5%)),
+            stop(88%, rgb(36.08%, 42.75%, 100%, 26.5%)),
+            stop(92%, rgb(36.08%, 42.75%, 100%, 37%)),
+            stop(95%, rgb(36.08%, 42.75%, 100%, 47%)),
+            stop(97%, rgb(36.08%, 42.75%, 100%, 57%)),
+            stop(98.5%, rgb(36.08%, 42.75%, 100%, 65%)),
+            stop(100%, rgb(36.08%, 42.75%, 100%, 76%))
+          ]
+        }
+      }
+    ],
+    type: .ellipse
+  }
+}
+
+export symbolOnDark = frame {
+  left: 1300px,
+  top: 0px,
+  width: 1024px,
+  height: 1024px,
+  fill: rgb(9.8039%, 9.8039%, 9.8039%),
+  children: art,
+
+  art = frame : symbol {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%
+  }
+}

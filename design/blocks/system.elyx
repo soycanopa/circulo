@@ -1,11 +1,11 @@
 import "design/tokens/color.elyx" as c
 import "design/components/text.elyx" as t
-import "design/components/icon.elyx" as i
+import "design/blocks/brand.elyx" as brand
 
 @with-context(appearance="light")
 file {}
 
-// The app's icon on Apple's grid: 412 of 512, with the ring open where the dot sits. Its colours don't follow the theme.
+// The app's icon on Apple's grid: 412 of 512. The top of Circulo's ring of light, like a horizon. Its colours don't follow the theme.
 export appIcon = frame {
   left: 0px,
   top: 0px,
@@ -22,12 +22,23 @@ export appIcon = frame {
       linear-gradient: {
         angle: 180deg,
         stops: [
-          stop(0%, rgb(22.7451%, 22.7451%, 24.7059%)),
-          stop(100%, rgb(7.8431%, 7.8431%, 8.6275%))
+          stop(0%, rgb(10.1961%, 10.1961%, 10.5882%)),
+          stop(100%, rgb(7.451%, 7.451%, 8.2353%))
         ]
       }
     },
-    border: {color: rgb(100%, 100%, 100%, 14%), width: 2px},
+    border: {
+      width: 2px,
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(100%, 100%, 100%, 55%)),
+          stop(14%, rgb(100%, 100%, 100%, 12%)),
+          stop(86%, rgb(100%, 100%, 100%, 8%)),
+          stop(100%, rgb(100%, 100%, 100%, 34%))
+        ]
+      }
+    },
     shadow: {
       drop-shadow: {
         color: rgb(0%, 0%, 0%, 35%),
@@ -37,15 +48,15 @@ export appIcon = frame {
     },
     corner-radius: 93px,
     corner-smoothing: 0.6,
-    children: mark,
+    overflow: .clip,
+    children: ringArt
+  }
 
-    mark = asset : i.mark {
-      left: 90px,
-      top: 90px,
-      width: 232px,
-      height: 232px,
-      fill[0].color: rgb(94.902%, 94.902%, 95.6863%)
-    }
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
   }
 }
 
@@ -65,27 +76,36 @@ export icon64 = frame {
       linear-gradient: {
         angle: 180deg,
         stops: [
-          stop(0%, rgb(22.7451%, 22.7451%, 24.7059%)),
-          stop(100%, rgb(7.8431%, 7.8431%, 8.6275%))
+          stop(0%, rgb(10.1961%, 10.1961%, 10.5882%)),
+          stop(100%, rgb(7.451%, 7.451%, 8.2353%))
         ]
       }
     },
-    border: rgb(100%, 100%, 100%, 14%),
+    border: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, rgb(100%, 100%, 100%, 40%)),
+          stop(20%, rgb(100%, 100%, 100%, 12%)),
+          stop(100%, rgb(100%, 100%, 100%, 22%))
+        ]
+      }
+    },
     corner-radius: 12px,
     corner-smoothing: 0.6,
-    children: mark,
+    overflow: .clip,
+    children: ringArt
+  }
 
-    mark = asset : i.mark {
-      left: 11px,
-      top: 11px,
-      width: 30px,
-      height: 30px,
-      fill[0].color: rgb(94.902%, 94.902%, 95.6863%)
-    }
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
   }
 }
 
-// Below 32 the ring takes more of the plate, so it still reads.
+// The same art at every size; the glass edge gets simpler as it shrinks.
 export icon32 = frame {
   left: 560px,
   top: 100px,
@@ -98,19 +118,19 @@ export icon32 = frame {
     top: 2px,
     width: 28px,
     height: 28px,
-    fill: rgb(18.8235%, 18.8235%, 20.7843%),
+    fill: rgb(9.4118%, 9.4118%, 10.1961%),
     border: rgb(100%, 100%, 100%, 16%),
     corner-radius: 7px,
     corner-smoothing: 0.6,
-    children: mark,
+    overflow: .clip,
+    children: ringArt
+  }
 
-    mark = asset : i.mark {
-      left: 5px,
-      top: 5px,
-      width: 18px,
-      height: 18px,
-      fill[0].color: .white
-    }
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
   }
 }
 
@@ -119,17 +139,17 @@ export icon16 = frame {
   top: 170px,
   width: 16px,
   height: 16px,
-  fill: rgb(18.8235%, 18.8235%, 20.7843%),
+  fill: rgb(9.4118%, 9.4118%, 10.1961%),
   border: rgb(100%, 100%, 100%, 16%),
   corner-radius: 4px,
-  children: mark,
+  overflow: .clip,
+  children: ringArt,
 
-  mark = asset : i.mark {
-    left: 2px,
-    top: 2px,
-    width: 12px,
-    height: 12px,
-    fill[0].color: .white
+  ringArt = frame : brand.symbol {
+    left: -50%,
+    top: 0%,
+    width: 200%,
+    height: 200%
   }
 }
 
@@ -162,7 +182,6 @@ export dockIcon = frame {
   }
 }
 
-// macOS draws the banner; Circulo gives it the title, the text and the actions.
 export notice = frame {
   left: 0px,
   top: 560px,
@@ -190,14 +209,6 @@ export notice = frame {
 
     plate {
       left: 3px,
-
-      mark {
-        left: 6px,
-        top: 6px,
-        width: 20px,
-        height: 20px
-      }
-
       top: 3px,
       width: 32px,
       height: 32px
