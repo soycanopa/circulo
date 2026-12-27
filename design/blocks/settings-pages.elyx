@@ -9,7 +9,6 @@ import "design/assets/icons/shield.svg" as shieldGlyph
 import "design/assets/icons/cpu.svg" as providerGlyph
 import "design/assets/icons/palette.svg" as paletteGlyph
 import "design/assets/icons/info-circle.svg" as infoGlyph
-import "design/assets/icons/app-window.svg" as browserGlyph
 import "design/assets/providers/deepseek.svg" as deepseekGlyph
 import "design/assets/providers/googlegemini.svg" as geminiGlyph
 import "design/tokens/space.elyx" as s
@@ -23,12 +22,12 @@ import "design/assets/bots/flower.svg" as flowerShape
 import "design/assets/bots/circle.svg" as circleShape
 import "design/components/setting.elyx" as st
 import "design/assets/icons/magic-wand.svg" as skillGlyph
-import "design/assets/providers/github.svg" as githubGlyph
-import "design/assets/providers/sentry.svg" as sentryGlyph
 import "design/assets/icons/bell.svg" as bellGlyph
 import "design/assets/icons/bots.svg" as botsGlyph
 import "design/assets/icons/server-connection.svg" as serverGlyph
 import "design/assets/icons/key-command.svg" as keysGlyph
+import "design/assets/icons/puzzle.svg" as pluginGlyph
+import "design/assets/icons/menu-bar.svg" as menuBarGlyph
 
 @with-context(appearance="light")
 file {}
@@ -876,7 +875,7 @@ export botsPage = frame {
 
       words {
         detail {
-          contents: "Comes with Circulo. You can pause it, not delete it."
+          contents: "Reads all chats, each morning"
         }
 
         name {
@@ -1054,335 +1053,6 @@ export botsPage = frame {
 
         name {
           contents: "Spend a day, for all bots"
-        }
-      }
-    }
-  }
-}
-
-export skillsPage = frame {
-  left: 700px,
-  top: 900px,
-  width: 640px,
-  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
-  children: [head, mine, project],
-
-  head = frame : st.pageHead {
-    width: 100%,
-
-    words {
-      title {
-        contents: "Skills"
-      }
-
-      detail {
-        contents: "Instructions an agent or a bot opens when a task calls for them"
-      }
-    }
-
-    action {
-      label {
-        contents: "Add skill"
-      }
-    }
-  }
-
-  mine = frame {
-    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
-    children: [caption, list],
-
-    caption = text : st.groupTitle {
-      contents: "Yours, in every project"
-    }
-
-    list = frame : st.settingGroup {
-      width: 100%,
-      overrides: [
-        insert(notes, after = .nil),
-        insert(review, after = notes),
-        insert(spanish, after = review)
-      ],
-
-      notes = frame : st.itemRow {
-        width: 100%,
-
-        tile {
-          glyph {
-            contents: skillGlyph
-          }
-        }
-
-        words {
-          name {
-            contents: "Release notes"
-          }
-
-          detail {
-            contents: "Writes them from the commits since the last tag"
-          }
-        }
-
-        state {
-          contents: "Agents and bots"
-        }
-      }
-
-      review = frame : st.itemRow {
-        width: 100%,
-
-        tile {
-          glyph {
-            contents: skillGlyph
-          }
-        }
-
-        words {
-          name {
-            contents: "Rust review"
-          }
-
-          detail {
-            contents: "What to look for in a diff before it lands"
-          }
-        }
-
-        state {
-          contents: "Reviewer only"
-        }
-      }
-
-      spanish = frame : st.itemRow {
-        width: 100%,
-        border[0]: .nil,
-
-        @with-variant(ctl.toggle)
-        switch {}
-
-        tile {
-          glyph {
-            contents: skillGlyph
-          }
-        }
-
-        state {
-          contents: "Off"
-        }
-
-        words {
-          detail {
-            contents: "One change per commit, type(scope): summary"
-          }
-
-          name {
-            contents: "Commit style"
-          }
-        }
-      }
-    }
-  }
-
-  project = frame {
-    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
-    children: [caption, list],
-
-    caption = text : st.groupTitle {
-      contents: "In circulo, shared through its repository"
-    }
-
-    list = frame : st.settingGroup {
-      width: 100%,
-      overrides: [insert(gpui, after = .nil)],
-
-      gpui = frame : st.itemRow {
-        width: 100%,
-        border[0]: .nil,
-
-        tile {
-          glyph {
-            contents: skillGlyph
-          }
-        }
-
-        state {
-          contents: "Agents and bots"
-        }
-
-        words {
-          detail {
-            contents: "The rules for rows, lists and text that wrap"
-          }
-
-          name {
-            contents: "GPUI layout"
-          }
-        }
-      }
-    }
-  }
-}
-
-export serversPage = frame {
-  left: 1400px,
-  top: 900px,
-  width: 640px,
-  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
-  children: [head, list, safety],
-
-  head = frame : st.pageHead {
-    width: 100%,
-
-    words {
-      title {
-        contents: "MCP servers"
-      }
-
-      detail {
-        contents: "Tools and data that agents can reach outside the project"
-      }
-    }
-
-    action {
-      label {
-        contents: "Add server"
-      }
-    }
-  }
-
-  list = frame : st.settingGroup {
-    width: 100%,
-    overrides: [
-      insert(github, after = .nil),
-      insert(sentry, after = github),
-      insert(browser, after = sentry)
-    ],
-
-    github = frame : st.itemRow {
-      width: 100%,
-
-      state {
-        fill[0].color: c.color.done,
-        contents: "Connected"
-      }
-
-      tile {
-        glyph {
-          contents: githubGlyph
-        }
-      }
-
-      words {
-        detail {
-          contents: "28 tools, every project"
-        }
-
-        name {
-          contents: "GitHub"
-        }
-      }
-    }
-
-    sentry = frame : st.actionItemRow {
-      width: 100%,
-
-      state {
-        fill[0].color: c.color.waiting,
-        contents: "Needs you"
-      }
-
-      tile {
-        glyph {
-          contents: sentryGlyph
-        }
-      }
-
-      action {
-        label {
-          contents: "Sign in"
-        }
-      }
-
-      words {
-        detail {
-          contents: "Its sign-in expired"
-        }
-
-        name {
-          contents: "Sentry"
-        }
-      }
-    }
-
-    browser = frame : st.actionItemRow {
-      width: 100%,
-      border[0]: .nil,
-
-      state {
-        fill[0].color: c.color.failed,
-        contents: "Failed"
-      }
-
-      tile {
-        glyph {
-          contents: browserGlyph
-        }
-      }
-
-      action {
-        label {
-          contents: "See the log"
-        }
-      }
-
-      words {
-        detail {
-          contents: "npx @playwright/mcp@latest closed with code 1"
-        }
-
-        name {
-          contents: "Playwright"
-        }
-      }
-    }
-  }
-
-  safety = frame : st.settingGroup {
-    width: 100%,
-    overrides: [insert(ask, after = .nil), insert(bots, after = ask)],
-
-    ask = frame : st.pickRow {
-      width: 100%,
-
-      words {
-        name {
-          contents: "Before a tool runs"
-        }
-
-        detail {
-          contents: "Reading only means the server marks the tool as such"
-        }
-      }
-
-      choice {
-        label {
-          contents: "Ask unless reading only"
-        }
-      }
-    }
-
-    bots = frame : st.switchRow {
-      width: 100%,
-      border[0]: .nil,
-
-      @with-variant(ctl.toggle)
-      switch {}
-
-      words {
-        detail {
-          contents: "Only the tools that read"
-        }
-
-        name {
-          contents: "Let bots use them"
         }
       }
     }
@@ -1828,7 +1498,6 @@ export aboutPage = frame {
   }
 }
 
-// The sections, in three groups: the app, what works in it, and where. A screen marks its own.
 export sectionsNav = frame {
   left: 2100px,
   top: 1800px,
@@ -1843,6 +1512,7 @@ export sectionsNav = frame {
     general,
     appearance,
     notifications,
+    menuBar,
     shortcuts,
     workLabel,
     providers,
@@ -1850,6 +1520,7 @@ export sectionsNav = frame {
     bots,
     skills,
     servers,
+    plugins,
     permissions,
     placeLabel,
     projects,
@@ -2067,9 +1738,36 @@ export sectionsNav = frame {
       contents: "Shortcuts"
     }
   }
+
+  plugins = frame : rows.navRow {
+    glyph {
+      contents: pluginGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Plugins"
+    }
+  }
+
+  menuBar = frame : rows.navRow {
+    glyph {
+      contents: menuBarGlyph
+    }
+
+    hint {
+      contents: ""
+    }
+
+    label {
+      contents: "Menu bar"
+    }
+  }
 }
 
-// The window with settings in place of the sidebar and the chat. A screen inserts its page into column.
 export settingsWindow = frame : window.appWindow {
   left: 0px,
   top: 2800px,
@@ -2090,11 +1788,11 @@ export settingsWindow = frame : window.appWindow {
         display: .none
       }
 
+      layout.grid.rows: 1fr,
+
       header {
         display: .none
       }
-
-      layout.grid.rows: 1fr
     }
   }
 

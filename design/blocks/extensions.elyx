@@ -1,0 +1,1788 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/folder.svg" as folderGlyph
+import "crates/ui/assets/icons/opencode.svg" as opencodeGlyph
+import "crates/ui/assets/icons/terminal.svg" as terminalGlyph
+import "design/assets/icons/app-window.svg" as browserGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/bot.elyx" as bot
+import "design/assets/bots/circle.svg" as circleShape
+import "design/assets/bots/drop.svg" as dropShape
+import "design/blocks/menu.elyx" as menus
+import "design/components/setting.elyx" as st
+import "design/assets/icons/magic-wand.svg" as skillGlyph
+import "design/assets/providers/github.svg" as githubGlyph
+import "design/assets/providers/sentry.svg" as sentryGlyph
+import "design/assets/icons/server-connection.svg" as serverGlyph
+import "design/blocks/settings-details.elyx" as details
+import "design/blocks/join.elyx" as jo
+import "design/assets/icons/puzzle.svg" as pluginGlyph
+
+@with-context(appearance="light")
+file {}
+
+// Which agents see something. A dim mark means that agent does not.
+export seenBy = frame {
+  left: 0px,
+  top: 0px,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  children: [claude, opencode, codex],
+
+  claude = asset : i.claude {
+    width: 14px,
+    height: 14px,
+    fill[0].color: c.color.text-muted
+  }
+
+  opencode = asset : i.opencode {
+    width: 14px,
+    height: 14px,
+    fill[0].color: c.color.text-muted
+  }
+
+  codex = asset : i.terminal {
+    width: 14px,
+    height: 14px
+  }
+}
+
+export foundRow = frame {
+  left: 0px,
+  top: 40px,
+  width: 640px,
+  min-height: 60px,
+  layout: {
+    grid: {
+      columns: [34px, 1fr, .auto, 12px],
+      column-gap: 12px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [9px, 16px, 9px, 14px],
+  children: [tile, words, seen, open],
+
+  tile = frame {
+    width: 34px,
+    height: 34px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    children: glyph,
+
+    glyph = asset : i.check {
+      width: 18px,
+      height: 18px,
+      contents: skillGlyph,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Release notes"
+    }
+
+    detail = text : t.meta {
+      contents: "Writes them from the commits since the last tag"
+    }
+  }
+
+  seen = frame : seenBy {}
+
+  open = asset : i.chevronRight {}
+}
+
+// Narrows a page to one place: everywhere, or one project.
+export scopes = frame {
+  left: 0px,
+  top: 120px,
+  width: 640px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  children: [tabs, note],
+
+  tabs = frame {
+    layout: {stack: {item-gap: 2px}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    padding: 3px,
+    children: [one, two, three],
+
+    one = frame : ctl.onSegment {
+      label {
+        contents: "Everywhere"
+      }
+    }
+
+    two = frame : ctl.segment {
+      label {
+        contents: "circulo"
+      }
+    }
+
+    three = frame : ctl.segment {
+      label {
+        contents: "landing"
+      }
+    }
+  }
+
+  note = text : t.meta {
+    contents: "5 found on this Mac"
+  }
+}
+
+export skillsPage = frame {
+  left: 700px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, bar, list, foot],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Skills"
+      }
+
+      detail {
+        contents: "The ones on this Mac, found by themselves"
+      }
+    }
+
+    action {
+      label {
+        contents: "Find skills"
+      }
+    }
+  }
+
+  bar = frame : scopes {
+    width: 100%
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(notes, after = .nil),
+      insert(review, after = notes),
+      insert(commits, after = review),
+      insert(pdf, after = commits),
+      insert(front, after = pdf)
+    ]
+  }
+
+  foot = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [legend, write],
+
+    legend = text : t.meta {
+      contents: "The marks are the agents that see it. Open one to share it with the rest."
+    }
+
+    write = frame : ctl.quietButton {
+      height: 30px,
+      padding-top: 0px,
+      padding-left: 12px,
+      padding-bottom: 0px,
+      padding-right: 12px,
+
+      label {
+        contents: "Write one"
+      }
+    }
+  }
+
+  notes = frame : foundRow {
+    width: 100%
+  }
+
+  review = frame : foundRow {
+    width: 100%,
+
+    seen {
+      codex {
+        opacity: 0.25
+      }
+    }
+
+    words {
+      name {
+        contents: "Rust review"
+      }
+
+      detail {
+        contents: "What to look for in a diff before it lands"
+      }
+    }
+  }
+
+  commits = frame : foundRow {
+    width: 100%,
+
+    seen {
+      claude {
+        opacity: 0.25
+      }
+    }
+
+    words {
+      name {
+        contents: "Commit style"
+      }
+
+      detail {
+        contents: "One change per commit, type(scope): summary"
+      }
+    }
+  }
+
+  pdf = frame : foundRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "PDF forms"
+      }
+
+      detail {
+        contents: "Fills and reads forms"
+      }
+    }
+  }
+
+  front = frame : foundRow {
+    width: 100%,
+    border[0]: .nil,
+
+    tile {
+      glyph {
+        contents: pluginGlyph
+      }
+    }
+
+    words {
+      detail {
+        contents: "From the plugin Frontend design"
+      }
+
+      name {
+        contents: "Interface design"
+      }
+    }
+  }
+}
+
+// The same page on one project: its own first, then how many come from everywhere.
+export projectSkillsPage = frame : skillsPage {
+  left: 700px,
+  top: 560px,
+
+  list {
+    front {
+      seen {
+        display: .hidden
+      }
+
+      tile {
+        glyph {
+          contents: skillGlyph
+        }
+      }
+
+      words {
+        detail {
+          contents: "Release notes, Rust review, Commit style and 2 more"
+        }
+
+        name {
+          contents: "5 from everywhere"
+        }
+      }
+    }
+
+    pdf {
+      display: .none
+    }
+
+    commits {
+      display: .none
+    }
+
+    review {
+      seen {
+        claude {
+          opacity: 0.25
+        }
+
+        codex {
+          opacity: 1
+        }
+      }
+
+      words {
+        detail {
+          contents: ".agents/skills, shared through the repository"
+        }
+
+        name {
+          contents: "Protocol changes"
+        }
+      }
+    }
+
+    notes {
+      seen {
+        codex {
+          opacity: 0.25
+        }
+      }
+
+      words {
+        detail {
+          contents: ".claude/skills, shared through the repository"
+        }
+
+        name {
+          contents: "GPUI layout"
+        }
+      }
+    }
+  }
+
+  bar {
+    note {
+      contents: "2 here, and 5 from everywhere"
+    }
+
+    tabs {
+      @with-variant(ctl.onSegment)
+      two {}
+
+      @with-variant(ctl.segment)
+      one {}
+    }
+  }
+
+  head {
+    words {
+      detail {
+        contents: "What agents get when they work in circulo"
+      }
+    }
+  }
+}
+
+export resultRow = frame {
+  left: 0px,
+  top: 180px,
+  width: 640px,
+  min-height: 60px,
+  layout: {
+    grid: {
+      columns: [34px, 1fr, .auto, 84px],
+      column-gap: 12px,
+      align-items: .center,
+      align-content: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [9px, 14px],
+  children: [tile, words, count, get],
+
+  tile = frame {
+    width: 34px,
+    height: 34px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: c.color.chip,
+    corner-radius: r.radius.control,
+    children: glyph,
+
+    glyph = asset : i.check {
+      width: 18px,
+      height: 18px,
+      contents: skillGlyph,
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, detail],
+
+    name = text : t.body {
+      contents: "Changelog writer"
+    }
+
+    detail = text : t.meta {
+      contents: "acme/agent-skills"
+    }
+  }
+
+  count = text : t.meta {
+    contents: "12.4k installs"
+  }
+
+  get = frame : ctl.quietButton {
+    width: 100%,
+    height: 30px,
+    padding-top: 0px,
+    padding-left: 10px,
+    padding-bottom: 0px,
+    padding-right: 10px,
+
+    label {
+      contents: "Install"
+    }
+  }
+}
+
+export findPage = frame {
+  left: 1400px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, field, list, note],
+
+  head = frame : details.detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "Find skills"
+        }
+
+        detail {
+          contents: "From skills.sh, or paste a GitHub address"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Skills"
+      }
+    }
+  }
+
+  field = frame : menus.menuSearch {
+    width: 100%,
+    corner-radius: r.radius.control,
+    border[0].color: c.color.text-faint,
+    fill[0].color: c.color.surface,
+
+    label {
+      fill[0].color: c.color.text,
+      contents: "changelog"
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(one, after = .nil),
+      insert(two, after = one),
+      insert(three, after = two),
+      insert(four, after = three)
+    ]
+  }
+
+  note = text : t.meta {
+    width: 100%,
+    contents: "Anyone can publish here. Circulo shows you every file before it installs one."
+  }
+
+  one = frame : resultRow {
+    width: 100%
+  }
+
+  two = frame : resultRow {
+    width: 100%,
+
+    get {
+      border[0]: .nil,
+      fill[0]: .nil,
+
+      label {
+        fill[0].color: c.color.text-faint,
+        contents: "Installed"
+      }
+    }
+
+    count {
+      contents: "8.1k installs"
+    }
+
+    words {
+      detail {
+        contents: "northwind/skills"
+      }
+
+      name {
+        contents: "Release notes"
+      }
+    }
+  }
+
+  three = frame : resultRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Keep a changelog"
+      }
+
+      detail {
+        contents: "oss-tools/keep"
+      }
+    }
+
+    count {
+      contents: "2.9k installs"
+    }
+  }
+
+  four = frame : resultRow {
+    width: 100%,
+    border[0]: .nil,
+
+    count {
+      contents: "310 installs"
+    }
+
+    words {
+      detail {
+        contents: "lena/skills"
+      }
+
+      name {
+        contents: "Commit digest"
+      }
+    }
+  }
+}
+
+@variants(offCheckRow)
+export checkRow = frame {
+  left: 0px,
+  top: 260px,
+  width: 640px,
+  height: 44px,
+  layout: {
+    grid: {
+      columns: [16px, 16px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 12px,
+      align-items: .center
+    }
+  },
+  border: {color: c.color.hairline, sides: .bottom},
+  padding: [0px, 16px],
+  children: [pick, glyph, label, detail],
+
+  pick = frame : jo.checkbox {}
+
+  glyph = asset : i.claude {
+    fill[0].color: c.color.text-muted
+  }
+
+  label = text : t.body {
+    contents: "Claude Code"
+  }
+
+  detail = text : t.meta {
+    contents: "~/.claude/skills"
+  }
+}
+
+export offCheckRow = frame : checkRow {
+  left: 0px,
+  top: 320px,
+
+  label {
+    fill[0].color: c.color.text-muted
+  }
+
+  pick {
+    border[0].color: c.color.text-faint,
+    fill[0]: .nil,
+
+    mark {
+      opacity: 0
+    }
+  }
+}
+
+export installPage = frame {
+  left: 2100px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, inside, place, agents, end],
+
+  head = frame : details.detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "Changelog writer"
+        }
+
+        detail {
+          contents: "acme/agent-skills, updated 3 days ago"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Find skills"
+      }
+    }
+  }
+
+  inside = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "What it brings"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(words1, after = .nil), insert(script1, after = words1)]
+    }
+  }
+
+  place = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(reach, after = .nil)]
+  }
+
+  agents = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "For"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(cc, after = .nil),
+        insert(oc, after = cc),
+        insert(cx, after = oc)
+      ]
+    }
+  }
+
+  end = frame : details.formEnd {
+    width: 100%,
+
+    save {
+      label {
+        contents: "Install"
+      }
+    }
+  }
+
+  words1 = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: skillGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "SKILL.md"
+      }
+
+      detail {
+        contents: "Instructions, 84 lines"
+      }
+    }
+
+    action {
+      label {
+        contents: "Read"
+      }
+    }
+  }
+
+  script1 = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    state {
+      fill[0].color: c.color.waiting,
+      contents: "Runs on this Mac"
+    }
+
+    action {
+      label {
+        contents: "Read"
+      }
+    }
+
+    words {
+      detail {
+        contents: "A script the agent may run, with the same permissions"
+      }
+
+      name {
+        contents: "scripts/collect.sh"
+      }
+    }
+  }
+
+  reach = frame : st.segmentRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      three {
+        label {
+          contents: "Everywhere"
+        }
+      }
+
+      two {
+        label {
+          contents: "circulo"
+        }
+      }
+
+      one {
+        label {
+          contents: "landing"
+        }
+      }
+    }
+
+    words {
+      detail {
+        contents: "In a project it goes in its folder, so your team gets it too"
+      }
+
+      name {
+        contents: "Install in"
+      }
+    }
+  }
+
+  cc = frame : checkRow {
+    width: 100%,
+
+    detail {
+      contents: ".claude/skills"
+    }
+  }
+
+  oc = frame : checkRow {
+    width: 100%,
+
+    glyph {
+      contents: opencodeGlyph
+    }
+
+    label {
+      contents: "OpenCode"
+    }
+
+    detail {
+      contents: "Reads the one above"
+    }
+  }
+
+  cx = frame : offCheckRow {
+    width: 100%,
+    border[0]: .nil,
+
+    glyph {
+      contents: terminalGlyph
+    }
+
+    detail {
+      contents: ".agents/skills"
+    }
+
+    label {
+      contents: "Codex"
+    }
+  }
+}
+
+// MCP servers. Circulo's own go to every agent; the other tabs show what each agent already had.
+export serversPage = frame {
+  left: 700px,
+  top: 1120px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, bar, list, safety],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "MCP servers"
+      }
+
+      detail {
+        contents: "Tools and data agents can reach outside the project"
+      }
+    }
+
+    action {
+      label {
+        contents: "Find servers"
+      }
+    }
+  }
+
+  bar = frame : scopes {
+    width: 100%,
+
+    note {
+      contents: "Every agent gets these"
+    }
+
+    tabs {
+      overrides: [insert(four, after = scopes.tabs.three)],
+
+      three {
+        label {
+          contents: "OpenCode"
+        }
+      }
+
+      two {
+        label {
+          contents: "Claude Code"
+        }
+      }
+
+      one {
+        label {
+          contents: "Circulo"
+        }
+      }
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(github, after = .nil),
+      insert(sentry, after = github),
+      insert(browser, after = sentry)
+    ]
+  }
+
+  safety = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(ask, after = .nil), insert(allow, after = ask)]
+  }
+
+  four = frame : ctl.segment {
+    label {
+      contents: "Codex"
+    }
+  }
+
+  github = frame : st.itemRow {
+    width: 100%,
+
+    state {
+      fill[0].color: c.color.done,
+      contents: "Connected"
+    }
+
+    tile {
+      glyph {
+        contents: githubGlyph
+      }
+    }
+
+    words {
+      detail {
+        contents: "28 tools, signed in as soycanopa"
+      }
+
+      name {
+        contents: "GitHub"
+      }
+    }
+  }
+
+  sentry = frame : st.actionItemRow {
+    width: 100%,
+
+    state {
+      fill[0].color: c.color.waiting,
+      contents: "Needs you"
+    }
+
+    tile {
+      glyph {
+        contents: sentryGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Sign in"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Its sign-in expired"
+      }
+
+      name {
+        contents: "Sentry"
+      }
+    }
+  }
+
+  browser = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    state {
+      fill[0].color: c.color.failed,
+      contents: "Failed"
+    }
+
+    tile {
+      glyph {
+        contents: browserGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "See the log"
+      }
+    }
+
+    words {
+      detail {
+        contents: "npx @playwright/mcp@latest closed with code 1"
+      }
+
+      name {
+        contents: "Playwright"
+      }
+    }
+  }
+
+  ask = frame : st.pickRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Before a tool runs"
+      }
+
+      detail {
+        contents: "Reading only means the server marks the tool as such"
+      }
+    }
+
+    choice {
+      label {
+        contents: "Ask unless reading only"
+      }
+    }
+  }
+
+  allow = frame : st.switchRow {
+    width: 100%,
+    border[0]: .nil,
+
+    @with-variant(ctl.toggle)
+    switch {}
+
+    words {
+      detail {
+        contents: "Only the tools that read"
+      }
+
+      name {
+        contents: "Let bots use them"
+      }
+    }
+  }
+}
+
+export agentServersPage = frame {
+  left: 1400px,
+  top: 1120px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, bar, global, local],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "MCP servers"
+      }
+
+      detail {
+        contents: "Tools and data agents can reach outside the project"
+      }
+    }
+
+    action {
+      label {
+        contents: "Find servers"
+      }
+    }
+  }
+
+  bar = frame : scopes {
+    width: 100%,
+
+    note {
+      contents: "Read from Claude Code's settings"
+    }
+
+    tabs {
+      overrides: [insert(four, after = scopes.tabs.three)],
+
+      three {
+        label {
+          contents: "OpenCode"
+        }
+      }
+
+      @with-variant(ctl.onSegment)
+      two {
+        label {
+          contents: "Claude Code"
+        }
+      }
+
+      @with-variant(ctl.segment)
+      one {
+        label {
+          contents: "Circulo"
+        }
+      }
+    }
+  }
+
+  global = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "In every project"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(linear, after = .nil), insert(ctx, after = linear)]
+    }
+  }
+
+  local = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Only in circulo, from its .mcp.json"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(db, after = .nil)]
+    }
+  }
+
+  four = frame : ctl.segment {
+    label {
+      contents: "Codex"
+    }
+  }
+
+  linear = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: serverGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Linear"
+      }
+
+      detail {
+        contents: "mcp.linear.app, signed in by Claude Code"
+      }
+    }
+
+    action {
+      label {
+        contents: "Give to every agent"
+      }
+    }
+  }
+
+  ctx = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    tile {
+      glyph {
+        contents: pluginGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Give to every agent"
+      }
+    }
+
+    words {
+      detail {
+        contents: "From a plugin"
+      }
+
+      name {
+        contents: "Context docs"
+      }
+    }
+  }
+
+  db = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    state {
+      fill[0].color: c.color.waiting,
+      contents: "Not approved yet"
+    }
+
+    tile {
+      glyph {
+        contents: serverGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Read it"
+      }
+    }
+
+    words {
+      detail {
+        contents: "A command that comes with the repository"
+      }
+
+      name {
+        contents: "Local database"
+      }
+    }
+  }
+}
+
+export signInCard = frame {
+  left: 2100px,
+  top: 1120px,
+  width: 420px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 16px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 45%),
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: 20px,
+  children: [head, facts, wait, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: 12px}},
+    children: [tile, words],
+
+    tile = frame {
+      width: 40px,
+      height: 40px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: c.color.chip,
+      corner-radius: r.radius.control,
+      children: glyph,
+
+      glyph = asset : i.check {
+        width: 22px,
+        height: 22px,
+        contents: sentryGlyph
+      }
+    }
+
+    words = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [title, detail],
+
+      title = text : t.title {
+        contents: "Sign in to Sentry"
+      }
+
+      detail = text : t.meta {
+        contents: "mcp.sentry.dev"
+      }
+    }
+  }
+
+  facts = text : t.body {
+    width: 100%,
+    contents: "Your browser opened Sentry's own page, which asks what Circulo may do there. The access it gives is kept in the macOS Keychain. Agents use the server without seeing it.",
+    fill[0].color: c.color.text-muted
+  }
+
+  wait = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [state, label],
+
+    state = asset : i.stateWorking {}
+
+    label = text : t.body {
+      contents: "Waiting for you in the browser"
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .end, item-gap: 8px}},
+    children: [cancel, again],
+
+    cancel = frame : ctl.plainButton {
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    again = frame : ctl.quietButton {
+      label {
+        contents: "Open the page again"
+      }
+    }
+  }
+}
+
+export pluginsPage = frame {
+  left: 700px,
+  top: 1720px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, bar, list, shops],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    words {
+      title {
+        contents: "Plugins"
+      }
+
+      detail {
+        contents: "Skills, servers and agents in one package. Claude's plugins work here."
+      }
+    }
+
+    action {
+      label {
+        contents: "Find plugins"
+      }
+    }
+  }
+
+  bar = frame : scopes {
+    width: 100%,
+
+    note {
+      contents: "3 installed"
+    }
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [
+      insert(front, after = .nil),
+      insert(review, after = front),
+      insert(guard, after = review)
+    ]
+  }
+
+  shops = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Marketplaces, where they come from"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(official, after = .nil),
+        insert(more, after = official)
+      ]
+    }
+  }
+
+  front = frame : st.itemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: pluginGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Frontend design"
+      }
+
+      detail {
+        contents: "1 skill"
+      }
+    }
+
+    state {
+      contents: "Every agent"
+    }
+  }
+
+  review = frame : st.itemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: pluginGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Pull request review"
+      }
+
+      detail {
+        contents: "2 skills, 3 agents, 1 command"
+      }
+    }
+
+    state {
+      contents: "Every agent"
+    }
+  }
+
+  guard = frame : st.itemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    tile {
+      glyph {
+        contents: pluginGlyph
+      }
+    }
+
+    state {
+      contents: "Part only in Claude Code"
+    }
+
+    words {
+      detail {
+        contents: "1 skill, 1 server, 2 hooks"
+      }
+
+      name {
+        contents: "Commit guard"
+      }
+    }
+  }
+
+  official = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: githubGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "claude-plugins-official"
+      }
+
+      detail {
+        contents: "Anthropic's, on GitHub"
+      }
+    }
+
+    action {
+      label {
+        contents: "Browse"
+      }
+    }
+  }
+
+  more = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    tile {
+      glyph {
+        contents: folderGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Add…"
+      }
+    }
+
+    words {
+      detail {
+        contents: "A GitHub repository, an address or a folder"
+      }
+
+      name {
+        contents: "Another marketplace"
+      }
+    }
+  }
+}
+
+export pluginPage = frame {
+  left: 1400px,
+  top: 1720px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+  children: [head, shared, only, place, end],
+
+  head = frame : details.detailHead {
+    width: 100%,
+
+    main {
+      action {
+        display: .none
+      }
+
+      words {
+        title {
+          contents: "Commit guard"
+        }
+
+        detail {
+          contents: "acme-tools, version 1.4.0"
+        }
+      }
+    }
+
+    back {
+      label {
+        contents: "Plugins"
+      }
+    }
+  }
+
+  shared = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Works with every agent"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(skill, after = .nil), insert(server, after = skill)]
+    }
+  }
+
+  only = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "Works only in Claude Code"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [insert(hooks, after = .nil)]
+    }
+  }
+
+  place = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(reach, after = .nil)]
+  }
+
+  end = frame : details.formEnd {
+    width: 100%,
+
+    save {
+      label {
+        contents: "Install"
+      }
+    }
+  }
+
+  skill = frame : st.actionItemRow {
+    width: 100%,
+
+    tile {
+      glyph {
+        contents: skillGlyph
+      }
+    }
+
+    words {
+      name {
+        contents: "Skill, clean commits"
+      }
+
+      detail {
+        contents: "Call it with /commit-guard:clean"
+      }
+    }
+
+    action {
+      label {
+        contents: "Read"
+      }
+    }
+  }
+
+  server = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    state {
+      fill[0].color: c.color.waiting,
+      contents: "Runs on this Mac"
+    }
+
+    tile {
+      glyph {
+        contents: serverGlyph
+      }
+    }
+
+    action {
+      label {
+        contents: "Read"
+      }
+    }
+
+    words {
+      detail {
+        contents: "node server.js, 4 tools"
+      }
+
+      name {
+        contents: "Server, history"
+      }
+    }
+  }
+
+  hooks = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    state {
+      fill[0].color: c.color.waiting,
+      contents: "Runs on this Mac"
+    }
+
+    action {
+      label {
+        contents: "Read"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Run by themselves before each commit, without asking"
+      }
+
+      name {
+        contents: "2 hooks"
+      }
+    }
+  }
+
+  reach = frame : st.segmentRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      three {
+        label {
+          contents: "Everywhere"
+        }
+      }
+
+      two {
+        label {
+          contents: "circulo"
+        }
+      }
+
+      one {
+        label {
+          contents: "landing"
+        }
+      }
+    }
+
+    words {
+      detail {
+        contents: "You can change it later"
+      }
+
+      name {
+        contents: "Install in"
+      }
+    }
+  }
+}
+
+// Deleted bots wait here with their role, prompt and conversation.
+export deletedBots = frame {
+  left: 2100px,
+  top: 1720px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  children: [caption, list],
+
+  caption = text : st.groupTitle {
+    contents: "Deleted. Kept for 30 days, except Chief, who can always come back."
+  }
+
+  list = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(chief, after = .nil), insert(scribe, after = chief)]
+  }
+
+  chief = frame : st.actionItemRow {
+    width: 100%,
+
+    action {
+      label {
+        contents: "Bring back"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Deleted today, with its conversation"
+      }
+
+      name {
+        contents: "Chief"
+      }
+    }
+
+    tile {
+      overrides: [insert(chiefFace, after = .nil)],
+      fill[0]: .nil,
+
+      glyph {
+        display: .none
+      }
+    }
+
+    chiefFace = frame : bot.botAvatar {
+      width: 30px,
+      height: 30px,
+      opacity: 0.45,
+
+      glyph {
+        contents: circleShape
+      }
+    }
+  }
+
+  scribe = frame : st.actionItemRow {
+    width: 100%,
+    border[0]: .nil,
+
+    action {
+      label {
+        contents: "Bring back"
+      }
+    }
+
+    words {
+      detail {
+        contents: "24 days left"
+      }
+
+      name {
+        contents: "Scribe"
+      }
+    }
+
+    tile {
+      overrides: [insert(scribeFace, after = .nil)],
+      fill[0]: .nil,
+
+      glyph {
+        display: .none
+      }
+    }
+
+    scribeFace = frame : bot.botAvatar {
+      width: 30px,
+      height: 30px,
+      opacity: 0.45,
+
+      glyph {
+        contents: dropShape
+      }
+    }
+  }
+}

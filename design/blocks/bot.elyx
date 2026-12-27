@@ -264,7 +264,7 @@ export botsPage = frame {
     width: 100%
   }
 
-  // Chief comes with the app: first in the list, and the one bot you cannot delete.
+  // Chief comes with the app, first in the list. Deleted, it can always be brought back.
   bots = frame {
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: c.color.surface,
