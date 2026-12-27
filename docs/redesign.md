@@ -228,6 +228,16 @@ Needs, before any UI:
 - A clear rule on privacy: what a bot reads goes to the provider of its model, which may not be the one the chat uses. The form says so.
 - Chats hold text the bot did not write. Treat it as untrusted: a chat can try to instruct the bot, which is why sending stays with the user.
 
+## States, sizes and system
+
+- **Controls** (`design/components/states.elyx`): rest, hover, pressed, keyboard, off. The keyboard ring is neutral, 2 wide and outside. Off is faint, never hidden, and says why on hover.
+- **Loading** shows after a third of a second, with grey shapes where the content goes. No shimmer with Reduce Motion.
+- **Empty** lists say what to do.
+- **Window** (`design/screens/edges.elyx`): 760 × 640 at least. Under 960 the sidebar hides and opens over the conversation, and the side panel takes the conversation's place.
+- **Long names** end in three dots, with the full one on hover.
+- **Contrast:** every text colour is at least 4.5:1 on the solid surfaces it is used on, in both themes. The translucent sidebar depends on the desktop behind it, so check it there.
+- **System** (`design/screens/system.elyx`): the app icon, what each notification says, the Dock count and the menu bar. Shortcuts are written the macOS way, ⇧⌘D.
+
 ## Risks
 
 - **Blur.** `docs/ui.md` records that `WindowBackgroundAppearance::Blurred` tints nothing on macOS 27. Prototype it first; `design/screens/solid.elyx` is the fallback.

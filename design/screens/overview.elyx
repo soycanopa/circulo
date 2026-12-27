@@ -1,12 +1,19 @@
 import "design/screens/agents.elyx" as agentsScreen
 import "design/screens/queue.elyx" as queueScreen
 import "design/screens/permission.elyx" as permissionScreen
+import "design/components/states.elyx" as statesScreen
+import "design/screens/edges.elyx" as edgesScreen
+import "design/screens/session.elyx" as sessionScreen
+import "design/screens/home.elyx" as homeScreen
+import "design/screens/collapsed.elyx" as collapsedScreen
+import "design/screens/palette.elyx" as paletteScreen
+import "design/screens/system.elyx" as systemScreen
+import "design/screens/changes.elyx" as changesScreen
+import "design/screens/settings-all.elyx" as settingsAll
 import "design/screens/settings-details.elyx" as settingsMore
 import "design/screens/followups.elyx" as followups
 import "design/screens/join.elyx" as joinScreen
-import "design/screens/session.elyx" as sessionScreen
 import "design/screens/workspaces.elyx" as workspacesScreen
-import "design/screens/home.elyx" as homeScreen
 import "design/screens/bots.elyx" as botsScreen
 import "design/screens/attachments.elyx" as attachScreen
 import "design/screens/working.elyx" as workingScreen
@@ -18,15 +25,12 @@ import "design/screens/chats.elyx" as chatsScreen
 import "design/screens/limits.elyx" as limitsScreen
 import "design/screens/error.elyx" as errorScreen
 import "design/screens/commands.elyx" as commandsScreen
-import "design/screens/settings-all.elyx" as settingsAll
 import "design/screens/bot-mention.elyx" as botMentionScreen
 import "design/screens/settings.elyx" as settingsScreen
 import "design/screens/tasks.elyx" as tasksScreen
-import "design/screens/palette.elyx" as paletteScreen
 import "design/screens/panel-files.elyx" as panelFiles
 import "design/screens/panel-terminal.elyx" as panelTerminal
 import "design/screens/solid.elyx" as solidScreen
-import "design/screens/changes.elyx" as changesScreen
 import "design/screens/bot-new.elyx" as botNewScreen
 import "design/screens/bot-chat.elyx" as botChatScreen
 import "design/screens/question.elyx" as questionScreen
@@ -37,7 +41,6 @@ import "design/screens/model-menu.elyx" as modelMenuScreen
 import "design/screens/mode-menu.elyx" as modeMenuScreen
 import "design/screens/project-menu.elyx" as projectMenuScreen
 import "design/screens/keyboard.elyx" as keyboardScreen
-import "design/screens/collapsed.elyx" as collapsedScreen
 import "design/screens/bot-chief.elyx" as botChiefScreen
 import "design/screens/context.elyx" as contextScreen
 import "design/screens/bots-hidden.elyx" as botsHiddenScreen
@@ -595,4 +598,44 @@ deleteWorkspace = frame : followups.deleteWorkspace {
 botsLimit = frame : followups.botsLimit {
   left: 5400px,
   top: 24060px
+}
+
+loadingChat = frame : edgesScreen.loadingChat {
+  left: 0px,
+  top: 25320px
+}
+
+noProjects = frame : edgesScreen.noProjects {
+  left: 1800px,
+  top: 25320px
+}
+
+narrow = frame : edgesScreen.narrow {
+  left: 3600px,
+  top: 25320px
+}
+
+narrowSidebar = frame : edgesScreen.narrowSidebar {
+  left: 5400px,
+  top: 25320px
+}
+
+appIcons = frame : systemScreen.appIcons {
+  left: 0px,
+  top: 26580px
+}
+
+notifications = frame : systemScreen.notifications {
+  left: 1800px,
+  top: 26580px
+}
+
+menuBar = frame : systemScreen.menuBar {
+  left: 3600px,
+  top: 26580px
+}
+
+statesSheet = frame : statesScreen.statesSheet {
+  left: 5400px,
+  top: 26580px
 }
