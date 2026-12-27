@@ -38,6 +38,60 @@
 - Durations per step and per turn.
 - Side panel (changes, files), terminal panel with several shells per project, command palette, settings, first launch, retry after a failure.
 
+## Connecting an agent
+
+`design/screens/connect.elyx`. Shown only while no agent is ready; then the first launch goes on to choosing a project.
+
+- Circulo looks for the agents and lists what it found first: installed but signed out, then not installed.
+- Installing runs the maker's own command, shown whole before it runs. The commands change, so keep them in one place and check them against each maker's docs at release: OpenCode already has a second address for v2.
+- Signing in is the agent's own flow in the browser. Circulo starts it, waits and asks for the state; it never handles a password, key or token.
+
+## Managing chats
+
+`design/screens/chats.elyx`.
+
+- **Menu:** rename, pin, archive, delete. By right click or the dots on hover. A working chat offers Stop, and has to stop before it is archived or deleted.
+- **Pinned** chats sit over the projects and leave their project's list. Drag to reorder.
+- **Archive** never asks; a notice offers Undo. Archived shows at the end of the list once it holds something. Writing in an archived chat brings it back.
+- **Delete** asks, and says what goes: the conversation and its checkpoint refs. Project files stay.
+
+Needs: name, pinned, order and archived on a session, requests for each, and removing the session's checkpoint refs on delete.
+
+## Limits and failures
+
+`design/screens/limits.elyx`. A notice behind the composer says what happened and offers at most two ways out. Coral when it needs the user, grey when it only takes time, red only for a failure.
+
+| What | Offers |
+|---|---|
+| Subscription used up | Continue at the time it opens again, or another model. Waiting is violet, like the queue |
+| Signed out | Sign in, or another model. The message is kept |
+| Context almost full (from 90%) | Compact, or a new chat that starts from a summary |
+| No internet | Nothing to press: messages wait in the queue. Local work goes on |
+| Project folder missing | Find it, or remove the project. Its chats can be read |
+
+Needs: each driver has to tell these apart from a plain error, and say when a limit ends. Check per agent what it reports; where it reports only text, show that text with Try again. "Continue at" needs a timer in the core and the Mac awake. Moving a project's folder means changing its path in the store and starting its agents there.
+
+## Attachments
+
+`design/screens/attachments.elyx`. It adds what `docs/attachments.md` leaves out: drag and drop, paste, thumbnails and a viewer. Its limits stay: images and text files, 8 files, 10 MiB each and 20 MiB per message.
+
+- **Drop** anywhere over the conversation. **Paste** takes an image from the clipboard, and a long text becomes a file chip.
+- A file that can't go is named and left out; the rest stay attached. Today one refused file stops the whole message, so the check has to run when it is added.
+- A model that can't see images says so before sending.
+- A click opens an image over the window. Files open in the side panel.
+
+Needs: thumbnails made outside the UI thread, and the client reading a blob's bytes. Dropping and pasting images must be checked against the GPUI version in use. A pasted image has no path, so the daemon has to accept bytes, which remote access needs too (`docs/remote.md`).
+
+## Reading a long chat
+
+`design/screens/reading.elyx`.
+
+- **Find (⌘F)** looks in this chat, folded steps included, and opens the step it lands in. ⌘K looks in all chats.
+- **Marks** at the right edge, one per message of the user, from the fourth on. Hovering lists them. With the side panel open they stay at the conversation's edge.
+- **Reasoning** opens in place under its step, in quieter text. While it is written it stays folded and shows its latest line.
+
+Needs: the transcript is virtualized, so find runs over the stored text and scrolls to the turn, not over what is drawn.
+
 ## Slash and at
 
 `design/screens/commands.elyx`. Slash calls something that acts; at points to something to read.
@@ -83,7 +137,15 @@ Every sub-agent that edits works in its own worktree. The orchestrator, the agen
 - **Claims come from the core where they can:** line counts, overlaps and whether a command passed. The reasons are the orchestrator's words.
 - **Outside Git** there are no worktrees, so only roles that do not edit can be called.
 
-To solve: a new worktree has no ignored files, such as `node_modules`, `target` or `.env`, so checks may need a setup command per project, and each copy uses disk.
+To solve: a new worktree has no ignored files, such as `node_modules`, `target` or `.env`, so each project can set a command to run and files to copy (Settings, Projects). Each copy uses disk; show how much and clear the ones left over.
+
+### When it goes wrong
+
+`design/screens/followups.elyx`.
+
+- **A sub-agent fails:** the orchestrator tries once more or hands the job to the model of "Anything else", and says so. If that fails too, it asks.
+- **After "Not now":** a violet pill keeps the count of work to bring in. The sidebar does not turn coral, since the user already answered.
+- **Bots at their daily limit** stop until midnight, faded, with a way to raise it. Writing to one still works.
 
 ### Subscriptions
 
@@ -104,7 +166,7 @@ A workspace is a named set of projects, such as Work and Personal (`design/scree
 - **Move:** right click a project, or drag it onto a workspace. A project is in exactly one, and its chats follow it. Running chats keep running.
 - **Edit and delete:** right click a workspace. Deleting asks where its projects go. The last one stays.
 - **Scope:** switching changes the projects, chats, recent work and what New task offers. Search looks everywhere, current workspace first. Notifications come from all of them. Chats without a project belong to the workspace they started in.
-- **Bots are shared**, and "All chats" means every workspace. The bot form needs "This workspace" as one more choice, so a work bot does not read personal chats.
+- **Bots are shared**, and "All chats" means every workspace. The bot form also offers "This workspace", so a work bot does not read personal chats.
 - With a single workspace there is no pill and no name.
 
 Needs: a workspace table (name, icon, order), its id on each project and on chats without one, a first workspace created by the migration, and requests to create, edit, reorder, delete and move.
@@ -130,7 +192,7 @@ Settings take the sidebar's place in the same window (`design/screens/settings.e
 
 | Group | Sections |
 |---|---|
-| Circulo | General, Appearance, Notifications |
+| Circulo | General, Appearance, Notifications, Shortcuts |
 | Agents | Providers, Orchestration, Bots, Skills, MCP servers, Permissions |
 | This Mac | Projects, About |
 
@@ -138,6 +200,12 @@ Settings take the sidebar's place in the same window (`design/screens/settings.e
 - **Notifications** name the chat, not what it says, unless you turn that on.
 - **Bots** has one switch that pauses them all, and daily limits on automatic runs and spend.
 - **MCP tools** are closed to bots by default, since bots only read. Whether a tool only reads is the server's own claim, so it is a hint and not a guarantee.
+
+Pages inside the sections are in `design/screens/settings-details.elyx`: one provider, a new role, a new skill, a new MCP server, one project, and the shortcuts.
+
+- **A server is tested before it is added.** Its variables go to the macOS Keychain, not to SQLite.
+- **A project** sets what a worktree needs before an agent works in it: a command to run and the ignored files to copy. Try it makes one, runs the command and deletes it.
+- **Plan use** shows only when the agent reports it.
 
 To settle before building: whether Skills and MCP servers are stored by Circulo or edited in each agent's own configuration, and which of them each provider lets a client list, sign in or switch off. Check the provider's docs first; hide what it does not offer.
 
@@ -170,6 +238,4 @@ Needs, before any UI:
 Settle these when the development session is planned:
 
 - Skills and MCP servers: kept by Circulo, or edited in each agent's own configuration (recommended).
-- Bots: add "This workspace" to what a bot can read (recommended), so work bots do not read personal chats.
-- Worktrees: a setup command per project, in Settings under Projects (recommended), for what Git ignores.
 - Chief can be paused but not deleted.
