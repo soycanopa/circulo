@@ -1,0 +1,857 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/settings.svg" as settingsGlyph
+import "design/assets/states/working.svg" as workingGlyph
+import "design/components/control.elyx" as ctl
+import "design/blocks/workspace.elyx" as ws
+import "design/assets/workspaces/home.svg" as homeGlyph
+import "design/components/setting.elyx" as st
+import "design/assets/menubar/idle.svg" as idleMark
+import "design/assets/menubar/need.svg" as needMark
+import "design/assets/menubar/work-2.svg" as work2
+import "design/assets/menubar/work-3.svg" as work3
+import "design/assets/menubar/work-4.svg" as work4
+
+@with-context(appearance="light")
+file {}
+
+// Circulo in the menu bar. macOS tints it, so each state has its own shape and none needs a colour.
+@variants(openBarIcon)
+export barIcon = frame {
+  left: 0px,
+  top: 0px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: 5px}},
+  corner-radius: 5px,
+  padding: [0px, 8px],
+  children: [mark, count],
+
+  mark = asset : i.check {
+    width: 18px,
+    height: 18px,
+    contents: idleMark,
+    fill[0].color: .white
+  }
+
+  count = text : t.body {
+    display: .none,
+    contents: "2",
+    fill[0].color: .white
+  }
+}
+
+export openBarIcon = frame : barIcon {
+  left: 80px,
+  top: 0px,
+  fill[0].color: rgb(100%, 100%, 100%, 22%),
+
+  mark {
+    contents: needMark
+  }
+
+  count {
+    display: .visible
+  }
+}
+
+// A chat in the list. The one that needs you can be answered here when its whole question fits.
+export barChat = frame {
+  left: 0px,
+  top: 60px,
+  width: 336px,
+  height: 34px,
+  layout: {
+    grid: {
+      columns: [16px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 10px,
+      align-items: .center
+    }
+  },
+  corner-radius: r.radius.control,
+  padding: [0px, 10px],
+  children: [state, words, time],
+
+  state = asset : i.stateIdle {}
+
+  words = frame {
+    layout: {stack: {align-items: .center, item-gap: 7px}},
+    children: [name, place],
+
+    name = text : t.body {
+      contents: "Permission card"
+    }
+
+    place = text : t.meta {
+      contents: "circulo"
+    }
+  }
+
+  time = text : t.meta {
+    contents: "16m"
+  }
+}
+
+export barSpace = frame {
+  left: 0px,
+  top: 110px,
+  width: 336px,
+  height: 36px,
+  layout: {
+    grid: {
+      columns: [26px, 1fr, .auto],
+      rows: 1fr,
+      column-gap: 8px,
+      align-items: .center
+    }
+  },
+  padding: [0px, 10px, 0px, 6px],
+  children: [picture, name, count],
+
+  picture = frame : ws.smallFolder {
+    width: 26px,
+    height: 22px
+  }
+
+  name = text : t.bodyStrong {
+    contents: "Work"
+  }
+
+  count = text : t.meta {
+    contents: "5 chats"
+  }
+}
+
+export barAsk = frame {
+  left: 0px,
+  top: 170px,
+  width: 336px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  fill: c.color.surface,
+  border: c.color.border-strong,
+  corner-radius: r.radius.block,
+  padding: 12px,
+  children: [head, command, actions],
+
+  head = frame {
+    layout: {
+      grid: {columns: [16px, 1fr, .auto], column-gap: 8px, align-items: .center}
+    },
+    children: [state, name, place],
+
+    state = asset : i.stateWaiting {
+      width: 16px,
+      height: 16px
+    }
+
+    name = text : t.bodyStrong {
+      contents: "Checkpoint rewind"
+    }
+
+    place = text : t.meta {
+      contents: "Work, circulo"
+    }
+  }
+
+  command = frame {
+    layout: {stack: {}},
+    fill: c.color.canvas,
+    border: c.color.border,
+    corner-radius: r.radius.row,
+    padding: [8px, 10px],
+    children: source,
+
+    source = text : t.mono {
+      width: 100%,
+      contents: "git clean -fd target/tmp",
+      fill[0].color: c.color.text
+    }
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [open, go],
+
+    open = frame : ctl.plainButton {
+      height: 28px,
+      padding-top: 0px,
+      padding-left: 6px,
+      padding-bottom: 0px,
+      padding-right: 6px,
+
+      label {
+        contents: "Open the chat"
+      }
+    }
+
+    go = frame {
+      layout: {stack: {item-gap: 6px}},
+      children: [no, yes],
+
+      no = frame : ctl.quietButton {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 12px,
+        padding-bottom: 0px,
+        padding-right: 12px,
+
+        label {
+          contents: "Reject"
+        }
+      }
+
+      yes = frame : ctl.button {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 12px,
+        padding-bottom: 0px,
+        padding-right: 12px,
+
+        label {
+          contents: "Allow once"
+        }
+      }
+    }
+  }
+}
+
+export barPanel = frame {
+  left: 400px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 40%),
+      offset: point(0px, 16px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: r.radius.menu,
+  corner-smoothing: 0.6,
+  padding: 12px,
+  children: [
+    ask,
+    gap1,
+    work,
+    w1,
+    w2,
+    w3,
+    w4,
+    gap2,
+    personal,
+    p1,
+    p3,
+    p4,
+    p2,
+    rule,
+    plan,
+    foot
+  ],
+
+  ask = frame : barAsk {
+    width: 100%
+  }
+
+  gap1 = frame {
+    height: 6px
+  }
+
+  work = frame : barSpace {
+    width: 100%
+  }
+
+  w1 = frame : barChat {
+    width: 100%,
+
+    time {
+      fill[0].color: c.color.working,
+      contents: "1m 12s"
+    }
+
+    state {
+      fill[0].color: c.color.working,
+      contents: workingGlyph
+    }
+
+    words {
+      name {
+        contents: "Usage gauge"
+      }
+    }
+  }
+
+  w2 = frame : barChat {
+    width: 100%
+  }
+
+  w3 = frame : barChat {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Keyboard selection"
+      }
+    }
+
+    time {
+      contents: "3h"
+    }
+  }
+
+  w4 = frame : barChat {
+    width: 100%,
+
+    words {
+      name {
+        fill[0].color: c.color.text-muted,
+        contents: "2 more"
+      }
+
+      place {
+        contents: ""
+      }
+    }
+
+    state {
+      opacity: 0
+    }
+
+    time {
+      contents: ""
+    }
+  }
+
+  gap2 = frame {
+    height: 4px
+  }
+
+  personal = frame : barSpace {
+    width: 100%,
+
+    picture {
+      glyph {
+        contents: homeGlyph
+      }
+    }
+
+    name {
+      contents: "Personal"
+    }
+
+    count {
+      contents: "4 chats"
+    }
+  }
+
+  p1 = frame : barChat {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Dark theme"
+      }
+
+      place {
+        contents: "blog"
+      }
+    }
+
+    time {
+      contents: "2h"
+    }
+  }
+
+  p2 = frame : barChat {
+    width: 100%,
+
+    words {
+      name {
+        fill[0].color: c.color.text-muted,
+        contents: "1 more"
+      }
+
+      place {
+        contents: ""
+      }
+    }
+
+    state {
+      opacity: 0
+    }
+
+    time {
+      contents: ""
+    }
+  }
+
+  rule = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: [8px, 0px],
+    children: line,
+
+    line = frame {
+      height: 1px,
+      fill: c.color.hairline
+    }
+  }
+
+  plan = frame {
+    height: 26px,
+    layout: {
+      grid: {
+        columns: [16px, 1fr, .auto],
+        rows: 1fr,
+        column-gap: 10px,
+        align-items: .center
+      }
+    },
+    padding: [0px, 10px],
+    children: [glyph, bar, left],
+
+    glyph = asset : i.claude {
+      width: 14px,
+      height: 14px,
+      fill[0].color: c.color.text-muted
+    }
+
+    bar = frame {
+      width: 100%,
+      height: 4px,
+      fill: c.color.selection,
+      corner-radius: 2px,
+      children: used,
+
+      used = frame {
+        left: 0px,
+        top: 0px,
+        width: 62%,
+        height: 4px,
+        fill: c.color.text-muted,
+        corner-radius: 2px
+      }
+    }
+
+    left = text : t.meta {
+      contents: "62%, until 18:00"
+    }
+  }
+
+  foot = frame {
+    layout: {
+      grid: {
+        columns: [1fr, 1fr, 32px],
+        column-gap: 6px,
+        justify-items: .stretch
+      }
+    },
+    padding: [8px, 0px, 0px],
+    children: [fresh, app, prefs],
+
+    fresh = frame : ctl.quietButton {
+      height: 32px,
+
+      label {
+        contents: "New task"
+      }
+    }
+
+    app = frame : ctl.quietButton {
+      height: 32px,
+
+      label {
+        contents: "Open Circulo"
+      }
+    }
+
+    prefs = frame : ctl.iconButton {
+      width: 32px,
+      height: 32px,
+
+      glyph {
+        contents: settingsGlyph
+      }
+    }
+  }
+
+  p3 = frame : barChat {
+    width: 100%,
+
+    time {
+      contents: "1d"
+    }
+
+    words {
+      place {
+        contents: "blog"
+      }
+
+      name {
+        contents: "Newsletter page"
+      }
+    }
+  }
+
+  p4 = frame : barChat {
+    width: 100%,
+
+    time {
+      contents: "4d"
+    }
+
+    words {
+      place {
+        contents: "blog"
+      }
+
+      name {
+        contents: "Fix the RSS feed"
+      }
+    }
+  }
+}
+
+// One state of the icon: large to see it, then at its real size on a dark and a light bar.
+export stateCard = frame {
+  left: 800px,
+  top: 0px,
+  width: 260px,
+  height: 220px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  fill: c.color.surface,
+  border: c.color.border,
+  corner-radius: r.radius.card,
+  corner-smoothing: 0.6,
+  padding: 18px,
+  children: [frames, words, sizes],
+
+  frames = frame {
+    height: 60px,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [f1, f2, f3, f4],
+
+    f1 = asset : i.check {
+      width: 54px,
+      height: 54px,
+      contents: idleMark
+    }
+
+    f2 = asset : i.check {
+      width: 54px,
+      height: 54px,
+      display: .none,
+      opacity: 0.55,
+      contents: work2
+    }
+
+    f3 = asset : i.check {
+      width: 54px,
+      height: 54px,
+      display: .none,
+      opacity: 0.35,
+      contents: work3
+    }
+
+    f4 = asset : i.check {
+      width: 54px,
+      height: 54px,
+      display: .none,
+      opacity: 0.2,
+      contents: work4
+    }
+  }
+
+  words = frame {
+    height: 66px,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    children: [name, detail],
+
+    name = text : t.bodyStrong {
+      contents: "Quiet"
+    }
+
+    detail = text : t.meta {
+      width: 100%,
+      contents: "Nothing running. Circulo's own mark, still."
+    }
+  }
+
+  sizes = frame {
+    layout: {stack: {item-gap: 8px}},
+    children: [dark, light],
+
+    dark = frame {
+      height: 26px,
+      layout: {stack: {align-items: .center}},
+      fill: rgb(16.4706%, 16.4706%, 18.0392%),
+      corner-radius: 6px,
+      children: d,
+
+      d = frame : barIcon {}
+    }
+
+    light = frame {
+      height: 26px,
+      layout: {stack: {align-items: .center}},
+      fill: rgb(91.3726%, 91.3726%, 92.549%),
+      corner-radius: 6px,
+      children: l,
+
+      l = frame : barIcon {
+        count {
+          fill[0].color: rgb(10.1961%, 10.1961%, 10.9804%)
+        }
+
+        mark {
+          fill[0].color: rgb(10.1961%, 10.1961%, 10.9804%)
+        }
+      }
+    }
+  }
+}
+
+export menuBarPage = frame {
+  left: 800px,
+  top: 300px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, basics, shows, reacts],
+
+  head = frame : st.pageHead {
+    width: 100%,
+
+    action {
+      display: .none
+    }
+
+    words {
+      title {
+        contents: "Menu bar"
+      }
+
+      detail {
+        contents: "Circulo at the top of the screen, whatever app you are in"
+      }
+    }
+  }
+
+  basics = frame : st.settingGroup {
+    width: 100%,
+    overrides: [insert(on, after = .nil), insert(key, after = on)]
+  }
+
+  shows = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "In the list"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(spaces, after = .nil),
+        insert(chats, after = spaces),
+        insert(answer, after = chats),
+        insert(plan, after = answer)
+      ]
+    }
+  }
+
+  reacts = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [caption, list],
+
+    caption = text : st.groupTitle {
+      contents: "The icon"
+    }
+
+    list = frame : st.settingGroup {
+      width: 100%,
+      overrides: [
+        insert(beside, after = .nil),
+        insert(moves, after = beside),
+        insert(tint, after = moves)
+      ]
+    }
+  }
+
+  on = frame : st.switchRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Show Circulo in the menu bar"
+      }
+
+      detail {
+        contents: "It stays there when you close the window"
+      }
+    }
+  }
+
+  key = frame : st.pickRow {
+    width: 100%,
+    border[0]: .nil,
+
+    choice {
+      chevron {
+        display: .none
+      }
+
+      label {
+        contents: "⌃⌥Space"
+      }
+    }
+
+    words {
+      detail {
+        contents: "Click and press the keys to change it"
+      }
+
+      name {
+        contents: "Open it from any app"
+      }
+    }
+  }
+
+  spaces = frame : st.pickRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Workspaces"
+      }
+
+      detail {
+        contents: "Each with its chats"
+      }
+    }
+
+    choice {
+      label {
+        contents: "All"
+      }
+    }
+  }
+
+  chats = frame : st.segmentRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Chats in each"
+      }
+
+      detail {
+        contents: "The rest fold into one line"
+      }
+    }
+
+    choice {
+      one {
+        label {
+          contents: "Active"
+        }
+      }
+
+      two {
+        label {
+          contents: "Last 3"
+        }
+      }
+
+      three {
+        label {
+          contents: "Last 6"
+        }
+      }
+    }
+  }
+
+  answer = frame : st.switchRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Answer from there"
+      }
+
+      detail {
+        contents: "Allow or reject when the whole command fits. Off, it opens the chat."
+      }
+    }
+  }
+
+  plan = frame : st.switchRow {
+    width: 100%,
+    border[0]: .nil,
+
+    words {
+      detail {
+        contents: "For the agents that report it"
+      }
+
+      name {
+        contents: "Plan use"
+      }
+    }
+  }
+
+  beside = frame : st.pickRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Beside it"
+      }
+
+      detail {
+        contents: "A number, only when it is not zero"
+      }
+    }
+
+    choice {
+      label {
+        contents: "How many need you"
+      }
+    }
+  }
+
+  moves = frame : st.switchRow {
+    width: 100%,
+
+    words {
+      name {
+        contents: "Move with the work"
+      }
+
+      detail {
+        contents: "Off, the shape changes but stays still. So with Reduce Motion."
+      }
+    }
+  }
+
+  tint = frame : st.switchRow {
+    width: 100%,
+    border[0]: .nil,
+
+    @with-variant(ctl.toggle)
+    switch {}
+
+    words {
+      detail {
+        contents: "Off, it keeps the menu bar's own colour"
+      }
+
+      name {
+        contents: "Coral when something needs you"
+      }
+    }
+  }
+}
