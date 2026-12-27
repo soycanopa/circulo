@@ -1,0 +1,90 @@
+import "design/blocks/connect.elyx" as con
+import "design/screens/first-run.elyx" as start
+
+export connectAgent = frame : start.firstRun {
+  doc: "No agent is ready. Circulo looks for them when it opens and lists what it found first. With one ready, this screen is skipped.",
+  left: 0px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(pick, after = start.firstRun.page)],
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  pick = frame : con.pickAgent {}
+}
+
+export connectInstall = frame : start.firstRun {
+  doc: "Installing runs the maker's own command, shown whole before it runs. Its output takes the place of the buttons while it works.",
+  left: 1620px,
+  top: 0px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(install, after = start.firstRun.page)],
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  install = frame : con.installAgent {}
+}
+
+export connectFailed = frame : start.firstRun {
+  doc: "The install failed. The last line of the output stays, so you can look it up or copy it.",
+  left: 0px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(install, after = start.firstRun.page)],
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  install = frame : con.installFailed {}
+}
+
+export connectSignIn = frame : start.firstRun {
+  doc: "Each agent signs in with its own page and keeps its own login. Circulo asks it now and then whether it is done, and goes on by itself to choosing a project.",
+  left: 1620px,
+  top: 1000px,
+
+  body {
+    main {
+      conversation {
+        column {
+          overrides: [insert(wait, after = start.firstRun.page)],
+
+          page {
+            display: .none
+          }
+        }
+      }
+    }
+  }
+
+  wait = frame : con.signIn {}
+}
