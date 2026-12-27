@@ -1,0 +1,385 @@
+import "design/tokens/color.elyx" as c
+import "design/components/text.elyx" as t
+import "design/tokens/radius.elyx" as r
+import "design/components/icon.elyx" as i
+import "crates/ui/assets/icons/square-pen.svg" as penGlyph
+import "design/components/control.elyx" as ctl
+import "design/components/row.elyx" as rows
+import "design/blocks/menu.elyx" as menus
+import "design/assets/icons/pin.svg" as pinGlyph
+import "design/assets/icons/archive.svg" as archiveGlyph
+import "design/assets/icons/trash.svg" as trashGlyph
+
+@with-context(appearance="light")
+file {}
+
+// Right click on a chat, or the dots that show on hover.
+export chatMenu = frame : menus.menuSurface {
+  left: 0px,
+  top: 0px,
+  width: 220px,
+  overrides: [
+    insert(rename, after = .nil),
+    insert(pin, after = rename),
+    insert(archive, after = pin),
+    insert(rule, after = archive),
+    insert(drop, after = rule)
+  ],
+
+  rename = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: penGlyph
+    }
+
+    label {
+      contents: "Rename"
+    }
+  }
+
+  pin = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: pinGlyph
+    }
+
+    label {
+      contents: "Pin"
+    }
+  }
+
+  archive = frame : rows.currentMenuRow {
+    width: 100%,
+
+    end {
+      opacity: 0
+    }
+
+    glyph {
+      contents: archiveGlyph
+    }
+
+    label {
+      contents: "Archive"
+    }
+  }
+
+  rule = frame : menus.menuRule {
+    width: 100%
+  }
+
+  drop = frame : rows.menuRow {
+    width: 100%,
+
+    glyph {
+      contents: trashGlyph
+    }
+
+    label {
+      contents: "Delete…"
+    }
+  }
+}
+
+// The name turns into a field where it stands. Return saves, Escape goes back.
+export renameRow = frame {
+  left: 300px,
+  top: 0px,
+  width: 248px,
+  height: 32px,
+  layout: {
+    grid: {columns: [16px, .auto, 1.5px, 1fr], rows: 1fr, align-items: .center}
+  },
+  fill: c.color.surface,
+  border: {color: c.color.text-faint, width: 1.5px},
+  corner-radius: r.radius.row,
+  padding: [0px, 10px],
+  children: [state, value, caret],
+
+  state = asset : i.stateIdle {}
+
+  value = frame {
+    layout: {stack: {}},
+    padding: [0px, 0px, 0px, 10px],
+    children: name,
+
+    name = text : t.body {
+      contents: "Rewind to a checkpoint"
+    }
+  }
+
+  caret = frame {
+    width: 1.5px,
+    height: 16px,
+    fill: c.color.text
+  }
+}
+
+export undoToast = frame {
+  left: 300px,
+  top: 60px,
+  height: 40px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 30%),
+      offset: point(0px, 8px),
+      blur-radius: 24px
+    }
+  },
+  corner-radius: r.radius.block,
+  padding: [0px, 5px, 0px, 14px],
+  children: [glyph, label, undo],
+
+  glyph = asset : i.check {
+    width: 15px,
+    height: 15px,
+    contents: archiveGlyph,
+    fill[0].color: c.color.text-muted
+  }
+
+  label = text : t.body {
+    contents: "Checkpoint rewind archived"
+  }
+
+  undo = frame : ctl.quietButton {
+    height: 30px,
+    padding-top: 0px,
+    padding-left: 12px,
+    padding-bottom: 0px,
+    padding-right: 12px,
+
+    label {
+      contents: "Undo"
+    }
+  }
+}
+
+// Asks before something that can't come back. The filled button is the safe one.
+export confirmCard = frame {
+  left: 0px,
+  top: 260px,
+  width: 400px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  fill: c.color.raised,
+  border: c.color.border-strong,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 45%),
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: r.radius.composer,
+  corner-smoothing: 0.6,
+  padding: [20px, 16px, 16px, 20px],
+  children: [title, detail, actions],
+
+  title = text : t.title {
+    contents: "Delete Checkpoint rewind?"
+  }
+
+  detail = text : t.body {
+    width: 100%,
+    contents: "The conversation and its checkpoints go for good, so you can't rewind it. The files in circulo stay as they are.",
+    fill[0].color: c.color.text-muted
+  }
+
+  actions = frame {
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [12px, 0px, 0px],
+    children: [instead, go],
+
+    instead = frame : ctl.plainButton {
+      padding-top: 0px,
+      padding-left: 0px,
+      padding-bottom: 0px,
+      padding-right: 0px,
+
+      label {
+        contents: "Archive it"
+      }
+    }
+
+    go = frame {
+      layout: {stack: {item-gap: 8px}},
+      children: [drop, keep],
+
+      drop = frame : ctl.quietButton {
+        label {
+          fill[0].color: c.color.failed,
+          contents: "Delete"
+        }
+      }
+
+      keep = frame : ctl.button {
+        label {
+          contents: "Keep it"
+        }
+      }
+    }
+  }
+}
+
+export archivedRow = frame {
+  left: 500px,
+  top: 260px,
+  width: 640px,
+  height: 52px,
+  layout: {
+    grid: {
+      columns: [1fr, .auto, .auto, 28px],
+      rows: 1fr,
+      column-gap: 12px,
+      align-items: .center
+    }
+  },
+  padding: [0px, 12px, 0px, 16px],
+  children: [words, time, back, drop],
+
+  words = frame {
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, place],
+
+    name = text : t.body {
+      contents: "Checkpoint rewind"
+    }
+
+    place = text : t.meta {
+      contents: "circulo"
+    }
+  }
+
+  time = text : t.meta {
+    contents: "Today"
+  }
+
+  back = frame : ctl.quietButton {
+    height: 30px,
+    padding-top: 0px,
+    padding-left: 12px,
+    padding-bottom: 0px,
+    padding-right: 12px,
+
+    label {
+      contents: "Bring back"
+    }
+  }
+
+  drop = frame : ctl.iconButton {
+    glyph {
+      contents: trashGlyph
+    }
+  }
+}
+
+export archivedPage = frame {
+  left: 500px,
+  top: 340px,
+  width: 640px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 20px}},
+  children: [head, find, list],
+
+  head = frame {
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [title, detail],
+
+    title = text : t.title {
+      contents: "Archived"
+    }
+
+    detail = text : t.body {
+      contents: "Kept whole and out of the way. Writing in one brings it back.",
+      fill[0].color: c.color.text-muted
+    }
+  }
+
+  find = frame : menus.menuSearch {
+    width: 100%,
+    corner-radius: r.radius.control,
+    border[0].color: c.color.border,
+    fill[0].color: c.color.surface,
+
+    label {
+      contents: "Search archived chats"
+    }
+  }
+
+  list = frame {
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: c.color.surface,
+    border: c.color.border,
+    corner-radius: r.radius.card,
+    corner-smoothing: 0.6,
+    overflow: .clip,
+    children: [one, two, three, four],
+
+    one = frame : archivedRow {
+      width: 100%,
+      border[0].color: c.color.hairline,
+      border[0].sides: .bottom,
+
+      time {
+        contents: "Today"
+      }
+    }
+
+    two = frame : archivedRow {
+      width: 100%,
+      border[0].color: c.color.hairline,
+      border[0].sides: .bottom,
+
+      time {
+        contents: "Dec 19"
+      }
+
+      words {
+        name {
+          contents: "First icon set"
+        }
+      }
+    }
+
+    three = frame : archivedRow {
+      width: 100%,
+      border[0].color: c.color.hairline,
+      border[0].sides: .bottom,
+
+      time {
+        contents: "Dec 12"
+      }
+
+      words {
+        place {
+          contents: "landing"
+        }
+
+        name {
+          contents: "Hero animation"
+        }
+      }
+    }
+
+    four = frame : archivedRow {
+      width: 100%,
+
+      words {
+        name {
+          contents: "Try Zed's text system"
+        }
+
+        place {
+          contents: "No project"
+        }
+      }
+
+      time {
+        contents: "Nov 30"
+      }
+    }
+  }
+}
