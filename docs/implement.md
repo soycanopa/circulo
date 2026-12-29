@@ -676,6 +676,11 @@ Orden por dependencia: primero lo que ordena la sidebar (workspaces), después l
   - Probar el servidor antes de agregarlo, mostrar cuántas herramientas tiene y cuántas son de solo lectura, y permitir probar de nuevo. Guardar las variables en el Llavero de macOS; Círculo no vuelve a mostrar sus valores.
   - **Diseño:** `design/blocks/settings-details.elyx`; `design/screens/settings-details.elyx` (`settingsServer`).
   - **Listo cuando:** un servidor agregado a mano por comando o por dirección aparece en la lista después de probarlo, y sus variables están en el Llavero y no en SQLite.
+- **1.4.12 — Personalizar atajos**
+  - En Ajustes → Atajos, hacer clic en un atajo y presionar las teclas nuevas. Si la combinación ya está en uso, indicar qué acción la usa antes de moverla.
+  - Completa la sección de atajos de 0.13.5. [verificar cómo se combinan estos atajos con los atajos configurables de workspaces de 1.1.4]
+  - **Diseño:** `design/blocks/settings-details.elyx`; `design/screens/settings-details.elyx` (`settingsKeys`).
+  - **Listo cuando:** el atajo editado funciona con las teclas nuevas, se guarda en Ajustes y una combinación ocupada indica qué acción la usa antes de cambiarse.
 
 ## Serie 1.5 — Perfil y estadísticas
 
@@ -973,7 +978,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 
 ## Apéndice — Lista completa de releases
 
-La misma lista está en [releases.md](releases.md). Total: **207 releases**.
+La misma lista está en [releases.md](releases.md). Total: **208 releases**.
 
 ## Hasta 1.0.0
 
@@ -1155,6 +1160,7 @@ La misma lista está en [releases.md](releases.md). Total: **207 releases**.
 - **1.4.9** — `/` completo
 - **1.4.10** — Crear skills a mano
 - **1.4.11** — Agregar servidores MCP a mano
+- **1.4.12** — Personalizar atajos
 
 ### Serie 1.5 — Perfil y estadísticas
 - **1.5.0** — Totales por día
