@@ -7,7 +7,7 @@
 
 ## Cómo leer este plan
 
-- **Versiones.** Cada serie va de `0.x.0` a `0.x.9` y cierra con algo usable. Los tags `v0.1.0` a `v0.3.1` son de la app anterior en Go; `AGENTS.md` dice que la línea Rust sigue en `v0.4.0`.
+- **Versiones.** En general, cada serie va de `0.x.0` a `0.x.9` y cierra con algo usable. Las series `0.13`, `0.14` y `1.4` tienen releases adicionales para las funciones que ya estaban diseñadas y no tenían tarea. Los tags `v0.1.0` a `v0.3.1` son de la app anterior en Go; `AGENTS.md` dice que la línea Rust sigue en `v0.4.0`.
 - **`v0.4.0` es el estado actual.** Carlos decidió etiquetar como `v0.4.0` el estado actual de `main` (`bf263e4` o uno posterior) antes de empezar el rediseño. Por eso el rediseño empieza en la serie `0.5` y todo lo que seguía se corrió un número. Etiquetar es una acción sobre el repositorio y se hace solo con la aprobación de Carlos.
 - **Series `0.14` y `1.10`.** La convención de Carlos numera las series de una versión mayor con un dígito, pero la 1.0 necesita la serie `0.14` y la 2.0 necesita la `1.10`. Se mantienen como series de cierre en vez de juntar trabajo distinto en una sola serie.
 - **Tareas.** Cada línea es una tarea acotada para un agente de código enfocado, con su criterio de aceptación (**Listo cuando**). Una tarea, una rama y commits granulares, como pide `AGENTS.md`.
@@ -472,6 +472,11 @@ Termina de aplicar el rediseño a todo lo que ya existe.
   - Mostrar skills y servidores MCP locales que ya tiene cada agente, sin instalar desde registros.
   - **Diseño:** `design/blocks/extensions.elyx`; `design/screens/extensions.elyx`.
   - **Listo cuando:** pruebas con datos ficticios muestran que no se guardan secretos, un rewind marca como reemplazados sus recuerdos y la lista local coincide con las carpetas de cada agente.
+- **0.13.10 — Abrir al iniciar sesión**
+  - Interruptor en Ajustes generales para abrir Círculo al iniciar sesión en el Mac. Depende de los ajustes de 0.13.5.
+  - [pendiente: valor inicial del interruptor] [verificar cómo registrar la app para abrirla al iniciar sesión en macOS]
+  - **Diseño:** `design/blocks/settings-pages.elyx`; `design/components/setting.elyx`; `design/screens/settings.elyx`.
+  - **Listo cuando:** con el interruptor activado, Círculo se abre al iniciar sesión en el Mac; con el interruptor desactivado, no se abre.
 
 ## Serie 0.14 — Cierre de la 1.0.0
 
@@ -951,7 +956,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 
 ## Apéndice — Lista completa de releases
 
-La misma lista está en `releases.md`. Total: **203 releases**.
+La misma lista está en [releases.md](releases.md). Total: **204 releases**.
 
 ## Hasta 1.0.0
 
@@ -1065,6 +1070,7 @@ La misma lista está en `releases.md`. Total: **203 releases**.
 - **0.13.7** — Captura desde el daemon
 - **0.13.8** — Índice al iniciar y herramientas de memoria
 - **0.13.9** — Cuidado de la memoria y extensiones locales
+- **0.13.10** — Abrir al iniciar sesión
 
 ### Serie 0.14 — Cierre de la 1.0.0
 - **0.14.0** — Rendimiento
