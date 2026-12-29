@@ -923,7 +923,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 | `design/blocks/brand.elyx`, `system.elyx`, `screens/system.elyx` | Ícono, marca, atajos macOS | 0.6.7, 0.6.8; notificaciones y Dock en 0.13.2 |
 | `design/screens/project-menu.elyx` | Menú de proyecto | 0.8.7 |
 | `design/blocks/connect.elyx`, `screens/connect.elyx`, `first-run.elyx` | Conectar agentes y primer inicio | 0.8.6, 0.8.7 |
-| `design/blocks/settings-pages.elyx`, `settings-details.elyx`, `screens/settings.elyx`, `settings-all.elyx`, `settings-details.elyx` | Ajustes | 0.8.8, 0.10.6, 0.11.9, 0.13.5 |
+| `design/blocks/settings-pages.elyx`, `settings-details.elyx`, `screens/settings.elyx`, `settings-all.elyx`, `settings-details.elyx` | Ajustes | 0.8.8, 0.10.6, 0.11.9, 0.13.5, 0.13.10, 0.14.7, 1.4.10, 1.4.11, 1.4.12 |
 | `design/blocks/chats.elyx`, `screens/chats.elyx` | Gestión de chats | 0.9.1, 0.9.2 |
 | `design/blocks/attach.elyx`, `screens/attachments.elyx` | Adjuntos | 0.9.4 |
 | `design/blocks/reading.elyx`, `palette.elyx`, `screens/reading.elyx`, `palette.elyx` | Búsqueda | 0.9.7 |
@@ -964,12 +964,16 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 | Límites, errores y reintento | 0.12.8, 0.12.9 |
 | Daemon activo y reanudar con confirmación | 0.13.0, 0.13.1 |
 | Notificaciones, Dock y barra de menús | 0.13.2 a 0.13.4 |
+| Abrir al iniciar sesión en el Mac | 0.13.10 |
 | Memoria interna al estilo de Etch | 0.13.6 a 0.13.9 |
 | Rendimiento, paquete universal (Apple silicon e Intel) y firma | 0.14.0, 0.14.3, 0.14.5, 0.14.6 |
+| Actualización automática | 0.14.7 |
 | Workspaces | 1.1 |
 | Bots, llamados con `@`, también por workspace | 1.2, 1.3.0 a 1.3.2 |
 | Tareas programadas | 1.3.3 a 1.3.8 |
 | Skills, MCP y plugins: buscar, instalar, compartir | 1.4 |
+| Crear skills y agregar servidores MCP a mano | 1.4.10, 1.4.11 |
+| Personalizar atajos | 1.4.12 |
 | Perfil, año en cuadros y editor | 1.5 |
 | Segunda opinión con `@`, vista general, importar chats | 1.6.0, 1.6 |
 | Evolución de la memoria (Etch) | 1.7 |
