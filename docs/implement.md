@@ -502,13 +502,18 @@ Termina de aplicar el rediseño a todo lo que ya existe.
 - **0.14.6 — Aviso de versiones nuevas**
   - Instalar solo cuando no haya turnos activos. [pendiente: canal de distribución]
   - **Listo cuando:** una actualización nunca corta un turno.
-- **0.14.7 — Lista E2E ampliada**
+- **0.14.7 — Actualización automática**
+  - Interruptor «Update by itself» en Ajustes generales: con la opción activada, instalar la actualización al salir de Círculo, nunca en medio de un turno. Continúa el aviso de versiones nuevas de 0.14.6.
+  - [pendiente: canal de distribución y valor inicial del interruptor] [verificar el mecanismo para descargar e instalar actualizaciones]
+  - **Diseño:** `design/blocks/settings-pages.elyx`; `design/screens/settings.elyx`.
+  - **Listo cuando:** con la opción activada, la actualización se instala al salir sin cortar ningún turno; con la opción desactivada, no se instala sola.
+- **0.14.8 — Lista E2E ampliada**
   - Varios proveedores, orquestación, worktrees, memoria, barra de menús y cierre.
   - **Listo cuando:** todos los puntos pasan.
-- **0.14.8 — Uso real**
+- **0.14.9 — Uso real**
   - Carlos usa Círculo unos días para trabajo real y se corrige lo que aparezca.
   - **Listo cuando:** no quedan errores que impidan usarlo a diario.
-- **0.14.9 — Documentación final**
+- **0.14.10 — Documentación final**
   - Documentos al día con la app real, funciones congeladas y notas de versión.
   - **Listo cuando:** README, PRD, `docs/ui.md` y `memory.md` describen la 1.0.
 - **1.0.0 — Publicar**
@@ -956,7 +961,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 
 ## Apéndice — Lista completa de releases
 
-La misma lista está en [releases.md](releases.md). Total: **204 releases**.
+La misma lista está en [releases.md](releases.md). Total: **205 releases**.
 
 ## Hasta 1.0.0
 
@@ -1080,9 +1085,10 @@ La misma lista está en [releases.md](releases.md). Total: **204 releases**.
 - **0.14.4** — Seguridad
 - **0.14.5** — Paquete universal de macOS
 - **0.14.6** — Aviso de versiones nuevas
-- **0.14.7** — Lista E2E ampliada
-- **0.14.8** — Uso real
-- **0.14.9** — Documentación final
+- **0.14.7** — Actualización automática
+- **0.14.8** — Lista E2E ampliada
+- **0.14.9** — Uso real
+- **0.14.10** — Documentación final
 
 - **1.0.0** — Publicar
 
