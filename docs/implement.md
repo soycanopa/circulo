@@ -670,6 +670,12 @@ Orden por dependencia: primero lo que ordena la sidebar (workspaces), después l
   - Guardar la skill como carpeta, porque la carpeta es la verdad (1.4.0). [verificar cómo se aplica la elección de quién puede usar la skill]
   - **Diseño:** `design/blocks/settings-details.elyx`; `design/screens/settings-details.elyx` (`settingsSkill`).
   - **Listo cuando:** una skill creada desde el formulario o desde una carpeta aparece en la lista de skills del alcance elegido y se puede abrir para editarla.
+- **1.4.11 — Agregar servidores MCP a mano**
+  - Formulario «New server» con nombre y tipo de conexión: un comando en este Mac o una dirección. Con una dirección se usa una URL y un inicio de sesión (1.4.6).
+  - Advertir que el servidor corre en este Mac con los permisos del usuario y que solo debe agregar servidores de confianza.
+  - Probar el servidor antes de agregarlo, mostrar cuántas herramientas tiene y cuántas son de solo lectura, y permitir probar de nuevo. Guardar las variables en el Llavero de macOS; Círculo no vuelve a mostrar sus valores.
+  - **Diseño:** `design/blocks/settings-details.elyx`; `design/screens/settings-details.elyx` (`settingsServer`).
+  - **Listo cuando:** un servidor agregado a mano por comando o por dirección aparece en la lista después de probarlo, y sus variables están en el Llavero y no en SQLite.
 
 ## Serie 1.5 — Perfil y estadísticas
 
@@ -967,7 +973,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 
 ## Apéndice — Lista completa de releases
 
-La misma lista está en [releases.md](releases.md). Total: **206 releases**.
+La misma lista está en [releases.md](releases.md). Total: **207 releases**.
 
 ## Hasta 1.0.0
 
@@ -1148,6 +1154,7 @@ La misma lista está en [releases.md](releases.md). Total: **206 releases**.
 - **1.4.8** — Plugins
 - **1.4.9** — `/` completo
 - **1.4.10** — Crear skills a mano
+- **1.4.11** — Agregar servidores MCP a mano
 
 ### Serie 1.5 — Perfil y estadísticas
 - **1.5.0** — Totales por día
