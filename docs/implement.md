@@ -664,6 +664,12 @@ Orden por dependencia: primero lo que ordena la sidebar (workspaces), después l
   - Skills, servidores MCP, bots y comandos del agente.
   - **Diseño:** `design/screens/commands.elyx`.
   - **Listo cuando:** el menú dice que un bot te responde a ti, no al agente.
+- **1.4.10 — Crear skills a mano**
+  - Formulario «New skill» con nombre, cuándo usar la skill y qué hacer; también permite soltar una carpeta que tenga `SKILL.md`. Editar una skill abre el mismo formulario.
+  - Elegir quién puede usarla (por ejemplo, agentes y bots; los bots solo pueden leer con ella) y dónde está disponible: todos los proyectos o un proyecto, donde se comparte por el repositorio.
+  - Guardar la skill como carpeta, porque la carpeta es la verdad (1.4.0). [verificar cómo se aplica la elección de quién puede usar la skill]
+  - **Diseño:** `design/blocks/settings-details.elyx`; `design/screens/settings-details.elyx` (`settingsSkill`).
+  - **Listo cuando:** una skill creada desde el formulario o desde una carpeta aparece en la lista de skills del alcance elegido y se puede abrir para editarla.
 
 ## Serie 1.5 — Perfil y estadísticas
 
@@ -961,7 +967,7 @@ Mejoras sobre la memoria interna al estilo de Etch que llega en 0.13.6 a 0.13.9.
 
 ## Apéndice — Lista completa de releases
 
-La misma lista está en [releases.md](releases.md). Total: **205 releases**.
+La misma lista está en [releases.md](releases.md). Total: **206 releases**.
 
 ## Hasta 1.0.0
 
@@ -1141,6 +1147,7 @@ La misma lista está en [releases.md](releases.md). Total: **205 releases**.
 - **1.4.7** — Buscar servidores MCP
 - **1.4.8** — Plugins
 - **1.4.9** — `/` completo
+- **1.4.10** — Crear skills a mano
 
 ### Serie 1.5 — Perfil y estadísticas
 - **1.5.0** — Totales por día
