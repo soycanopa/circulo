@@ -70,7 +70,7 @@ We work with small, reviewable, incremental changes.
 
 ## Project map (target)
 
-- `docs/` — PRD, TRD, UX, UI, Flow, Implementation Plan, this file.
+- `docs/` — PRD, TRD, UX, UI, Flow, Implementation Plan ([`docs/implement.md`](docs/implement.md)), Release list ([`docs/releases.md`](docs/releases.md)), Design gaps ([`docs/design-gaps.md`](docs/design-gaps.md)), this file.
 - `crates/protocol/` — neutral wire contract (messages, parts, framing). Shared by every client and the core.
 - `crates/core/` — sessions, turn orchestration, Git checkpoints, persistence.
 - `crates/daemon/` — the daemon process: loopback listener, handshake, protocol loop.

@@ -99,7 +99,9 @@ cargo test --workspace
 | [UX](docs/ux.md) | Principles, layout, and interactions |
 | [UI](docs/ui.md) | Visual language, surfaces, and tokens |
 | [Flows](docs/flow.md) | Start, prompt, steering, permissions, checkpoints, quit |
-| [Implementation plan](docs/implement.md) | Phases from foundation to the v1.0 tag |
+| [Implementation plan](docs/implement.md) | Approved plan: redesign from 0.4.0 through 2.0.0 |
+| [Releases](docs/releases.md) | Complete list of releases from 0.4.0 to 2.0.0 |
+| [Design gaps](docs/design-gaps.md) | Screens and states still to design in Elyx |
 | [Remote access](docs/remote.md) | Proposal: tailcat, a tailnet, or your own TLS |
 | [AGENTS.md](AGENTS.md) | Rules for anyone changing this repository |
 
